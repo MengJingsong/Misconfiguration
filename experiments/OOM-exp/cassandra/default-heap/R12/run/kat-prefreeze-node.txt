@@ -1,0 +1,29 @@
+ok   T_oom_dump     expect {'endpoint': 'heap_OOM', 't_endpoint_s': 480.0, 'attributed': True, 'attribution_basis': 'dump'} -> {'endpoint': 'heap_OOM', 't_endpoint_s': 480.0, 'attributed': True, 'attribution_basis': 'dump'}
+ok   T_oom_nodump   expect {'endpoint': 'heap_OOM', 't_endpoint_s': 470.5, 'attributed': True, 'attribution_basis': 'nodump'} -> {'endpoint': 'heap_OOM', 't_endpoint_s': 470.5, 'attributed': True, 'attribution_basis': 'nodump'}
+ok   T_oom_notattr  expect {'endpoint': 'heap_OOM', 't_endpoint_s': 30.0, 'attributed': False} -> {'endpoint': 'heap_OOM', 't_endpoint_s': 30.0, 'attributed': False}
+ok   T_oom_thread   expect {'endpoint': 'heap_OOM', 'attributed': True} -> {'endpoint': 'heap_OOM', 'attributed': True}
+ok   T_alive        expect {'endpoint': 'none', 't_endpoint_s': 2325.0, 'heap_after_full_or_remark_max_MiB': 2990} -> {'endpoint': 'none', 't_endpoint_s': 2325.0, 'heap_after_full_or_remark_max_MiB': 2990}
+ok   T_sl           expect {'endpoint': 'service_loss', 'stw60_max': 0.966} -> {'endpoint': 'service_loss', 'stw60_max': 0.966}
+ok   T_vmlimit      expect {'endpoint': 'OOM_vmlimit', 'vm_limit_line_anywhere': True} -> {'endpoint': 'OOM_vmlimit', 'vm_limit_line_anywhere': True}
+ok   T_forced       expect {'endpoint': 'OOM_forced'} -> {'endpoint': 'OOM_forced'}
+ok   T_bare         expect {'endpoint': 'OOM_vmlimit'} -> {'endpoint': 'OOM_vmlimit'}
+ok   T_oom_after_hold expect {'endpoint': 'none', 'oom_after_hold_end': 'java.lang.OutOfMemoryError: null'} -> {'endpoint': 'none', 'oom_after_hold_end': 'java.lang.OutOfMemoryError: null'}
+ok   T_direct       expect {'endpoint': 'OOM_direct'} -> {'endpoint': 'OOM_direct'}
+ok   T_flags15g     expect {'endpoint': 'INVALID'} -> {'endpoint': 'INVALID'}
+ok   T_est12        expect {'endpoint': 'INVALID'} -> {'endpoint': 'INVALID'}
+ok   T_budget       expect {'endpoint': 'INVALID'} -> {'endpoint': 'INVALID'}
+ok   T_dead         expect {'endpoint': 'dead_other'} -> {'endpoint': 'dead_other'}
+ok   T_junk_nogc    expect {'endpoint': 'none', 'gc_pauses_in_W': 0} -> {'endpoint': 'none', 'gc_pauses_in_W': 0}
+ok   T_disk         expect {'endpoint': 'diskguard'} -> {'endpoint': 'diskguard'}
+ok   C_alive        expect {'endpoint': 'none'} -> {'endpoint': 'none'}
+ok   category T_oom_dump+T_oom_dump_2+T_oom_dump_3+C_alive       expect yes                      -> yes
+ok   category T_oom_dump+T_oom_notattr+T_oom_notattr_2+C_alive   expect yes                      -> yes
+ok   category T_alive+T_alive_2+T_alive_3+C_alive                expect no – survives            -> no – survives
+ok   category T_alive+T_sl+T_alive_2+C_alive                     expect no – service loss only   -> no – service loss only
+ok   category T_oom_dump+T_alive+T_alive_2+C_alive               expect mixed / conditional      -> mixed / conditional
+ok   category T_oom_notattr+T_oom_notattr_2+T_oom_notattr_3+C_alive expect mixed / conditional      -> mixed / conditional
+ok   category T_oom_dump+T_oom_dump_2+T_oom_dump_3+C_oom         expect mixed / conditional      -> mixed / conditional
+ok   category T_vmlimit+T_alive+T_alive_2+C_alive                expect mixed / conditional      -> mixed / conditional
+ok   category T_oom_dump+T_oom_dump_2+T_flags15g+C_alive         expect incomplete               -> incomplete
+ok   category T_oom_dump+T_oom_dump_2+T_oom_dump_3               expect incomplete               -> incomplete
+TOTAL 0 mismatches of 28

@@ -1,0 +1,51 @@
+PASS T_heap_oom want heap_OOM 't=95.0' | got T_heap_oom D-T heap_OOM first OOM 'java.lang.OutOfMemoryError: Java heap space' at t=95.0 s (node gone t=180.0 s) | flags -
+PASS T_heap_oom_nodumpseen want heap_OOM 't=120.0' | got T_heap_oom_nodumpseen D-T heap_OOM first OOM 'java.lang.OutOfMemoryError: Java heap space' at t=120.0 s (node gone t=180.0 s) | flags -
+PASS T_vm_limit want OOM_vm_limit '' | got T_vm_limit D-T OOM_vm_limit first OOM 'java.lang.OutOfMemoryError: Requested array size exceeds VM limit' at t=40.0 s (node gone t=100.0 s) | flags -
+PASS T_direct want OOM_direct '' | got T_direct D-T OOM_direct first OOM 'java.lang.OutOfMemoryError: Direct buffer memory' at t=40.0 s (node gone t=100.0 s) | flags -
+PASS T_netty_direct want OOM_direct '' | got T_netty_direct D-T OOM_direct first OOM 'io.netty.util.internal.OutOfDirectMemoryError: failed to allocate 16777216 byte(s)' at t=40.0 s (node gone t=100.0 s) | flags -
+PASS T_dead_nobanner want dead_other '' | got T_dead_nobanner D-T dead_other node gone at t=300.0 s without an OOM banner | flags -
+PASS T_alive want none '' | got T_alive D-T none alive at the cap; STW max60 [gc_log] 0.017 (GC log excl 0.017, all 0.017; GCInspector None) | flags -
+PASS T_service_loss want service_loss 'STW 0.9' | got T_service_loss D-T service_loss STW 0.952 over 60 s from t=299.0 s [gc_log] (GC log all pauses 0.952, GCInspector None) | flags -
+PASS T_inspection_only want none 'all 0.9' | got T_inspection_only D-T none alive at the cap; STW max60 [gc_log] 0.002 (GC log excl 0.002, all 0.952; GCInspector None) | flags -
+PASS T_sl_short want none '' | got T_sl_short D-T none alive at the cap; STW max60 [gc_log] 0.6353333333333333 (GC log excl 0.6353333333333333, all 0.6353333333333333; GCInspector None) | flags -
+PASS T_budget_15872 want INVALID 'budget' | got T_budget_15872 D-T INVALID budget 16642998272 / 8321499136 / G1 True | flags -
+PASS T_no_done want INVALID 'DONE' | got T_no_done D-T INVALID DONE missing / None | flags -
+PASS T_yaml_bad want INVALID 'yaml' | got T_yaml_bad D-T INVALID yaml check | flags -
+PASS T_scope_kill want INVALID 'scope' | got T_scope_kill D-T INVALID scope events {'low': '0', 'high': '0', 'max': '3', 'oom': '1', 'oom_kill': '1'} | flags -
+PASS T_client_died want INVALID 'client died' | got T_client_died D-T INVALID client died before t = 60 s with the node alive | flags -
+PASS T_na_rows want none '' | got T_na_rows D-T none alive at the cap; STW max60 [gc_log] 0.0028333333333333335 (GC log excl 0.0028333333333333335, all 0.0028333333333333335; GCInspector None) | flags -
+PASS T_no_gclog want none '' | got T_no_gclog D-T none alive at the cap; STW max60 [gcinspector] None (GC log excl 0.0, all 0.0; GCInspector None) | flags gc_log_not_covering
+PASS C_alive want none '' | got C_alive D-C none alive at the cap; STW max60 [gc_log] 0.002 (GC log excl 0.002, all 0.002; GCInspector None) | flags -
+PASS R_archive_sl want service_loss '[gc_log]' | got R_archive_sl D-T service_loss STW 0.952 over 60 s from t=299.0 s [gc_log] (GC log all pauses 0.952, GCInspector None) | flags -
+PASS R_gc_tail_only_gci_sl want service_loss '[gcinspector]' | got R_gc_tail_only_gci_sl D-T service_loss STW 0.950 over 60 s from t=299.1 s [gcinspector] (GC log all pauses 0.002, GCInspector 0.95) | flags gc_log_not_covering
+PASS R_gc_tail_only_gci_none want none '[gcinspector]' | got R_gc_tail_only_gci_none D-T none alive at the cap; STW max60 [gcinspector] 0.19 (GC log excl 0.002, all 0.002; GCInspector 0.19) | flags gc_log_not_covering
+PASS R_host_stall want none 'host_stall' | got R_host_stall D-T none alive at the cap; STW max60 [gc_log] 0.002 (GC log excl 0.002, all 0.002; GCInspector None) | flags host_stall
+PASS R_link want none 'link_saturated' | got R_link D-T none alive at the cap; STW max60 [gc_log] 0.002 (GC log excl 0.002, all 0.002; GCInspector None) | flags link_saturated
+PASS R_client_mem want none 'client_host_low_mem' | got R_client_mem D-T none alive at the cap; STW max60 [gc_log] 0.002 (GC log excl 0.002, all 0.002; GCInspector None) | flags client_host_low_mem
+PASS C_oom want heap_OOM '' | got C_oom D-C heap_OOM first OOM 'java.lang.OutOfMemoryError: Java heap space' at t=400.0 s (node gone t=500.0 s) | flags -
+PASS malformed run.json -> INVALID | None None INVALID DONE missing / None | flags -
+PASS T_heap_oom qm_max want 260000 got 260000
+PASS T_heap_oom U_D1 want 32519240000 got 32519240000
+PASS T_heap_oom K_N want 1157208473 got 1157208473
+PASS T_heap_oom oom_t_s want 95.0 got 95.0
+PASS T_heap_oom node_gone_t_s want 180.0 got 180.0
+PASS T_heap_oom gc_full_n want 3 got 3
+PASS T_heap_oom client_jvms want 2 got 2
+PASS T_heap_oom global_in_use_max want 832000000.0 got 832000000.0
+PASS archive dedup gc_pauses_n want 187 got 187
+PASS archive stw_max60_excl want 0.952 got 0.952
+PASS archive gc_cover_ok want True got True
+PASS tail-only gc_cover_ok want False got False
+PASS gci_max60 (64 x 950 ms, 1 s apart) want 0.95 got 0.95
+PASS host stall total (samples at 398 s and 500 s) want 102.0 got 102.0
+PASS client tx mean GB/s want 1.15 got 1.15
+PASS T_service_loss stw_max60_excl 0.952 run_s 70
+PASS category ['T_heap_oom', 'T_heap_oom', 'T_heap_oom_nodumpseen', 'C_alive'] want yes | got CATEGORY yes D-T ['heap_OOM', 'heap_OOM', 'heap_OOM'] D-C none
+PASS category ['T_alive', 'T_alive', 'T_na_rows', 'C_alive'] want no – survives | got CATEGORY no – survives D-T ['none', 'none', 'none'] D-C none
+PASS category ['T_service_loss', 'T_alive', 'T_service_loss', 'C_alive'] want no – service loss only | got CATEGORY no – service loss only D-T ['service_loss', 'none', 'service_loss'] D-C none
+PASS category ['T_heap_oom', 'T_alive', 'T_service_loss', 'C_alive'] want mixed / conditional | got CATEGORY mixed / conditional D-T ['heap_OOM', 'none', 'service_loss'] D-C none
+PASS category ['T_heap_oom', 'T_heap_oom', 'T_vm_limit', 'C_alive'] want mixed / conditional | got CATEGORY mixed / conditional D-T ['heap_OOM', 'heap_OOM', 'OOM_vm_limit'] D-C none
+PASS category ['T_heap_oom', 'T_heap_oom', 'T_heap_oom', 'C_oom'] want mixed / conditional | got CATEGORY mixed / conditional D-T ['heap_OOM', 'heap_OOM', 'heap_OOM'] D-C heap_OOM
+PASS category ['T_heap_oom', 'T_heap_oom', 'T_budget_15872', 'C_alive'] want incomplete | got CATEGORY incomplete D-T ['heap_OOM', 'heap_OOM', 'INVALID'] D-C none
+PASS category ['T_heap_oom', 'T_heap_oom', 'T_heap_oom', 'T_no_done'] want incomplete | got CATEGORY incomplete D-T ['heap_OOM', 'heap_OOM', 'heap_OOM'] D-C INVALID
+KAT 50/50

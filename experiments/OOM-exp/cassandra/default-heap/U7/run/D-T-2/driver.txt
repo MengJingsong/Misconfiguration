@@ -1,0 +1,13 @@
+2026-12-17T21:23:28-0700 run D-T-2 conf=base heap=auto steps=update:32103:20000:0 CAP=3600 HOLD=0
+2026-12-17T21:23:28-0700 free 690G
+2026-12-17T21:24:10-0700 daemon pid 1562022 up
+2026-12-17T21:24:10-0700 VM.flags MaxHeapSize=33285996544 MaxDirectMemorySize=16642998272
+ddl ok t=1797567851830 auth=False
+2026-12-17T21:24:34-0700 baseline done
+2026-12-17T21:24:34-0700 step update:32103:20000:0 start
+2026-12-17T21:29:36-0700 step update:32103:20000:0 client lost its connection: end kind=update p=32103 q=20000 k0=0 t_end=1797568175396 latency_ms=299955 outcome=ERR NoHostAvailable: ('Unable to complete the operation against any hosts', {; waiting for daemon exit or cap
+2026-12-17T21:31:37-0700 OOM endpoint (step update:32103:20000:0)
+/mydata/jingsong-oom/a11-U7/harness/run.sh: line 89: 1562022 Killed                  ( ulimit -n 100000; cd $T; exec env -u MAX_HEAP_SIZE -u HEAP_NEWSIZE -u MAX_DIRECT_MEMORY_SIZE CASSANDRA_CONF=$CD JVM_EXTRA_OPTS="$EX" CASSANDRA_HEAPDUMP_DIR=$R setsid nohup systemd-run --user --scope -p MemorySwapMax=0 --unit=a11u7-$RID-$(date +%s) -- bin/cassandra -f > $R/stdout.txt 2>&1 < /dev/null )
+2026-12-17T21:31:39-0700 30 s for OnOutOfMemoryError
+2026-12-17T21:32:12-0700 END OOM(oom) oom:# java.lang.OutOfMemoryError: Java heap space
+2026-12-17T21:32:20-0700 done

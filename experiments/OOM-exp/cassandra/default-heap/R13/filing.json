@@ -1,0 +1,25 @@
+{"case": "R13", "node": "pc82",
+ "budget": "31,744 MiB heap / 15,872 MiB direct (VM.flags MaxHeapSize=33285996544, MaxDirectMemorySize=16642998272; written by cassandra-env.sh with the shipped G1 jvm11-server.options; no container limit)",
+ "dt": "3/3 heap OOM (# java.lang.OutOfMemoryError: Java heap space, shipped kill -9) at +147.0 / +1,077.9 / +682.7 s, each after GC service loss (STW >= 90 % over 60 s from +48–54 s, back-to-back 3.3 s Full GCs at 31.7 GiB); holder decoded requests (live histogram share 0.68–0.70 without byte[], 0.97–0.99 with); K = 225 x 14,736,433 B <= C, U/K = 10.0",
+ "dc": "0/1: alive at the 1,800 s cap; 199,506 responses (all 0x2200, 110.7/s), K at the cap, heap after GC <= 167 MiB, STW60 <= 0.05; direct held at the 15,872 MiB limit by 332 System.gc() Full GCs, no direct OOM",
+ "category": "yes",
+ "scaling": "admitted A = floor(floor(H/10) / 14,736,433) = 225; connections N = ceil((16/14) x A) = 258 (stage-2 verified-arm margin; 33 client processes, one source address each); cap 1,800 s = >= 2.2 x the slowest stage-2 OOM time scaled by H (817 s); D-C: same N and cap, Cp with --last-delay 2",
+ "index_note": "31,744 MiB (shipped G1 default, x86 pc82, 258 conns): heap OOM 3/3 at +147–1,078 s after GC service loss; control 0/1",
+ "frozen_sha256": "6e18e121da00d9bd7b724b37070ba74e99d3e0f7118dfaeca024955588c3e2ff",
+ "owner_calls": [],
+ "findings": [
+  "At the shipped 31,744 MiB heap the verified arm (scaled to 258 connections, 225 admitted) reaches heap OOM 3/3 within the 1,800 s cap; each run first sits 95–1,024 s in GC service loss (3.3 s Full GCs freeing 15–30 MiB each).",
+  "Stage 2's 16 GiB reading (OOM 1/3 + service loss 2/3 within a 300 s hold) did not carry over: two of the three OOMs here came after +600 s, i.e. a 300 s hold would have read them as service loss.",
+  "x86 (80 event loops, 40 GC threads) vs stage 2's aarch64 m400: 51–59 requests mid-decode at once, 87–119 NTR threads in BatchMessage.execute; 2 GiB shakedown OOM at +15.4 s (m400 +23–25 s), same decode stack (CBUtil.readBoundValue:480 <- BatchMessage$1.decode:71).",
+  "New release valve not seen in stage 2: 3 and 48 requests answered 0x1001 'Query timed out before it could start' (native_transport_timeout on NTR dequeue) in D-T-2/3; it did not prevent the OOM.",
+  "Matched control at the default budget drives direct memory to the 15,872 MiB limit (225 x 2 s-held frames, rare young GCs); held there only by Bits.reserveMemory System.gc() Full GCs (shipped options do not disable explicit GC).",
+  "V5: initiating thread not recorded at 31 GiB (no dump by design, kill before any system.log ERROR, as stage 2 P16-1); holder from live class histograms near failure."
+ ],
+ "lessons": [
+  "Never overwrite a shell script while a running bash reads it (pre-freeze series.sh copy broke the running series after its run).",
+  "The shipped GC log (heap*=trace) writes ~580 KB per GC at a 31 GiB heap; the 10 x 10 MB rotation keeps only ~170 GCs, so collect pause lines continuously (gc.log.pauses).",
+  "A live class histogram at 31 GiB is a 27–30 s safepoint; trigger it once at the first Full GC leaving >= 90 % of the heap.",
+  "For decode-expansion cases whose time to OOM grows with the heap, a 300 s hold is too short; scale the cap from the stage-2 OOM times."
+ ],
+ "left_on_node": "pc82:/mydata/jingsong-oom/a11-R13/ (harness + runs/<run> logs, large logs gzipped) 40 MB; distribution copy, data dirs and the one 2 GiB dump deleted; nothing of this case running (no Cassandra JVM, client or sampler; ports 7000/7199/9042 free; only the other session's two B3 wait loops remain)",
+ "wall_minutes": 100}

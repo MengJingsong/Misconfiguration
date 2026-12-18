@@ -1,0 +1,46 @@
+[2026-12-17 22:58:16 1797566296507] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py start dataset-200000 100
+[2026-12-17 22:58:16 1797566296908]   [2026-12-17 20:58:16 1797566296745] + bash /mydata/jingsong-oom/a11-B10-r2/harness/make-node-yaml.sh
+  [2026-12-17 20:58:16 1797566296896] + setsid nohup systemd-run --user --scope --unit a11-b10-dataset-200000 -p MemoryMax=107374182400 -p MemorySwapMax=0 bash -c "ulimit -n 100000 && exec bin/cassandra -f" > /mydata/jingsong-oom/a11-B10-r2/logs/dataset-200000/stdout.txt 2>&1 < /dev/null &
+  STARTED  [rc=0]
+[2026-12-17 22:58:16 1797566296908] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py ready dataset-200000
+[2026-12-17 22:59:05 1797566345196]   Error", "-XX:+AlwaysPreTouch", "-XX:+UseG1GC", "-XX:G1HeapRegionSize=16m", "-Xms31744M", "-Xmx31744M", "-XX:MaxDirectMemorySize=15872M", "-XX:ParallelGCThreads=32", "-XX:ConcGCThreads=32", "-javaagent:/mydata/jingsong-oom/a11-B10-r2/cassandra/bin/../lib/jamm-0.4.0.jar", "-XX:HeapDumpPath=/mydata/jingsong-oom/a11-B10-r2/dumps/dataset-200000/cassandra-1797566297-pid4120733.hprof", "-XX:OnOutOfMemoryError=kill -9 %p"], "MaxHeapSize": 33285996544, "MaxDirectMemorySize": 16642998272, "UseG1GC": true, "budget_ok": true, "ParallelGCThreads": "32", "ConcGCThreads": "32", "G1HeapRegionSize": "16777216", "InitialHeapSize": "33285996544", "resolved": {"native_transport_max_message_size": "null", "native_transport_max_request_data_in_flight": "null", "native_transport_max_request_data_in_flight_per_ip": "null", "native_transport_receive_queue_capacity": "1MiB", "native_transport_timeout": "12s", "read_request_timeout": "5000ms", "native_transport_throw_on_overload": "false", "native_transport_max_threads": "128", "native_transport_queue_max_item_age_threshold": "1.7976931348623157E308", "native_transport_max_concurrent_connections": "-1", "native_transport_max_concurrent_connections_per_ip": "-1", "concurrent_reads": "32", "allow_filtering_enabled": "true", "native_transport_rate_limiting_enabled": "false", "rpc_address": "10.10.1.3"}, "yaml_check": "yaml ok: harness adds no \u00a72.3 key; shipped read_request_timeout=5000ms, concurrent_reads=32, slow_query_log_timeout=500ms (defaults)"}  [rc=0]
+[2026-12-17 22:59:05 1797566345196] + [pc89] cd /mydata/jingsong-oom/a11-B10-r2/cassandra && bin/cqlsh 10.10.1.3 9042 -e "CREATE KEYSPACE ks WITH replication = {'class':'SimpleStrategy','replication_factor':1}; CREATE TABLE ks.t (pk int, ck int, v blob, PRIMARY KEY (pk, ck));"
+[2026-12-17 22:59:06 1797566346612]     [rc=0]
+[2026-12-17 22:59:06 1797566346612] + [pc89] python3 -c "import os; f=open('/mydata/jingsong-oom/a11-B10-r2/rows-200000.csv','w'); [f.write('0,%d,0x%s\n' % (i, os.urandom(16).hex())) for i in range(200000)]"
+[2026-12-17 22:59:07 1797566347066]     [rc=0]
+[2026-12-17 22:59:07 1797566347066] + [pc89] cd /mydata/jingsong-oom/a11-B10-r2/cassandra && bin/cqlsh 10.10.1.3 9042 --request-timeout=120 -e "COPY ks.t (pk, ck, v) FROM '/mydata/jingsong-oom/a11-B10-r2/rows-200000.csv' WITH MAXBATCHSIZE=50 AND NUMPROCESSES=8"
+[2026-12-17 22:59:10 1797566350049]   Using 8 child processes
+  
+  Starting copy of ks.t with columns [pk, ck, v].
+  Processed: 5000 rows; Rate:    6655 rows/s; Avg. rate:    6655 rows/s
+  
+  Processed: 30000 rows; Rate:   45796 rows/s; Avg. rate:   28691 rows/s
+  
+  Processed: 50000 rows; Rate:   61916 rows/s; Avg. rate:   38405 rows/s
+  
+  Processed: 100000 rows; Rate:  128663 rows/s; Avg. rate:   64193 rows/s
+  
+  Processed: 145000 rows; Rate:  148258 rows/s; Avg. rate:   79414 rows/s
+  
+  Processed: 200000 rows; Rate:  174014 rows/s; Avg. rate:   95184 rows/s
+  
+  Processed: 200000 rows; Rate:   87007 rows/s; Avg. rate:   90820 rows/s
+  
+  200000 rows imported from 1 files in 0 day, 0 hour, 0 minute, and 2.202 seconds (0 skipped).  [rc=0]
+[2026-12-17 22:59:10 1797566350049] COPY took 3 s
+[2026-12-17 22:59:10 1797566350049] + [pc89] cd /mydata/jingsong-oom/a11-B10-r2/cassandra && bin/nodetool -p 7199 flush ks t
+[2026-12-17 22:59:11 1797566351533]     [rc=0]
+[2026-12-17 22:59:11 1797566351534] + [pc89] cd /mydata/jingsong-oom/a11-B10-r2/cassandra && bin/cqlsh 10.10.1.3 9042 --request-timeout=120 -e "SELECT count(*) FROM ks.t WHERE pk = 0"
+[2026-12-17 22:59:14 1797566354103]   count
+  --------
+   200000
+  
+  (1 rows)  [rc=0]
+[2026-12-17 22:59:14 1797566354103] + [pc89] cd /mydata/jingsong-oom/a11-B10-r2/cassandra && bin/nodetool -p 7199 drain
+[2026-12-17 22:59:19 1797566359422]     [rc=0]
+[2026-12-17 22:59:19 1797566359422] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py stop dataset-200000
+[2026-12-17 22:59:31 1797566371051]   [2026-12-17 20:59:19 1797566359647] + bin/nodetool -p 7199 stopdaemon
+  [2026-12-17 20:59:31 1797566371041] after stop, leftovers: none
+  STOPPED leftovers=none  [rc=0]
+[2026-12-17 22:59:31 1797566371051] + [pc89] rm -rf /mydata/jingsong-oom/a11-B10-r2/data.pristine-200000 && cp -a /mydata/jingsong-oom/a11-B10-r2/node/data /mydata/jingsong-oom/a11-B10-r2/data.pristine-200000 && du -sh /mydata/jingsong-oom/a11-B10-r2/data.pristine-200000 && rm -f /mydata/jingsong-oom/a11-B10-r2/rows-200000.csv && echo OK > /mydata/jingsong-oom/a11-B10-r2/logs/dataset-200000/DONE
+[2026-12-17 22:59:31 1797566371274]   5.7M	/mydata/jingsong-oom/a11-B10-r2/data.pristine-200000  [rc=0]

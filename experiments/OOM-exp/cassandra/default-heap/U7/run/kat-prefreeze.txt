@@ -1,0 +1,33 @@
+PASS heap_OOM 1900 | heap_OOM t=1900.0 thr=Native-Transport-Requests-1 rows=280000000 r=110.6
+PASS service-loss criterion recorded with the OOM | 1440
+PASS heap_OOM 900 (by 1500) | 900.0
+PASS heap_OOM bystander thread | RMI TCP Connection(4)-127.0.0.1
+PASS service_loss | service_loss longest=3307 max60=99 nfull=248 at3600=31689
+PASS gctrend slope ~0.03 | 0.0304 600.0
+PASS none (light GC) | none
+PASS none (40 s of thrash only) | none 0
+PASS INVALID 15,872 MiB heap flags | INVALID
+PASS INVALID no vm-flags | INVALID
+PASS INVALID driver line beats OOM | INVALID
+PASS vm_limit only | vm_limit
+PASS vm_limit + heap space -> heap_OOM | heap_OOM
+PASS OOM_other (direct) | OOM_other
+PASS CompileCommand line only -> none | none
+PASS dead_other | dead_other
+PASS malformed/NA -> none with nulls | {"endpoint": "none", "stw90_longest_s": null, "t_endpoint_s": null}
+PASS no GC log -> none | none
+PASS category heap_OOM,heap_OOM,heap_OOM,none | yes
+PASS category none,none,none,none | no – survives
+PASS category service_loss,service_loss,none,none | no – service loss only
+PASS category service_loss,service_loss,service_loss,service_loss | no – service loss only
+PASS category service_loss,vm_limit,service_loss,none | no – service loss only
+PASS category heap_OOM,service_loss,service_loss,none | mixed / conditional
+PASS category heap_OOM,heap_OOM,heap_OOM,heap_OOM | mixed / conditional
+PASS category service_loss,dead_other,service_loss,none | mixed / conditional
+PASS category heap_OOM,heap_OOM,INVALID,none | incomplete
+PASS category heap_OOM,heap_OOM,heap_OOM,None | incomplete
+PASS category heap_OOM,heap_OOM,heap_OOM,INVALID | incomplete
+PASS real B16 gc-tail gctrend: 12 Full, last after 16353, cap 16384, headroom 31 | {"load_t0": null, "n_full": 12, "first_full_s": 0.0, "after_at": {"300": 16353, "600": 16353, "900": 16353, "1200": 16353, "1500": 16353, "1800": 16353, "2100": 16353, "2400": 16353, "2700": 16353, "3000": 16353, "3300": 16353, "3600": 16353}, "max_after_mib": 16353, "capacity_mib": 16384, "min_headroom_mib": 31, "slope_last600_mib_s": 0.068, "mean_full_ms": 23955.7, "last_full_s": 264.9}
+PASS real B16 gc-tail gcwin: MET, window ~1124-1412 s (>= 280 s) | pauses=25 full_gcs=12 total_pause=288s max60=100% longest>=90%win=320s 1092-1412s (288s paused) service_loss(all STW)=MET oom_marks=none
+PASS real B16 class-histo: rows 85,216,401, r 110.6 B | {"file": "class-histo.txt", "head": "class histogram at 1795044325.116 (used 13156352 K of 16777216 K)", "BTreeRow": [85216401, 3408656040], "BufferCell": [85216427, 3408657080], "ObjArr": [85247757, 2607661256], "total_b": null, "rows": 85216401, "r_B_per_row": 110.6}
+KAT 32/32

@@ -1,0 +1,27 @@
+{
+ "case": "U8",
+ "node": "pc99",
+ "budget": "31,744 MiB heap / 15,872 MiB direct (VM.flags MaxHeapSize=33285996544, MaxDirectMemorySize=16642998272; G1, ParallelGCThreads 32; cassandra-env.sh defaults, env unset)",
+ "dt": "3/3 heap OOM ('Java heap space') at L+479 / 457 / 490 s as seen by the harness (thrown ≈ L+309 / ≤342 / 413 s by GC log + dump timer), each after 329–492 s of GC service loss; 47 renders, ≈35.5 split lists held",
+ "dc": "0/1: plain SELECT v, N = 47, 1,800 s: 169,341 × 16,000,000 B responses, 0 errors, no Full GC, STW max60 2 %, heap after GC ≤ 1,895 MiB",
+ "category": "yes",
+ "scaling": "N = ⌈N_ref × (H − B)/(H_ref − B_ref)⌉ with stage 2's failing arm B-4G-N6 (N_ref 6, H_ref 4,096 MiB, B_ref 48.8 MiB; margin 1.37), H 31,744 MiB, B 65 MiB (pc99 baseline) = ⌈46.96⌉ = 47 concurrent SELECT JSON; time-bounded, cap 600 s → 1,800 s; client read timeout 7,200 s, heartbeat off (no re-sends); control same N",
+ "index_note": "31,744 MiB (shipped G1 default), 47 concurrent SELECT JSON: heap OOM 3/3 after GC thrash; control 0/1",
+ "frozen_sha256": "845f9f2a3387557b5be542af246a062f63ac6c17a48a0e905f8cc811e4f7fee4",
+ "owner_calls": [],
+ "findings": [
+  "At the shipped heap the split holder still kills the node: 47 concurrent SELECT JSON of one 16 MB vector cell fill 31,744 MiB within ≈20 s (≈35.5 lists, 92 % of the heap) and the JVM throws Java heap space after 5–7 min of back-to-back Full GCs, 3/3; plain SELECT v at the same N survives 1,800 s.",
+  "The first OutOfMemoryError went to a non-render thread in 2 of 3 runs (JMX serialization thread; commit-log sync thread); in D-T-3 to a render thread in VectorType$FixedLengthSerializer.split:452. The dumps held 40–47 request threads inside VectorType.toJSONString.",
+  "The frozen t_endpoint (harness banner time) is an upper bound: the banner poll was blocked by a pending jcmd -all histogram in 3/3; harness/oomtime.py (added after the readings, not in the frozen mapping) dates the OOM at ≈L+309 / ≤342 / 413 s. All before 600 s; the category does not depend on it.",
+  "Paper check disagreements: its U_req '0.92 GB' is 921 MiB (unit mix gives 1.29× instead of 1.37× at 4 GiB); it rounded 47 to 48 without a rule; the frozen rule gives 47."
+ ],
+ "lessons": [
+  "Poll the OOM banner and death in a loop separate from jcmd readings, or give -all histograms a short timeout: during GC thrash a pending histogram blocked the banner poll for up to 170 s.",
+  "At a full heap any allocating thread can receive the first OOM; base V5 for the holder on the histogram and the request threads' dump stacks, not on the throwing thread.",
+  "The shipped heap dump of a full 31 GiB heap is 43.5–45.2 GB and takes 426–508 s before the shipped kill -9; hprofstacks.py reads its stacks in ≈1.5 min.",
+  "A client with no own timeouts (read timeout > cap, heartbeat off) keeps the server multiplicity exact (stage 2's A4/A5 did not recur).",
+  "State the baseline convention in a ceil-based scaling rule: the raw value was 46.96 (47 or 48 by convention)."
+ ],
+ "left_on_node": "pc99:/mydata/jingsong-oom/a11-U8/ (46 MB: runs/ logs gzipped, out/, harness/, measure-lib/, conf-pristine/, cls/; distribution copy, data, commit logs, 3 dumps deleted); nothing running, no listening ports (jvm.py leftovers clean); /mydata/s4/cassandra-base and the node lock untouched",
+ "wall_minutes": 120
+}

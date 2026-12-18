@@ -1,0 +1,1 @@
+-rw------- 1 jason92 misconfiguration 43534834077 Dec 17 19:53 cassandra-1797561464-pid881651.hprof

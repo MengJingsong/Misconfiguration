@@ -1,0 +1,80 @@
+run IC-2 arm=IC victim=pc75 rpc=10.10.1.4 budget=shipped default N=4000 place={'pc82': 4000} W=7 value=125000 M=125074 R=200000 seconds=60 per_jvm=2000 hist_step=20 connect_threads=64
+lock: local: jingsong-a11 B27 (A11 default-heap batch B; victim pc72, cli; pc82: jingsong-a11 B27 (A11 default-heap batch B; victim pc72, cli
+TIME-WAIT check: pc82: TW 0 + N 4000 = 4000 vs 28232 - 2232 ok
+harness sha256: 86406a46136bf9410ec199bdd43ab8f2af9e67890f11b987a0eb49366f5a4791  /mydata/jingsong-oom/a11-B27/harness/b27class.py; fb3b4db393a1d3774b2e0325e75a33bbcb73ff6aa243b8e059d97302ccc42bf9  /mydata/jingsong-oom/a11-B27/harness/b27d-run.py; e1674243952f6be34c322244b3ce90da29a5b86d3d45e076c2e48cf5e20bdfaf  /mydata/jingsong-oom/a11-B27/harness/hprof-histo.py; a00a0d1e5835197d96f84025c4b734dbd75fa497587d19dadfc6db1c66d2efbc  /mydata/jingsong-oom/a11-B27/harness/ka_test.py; 817c611485a2d7ec35ceb53df7e904d7398b14c3af142a4f411bbe9de8eb5160  /mydata/jingsong-oom/a11-B27/harness/netdiag.py; 47534ac0b1869df85e025bfe0d070d2c69d8ba7cca6e5763cbdbfc9541965dfe  /mydata/jingsong-oom/a11-B27/harness/verdict.py; 57d784ae5128b38be64272120606f04681aef162616541b853df5241dd803ac8  /mydata/jingsong-oom/a11-B27/harness/clients.sh; f4e2ae53e0fadfb6179538f3986e6db5010487d2bd798263b84b1181cd0af93e  /mydata/jingsong-oom/a11-B27/harness/kill-clients.sh; 0d426ceb20bc3f924ca407decc9d2b1dfab816fef3bea2daa26a60ac4bccd841  /mydata/jingsong-oom/a11-B27/harness/make-node-yaml.sh; b55390bb186419bc8902be80fed8bee701e7eaccf5fce04a60bbc5e1b1ac4124  /mydata/jingsong-oom/a11-B27/harness/ports.sh; b27777985a6d9fe90710aeb3646135700201e03f92026276223a282c8c0eead4  /mydata/jingsong-oom/a11-B27/harness/queue.sh; 6d482a067a4df78a84cb4abcbbdece486fa900bc4f15bb1bc2d7c312b4ac4b38  /mydata/jingsong-oom/a11-B27/harness/Jmx.java; 5db37107ea13598477035d4a6c8f00879a62f942e1a840ede78868f6b3257764  /mydata/jingsong-oom/a11-B27/harness/NativeFlood.java; 2505fa72d313135c2ac65be094efafad163b8c18eb41715ec5885a48db86fc03  /mydata/jingsong-oom/a11-B27/harness/flood-logback.xml; 
+host memory before: MemTotal: 131943324 kB MemAvailable: 129839696 kB 
+yaml check: yaml ok: harness adds no §2.3 key; shipped read_request_timeout=5000ms, concurrent_reads=32, slow_query_log_timeout=500ms (defaults)
+node pid 1362456 scope /sys/fs/cgroup/user.slice/user-20001.slice/user@20001.service/app.slice/oom-b27d-IC-2.scope memory.max 85899345920 (want 85899345920) memory.swap.max 0 nofile 100000
+jvm readback: -XX:+HeapDumpOnOutOfMemoryError -XX:+AlwaysPreTouch -XX:+UseG1GC -Xms31744M -Xmx31744M -XX:MaxDirectMemorySize=15872M -javaagent:/mydata/jingsong-oom/a11-B27/cassandra/bin/../lib/jamm-0.4.0.jar -XX:HeapDumpPath=/mydata/jingsong-oom/a11-B27/logs/IC-2/cassandra-1797560492-pid1362456.hprof -XX:OnOutOfMemoryError=kill -9 %p
+VM.flags: {'MaxHeapSize': '33285996544', 'MaxDirectMemorySize': '16642998272', 'UseG1GC': 'true', 'AlwaysPreTouch': 'true', 'HeapDumpOnOutOfMemoryError': 'true', 'G1HeapRegionSize': '16777216', 'ParallelGCThreads': '40'}
+resolved native_transport_max_message_size: null
+resolved native_transport_max_request_data_in_flight: null
+resolved native_transport_max_request_data_in_flight_per_ip: null
+resolved native_transport_receive_queue_capacity: 1MiB
+resolved native_transport_timeout: 12s
+resolved read_request_timeout: 5000ms
+resolved native_transport_throw_on_overload: false
+resolved native_transport_max_threads: 128
+resolved native_transport_queue_max_item_age_threshold: 1.7976931348623157E308
+resolved native_transport_max_concurrent_connections: -1
+resolved native_transport_max_concurrent_connections_per_ip: -1
+resolved native_transport_idle_timeout: 0ms
+resolved native_transport_rate_limiting_enabled: false
+resolved concurrent_reads: 32
+resolved allow_filtering_enabled: true
+resolved rpc_address: null
+launch_ms = 1797560543390; t0 = 1797560546574 (first client start line, +3.2 s after launch)
+after stop, CassandraDaemon processes on node3: none
+NativeFlood left here: none
+run_id: IC-2
+arm: IC
+victim: pc75
+rpc: 10.10.1.4
+pid: 1362456
+N: 4000
+place: {'pc82': 4000}
+W: 7
+M: 125074
+R: 200000
+seconds: 60
+per_jvm: 2000
+launch_ms: 1797560543390
+t0: 1797560546574
+end_ms: 1797560606574
+death_ms: None
+client_start_ms: [1797560546574, 1797560546576]
+oom_line: None
+oom_watch: {}
+dump: None
+histos: [{'t': 20.454, 'qm': 28000, 'bb': 3542150344, 'total': 3648982720, 'sc': 4000, 'top': [('[B', 3542150344), ('[Ljava.lang.Object;', 23576752), ('[I', 16068840), ('[J', 9795480)], 'dur_ms': 887}, {'t': 40.096, 'qm': 72933, 'bb': 19265530112, 'total': 23218993424, 'sc': 4000, 'top': [('[B', 19265530112), ('[C', 984591064), ('java.nio.HeapByteBuffer', 312766992), ('[I', 271743624)], 'dur_ms': 3049}]
+qm_idle: 0
+bb_idle: 27567208
+total_idle: 81028992
+qm_max: 72933
+U_D1_hist: 9122022042
+qm_per_server_conn: [7.0, 18.233]
+qm_per_conn_max: 18.233
+K_max_global_in_use: 0.0
+G: 3328599654
+E: 832149913
+breached_lines: 0
+exceeded_conn_limit_lines: 0
+server_conns_max: 4000
+native_clients_max: 4000.0
+ntr_pending_max: 27872.0
+read_pending_max: 192.0
+heap_used_max: 28660910984.0
+direct_used_max: 550784921.0
+pool_used_max: 207940402.0
+discarded_max: 0.0
+timedout_before_max: 72541.0
+paused_max: 0.0
+client: {'sent': 131158, 'ok': 2941, 'warned': 0, 'ovl_bytes': 0, 'ovl_other': 72541, 'err': 55676, 'outstanding': 0, 'connected': 4000, 'refused': 0}
+client_per_host: {'node1': {'sent': 131158, 'ok': 2941, 'warned': 0, 'ovl_bytes': 0, 'ovl_other': 72541, 'err': 55676, 'outstanding': 0, 'connected': 4000, 'refused': 0}}
+ok_per_s: 49.016666666666666
+load_s: 60.0
+scope_mem_max: 36448006144
+scope_events: {'low': '0', 'high': '0', 'max': '0', 'oom': '0', 'oom_kill': '0'}
+tw_ok: True
+class: {  "run": "IC-2",  "flags": {   "MaxHeapSize": "33285996544",   "MaxDirectMemorySize": "16642998272",   "UseG1GC": "true"  },  "budget_ok": true,  "first_oom": null,  "vm_limit_seen": false,  "scope": {   "oom_kill": 0,   "max_events_before_oom": 0,   "max_events_any": 0  },  "class": "NONE",  "t_endpoint_s": null,  "t_node_gone_s": null,  "gc_pauses": 49,  "gc_instrument_pauses": 4,  "max60_all": 0.044,  "max60_excl": 0.039,  "max60_excl_at_s": 0.0,  "last60_all": 0.044,  "longest_pause_ms": 285.5,  "full_gcs_non_instrument": 0,  "service_loss": false,  "post_gc_last5_MB": [   13957,   13789,   13950,   13789,   13800  ],  "hprof_present": false,  "hprof": null,  "connected": 4000,  "N": 4000,  "invalid": [],  "outcome": "NONE" } 
+DONE

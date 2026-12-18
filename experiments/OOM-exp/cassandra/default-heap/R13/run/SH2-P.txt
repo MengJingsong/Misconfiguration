@@ -1,0 +1,454 @@
+#### SH2-P  (/mydata/jingsong-oom/a11-R13/runs/SH2-P)
+--- DONE
+daemon-exit oom:java.lang.OutOfMemoryError: Java heap space
+--- driver.txt
+2026-12-17T20:47:50-0700 run SH2-P heap=2G arm=P N=16 hold=180 last_delay=0 dump=dump
+2026-12-17T20:47:50-0700 free 649G; MemAvailable 123G
+2026-12-17T20:48:36-0700 daemon pid 3122336 up
+2026-12-17T20:48:37-0700 VM.flags MaxHeapSize=2147483648 MaxDirectMemorySize=16642998272
+ddl ok
+2026-12-17T20:48:41-0700 jvm.py snapshot (baseline, forced GCs) rc=0
+2026-12-17T20:49:01-0700 baseline done; client start N=16
+/mydata/jingsong-oom/a11-R13/harness/run.sh: line 77: 3122336 Killed                  ( ulimit -n 100000; cd $T; exec env -u MAX_HEAP_SIZE -u HEAP_NEWSIZE -u MAX_DIRECT_MEMORY_SIZE -u JVM_EXTRA_OPTS -u JVM_OPTS $HO $XO CASSANDRA_HEAPDUMP_DIR=$R setsid nohup systemd-run --user --scope -p MemorySwapMax=0 --unit=a11r13-$RID -- bin/cassandra -f > $R/stdout.txt 2>&1 < /dev/null )
+2026-12-17T20:49:57-0700 daemon gone while client running
+2026-12-17T20:50:04-0700 END daemon-exit oom:java.lang.OutOfMemoryError: Java heap space
+2026-12-17T20:50:11-0700 leftovers rc=1
+2026-12-17T20:50:11-0700 DONE daemon-exit oom:java.lang.OutOfMemoryError: Java heap space
+--- summary.txt
+endpoint: daemon-exit oom:java.lang.OutOfMemoryError: Java heap space
+stdout: java.lang.OutOfMemoryError: Java heap space
+stdout: Dumping heap to /mydata/jingsong-oom/a11-R13/runs/SH2-P/cassandra-1797565670-pid3122336.hprof ...
+stdout: Heap dump file created [2406095116 bytes in 39.183 secs]
+stdout: # java.lang.OutOfMemoryError: Java heap space
+stdout: #   Executing /bin/sh -c "kill -9 3122336"...
+driver: 2026-12-17T20:47:50-0700 run SH2-P heap=2G arm=P N=16 hold=180 last_delay=0 dump=dump
+driver: 2026-12-17T20:49:01-0700 baseline done; client start N=16
+resolved: NativeTransportMaxConcurrentRequestsInBytes|214748364
+resolved: NativeTransportMaxConcurrentRequestsInBytesPerIp|53687091
+client processes 2, body 15785009 B, last established at 1797565741852
+responses 0 (VOID 0)
+  status x16: io_error:[Errno_104]_Connection_reset_by_peer
+client outstanding max (sum over procs, per s) 16; sent_first max 16
+admitted by limit 14 (C 214748364 / charge 14736433); K_client = min(sent_first, admitted) x charge = 206310062
+Batch-too-large ERROR lines in system.log*: 0
+jmx samples 4 (last at +1.9 s)
+K_server RequestsSize max 206310062; last 206310062; median(after baseline) 0; series(MB) 0 0 0 206
+PausedConnections max 0
+memtable heap max t 0.0 MiB, big 0.0 MiB
+MutationStage pending max 0; completed first 1 last 1
+ClientRequest Write count max 1; timeouts max 0
+NTR active max 0; NTR pending max 0
+direct MemoryUsed max 266 MiB; netpool size max 218 MiB, overflow max 210 MiB
+last jmx row: 1797565743799,206310062,0,0,0,0,0,0,279350790,1952942776,1,0,1,228866850,220478242
+threads samples 10: max NTR 16, BatchMessage.execute 0, getMutations 0, wait 0, clog 0, memt 0, decode 14, verify 0
+  decode series: 0 0 0 0 0 14 14 0 0 0 | execute series: 0 0 0 0 0 0 0 0 0 0 | last sample: 0 0 0 0 0 0 0 0
+RssAnon max 2812 MiB
+GCs 83; heap after GC max 2025 MiB; last 5 after-GC: 2014 2014 2014 2014 1868
+  first-10 after-GC (baseline): 24 55 55 27 43 43 62 62 1134 1886
+pauses 83; STW share over last 60 s of GC log: 46%; Pause Full 47
+client cpu last sample: 1797565778 3123589  3.4 399700;3123590  3.3 399460;3124315  0.0  7928;
+dumps: cassandra-1797565670-pid3122336.hprof (2294 MiB)
+--- oomtime.txt
+--- verdict.json
+{
+ "run": "SH2-P",
+ "arm": "P",
+ "heap": "2G",
+ "N": 16,
+ "notes": [],
+ "done": "daemon-exit oom:java.lang.OutOfMemoryError: Java heap space",
+ "MaxHeapSize": 2147483648,
+ "MaxDirectMemorySize": 16642998272,
+ "established": 16,
+ "responses": 0,
+ "write_count_max": 1.0,
+ "K_server_max": 206310062.0,
+ "t0": 1797565741.852,
+ "t_end_rel": 56.1,
+ "gc_pauses": 83,
+ "full_gcs": 47,
+ "heap_after_full_max_MiB": 2014,
+ "heap_capacity_MiB": 2048,
+ "stw60_max": 0.492,
+ "stw60_max_at_rel": 0.0,
+ "stw_last60": null,
+ "label": "heap_OOM",
+ "t_oom_rel": 30.3,
+ "t_oom_basis": "HeapDumper safepoint",
+ "t_exit_rel": 56.1
+}
+--- histsum-near.json
+{
+ "file": "../runs/SH2-P/histo-near.txt",
+ "valid": true,
+ "total_instances": 54064743,
+ "total_bytes": 2077634896,
+ "decoded": {
+  "java.nio.HeapByteBuffer": [
+   25704436,
+   1233812928
+  ],
+  "[B": [
+   26294067,
+   649425792
+  ],
+  "[Ljava.lang.Object;": [
+   509544,
+   124220840
+  ],
+  "java.util.ArrayList": [
+   496764,
+   11922336
+  ],
+  "org.apache.cassandra.utils.MD5Digest": [
+   494338,
+   11864112
+  ]
+ },
+ "share_lo": 0.6651,
+ "share_hi": 0.9777,
+ "watch": {
+  "BatchMessage": 0,
+  "Envelope": 14,
+  "Mutation": 0,
+  "PartitionUpdate": 0,
+  "BufferCell": 34,
+  "BTreeRow": 8,
+  "BatchStatement": 0
+ },
+ "top5": [
+  [
+   "java.nio.HeapByteBuffer",
+   25704436,
+   1233812928
+  ],
+  [
+   "[B",
+   26294067,
+   649425792
+  ],
+  [
+   "[Ljava.lang.Object;",
+   509544,
+   124220840
+  ],
+  [
+   "[I",
+   5852,
+   15970960
+  ],
+  [
+   "java.util.ArrayList",
+   496764,
+   11922336
+  ]
+ ],
+ "holder": "decoded requests"
+}
+--- dump.txt
+-rw------- 1 jason92 misconfiguration 2406095116 Dec 17 20:49 /mydata/jingsong-oom/a11-R13/runs/SH2-P/cassandra-1797565670-pid3122336.hprof
+4038e92b1516191f98f72c8cda93386f47bc6854d1bbc013b65416a29545f579  /mydata/jingsong-oom/a11-R13/runs/SH2-P/cassandra-1797565670-pid3122336.hprof
+deleted after analysis 2026-12-17T20:51:29
+--- resolved.txt
+batch_size_fail_threshold=50KiB;
+max_mutation_size=null;
+memtable_allocation_type=heap_buffers;
+memtable_heap_space=null;
+native_transport_max_message_size=null;
+native_transport_max_request_data_in_flight=null;
+native_transport_max_request_data_in_flight_per_ip=null;
+native_transport_max_threads=128;
+native_transport_receive_queue_capacity=1MiB;
+org.apache.cassandra.db:type=StorageService|NativeTransportMaxConcurrentRequestsInBytes|214748364
+org.apache.cassandra.db:type=StorageService|NativeTransportMaxConcurrentRequestsInBytesPerIp|53687091
+--- conf-md5.txt
+714ee9bf58b3bc1710377ac16bcbba03  /mydata/jingsong-oom/a11-R13/cassandra/conf/cassandra.yaml
+fbad82a853f1b85aea0fa5ea34b6d1bf  /mydata/jingsong-oom/a11-R13/cassandra/conf/jvm11-server.options
+8be0588e87c594a03360751b1dbf4fbf  /mydata/jingsong-oom/a11-R13/cassandra/conf/cassandra-env.sh
+26a957bf004efa3b3d91285fb0975750  /mydata/jingsong-oom/a11-R13/cassandra/conf/jvm-server.options
+--- histo-near.meta
+trigger 1797565746.481 after_full_MiB=1886 threshold_MiB=1843
+end 1797565749.053 rc=0
+--- snapshot-base.json
+{
+ "epoch": 1797565718.474,
+ "heap": {
+  "pid": 3122336,
+  "epoch": 1797565718.474,
+  "seconds": 1.044,
+  "live_bytes": 65774016,
+  "live_instances": 706524,
+  "method": "jcmd GC.class_histogram Total (live, after full GC)"
+ },
+ "direct": {
+  "pid": 3122336,
+  "bufferpool_direct": {
+   "MemoryUsed": 58576332,
+   "TotalCapacity": 58576330,
+   "Count": 183
+  },
+  "bufferpool_mapped": {
+   "MemoryUsed": 67109412,
+   "TotalCapacity": 67109412,
+   "Count": 20
+  },
+  "nmt": null,
+  "note": "NMT off: Unsafe/Netty no-cleaner direct memory is not visible; start the JVM with -XX:NativeMemoryTracking=summary"
+ },
+ "proc": {
+  "pid": 3122336,
+  "VmHWM": 2943770624,
+  "VmRSS": 2937192448,
+  "RssAnon": 2753294336,
+  "RssFile": 183898112,
+  "RssShmem": 0,
+  "VmSwap": 0,
+  "cgroup": {
+   "path": "/user.slice/user-20001.slice/user@20001.service/app.slice/a11r13-SH2-P.scope",
+   "memory.current": 2842374144,
+   "memory.max": "max",
+   "memory.swap.current": 0,
+   "memory.events": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0
+   }
+  }
+ }
+}
+--- oome-thread.txt (head 30)
+OOME-initiating thread: trace serial 58, thread serial 57
+    at java.lang.OutOfMemoryError.<init>(OutOfMemoryError.java:48)
+    at java.nio.ByteBuffer.wrap(ByteBuffer.java:393)
+    at java.nio.ByteBuffer.wrap(ByteBuffer.java:422)
+    at org.apache.cassandra.transport.CBUtil.readBoundValue(CBUtil.java:480)
+    at org.apache.cassandra.transport.CBUtil.readValueList(CBUtil.java:563)
+    at org.apache.cassandra.transport.messages.BatchMessage$1.decode(BatchMessage.java:71)
+    at org.apache.cassandra.transport.messages.BatchMessage$1.decode(BatchMessage.java:55)
+    at org.apache.cassandra.transport.Message$Decoder.decodeMessage(Message.java:443)
+    at org.apache.cassandra.transport.Message$Decoder$RequestDecoder.decode(Message.java:477)
+    at org.apache.cassandra.transport.Message$Decoder$RequestDecoder.decode(Message.java:469)
+    at org.apache.cassandra.transport.CQLMessageHandler.processRequest(CQLMessageHandler.java:390)
+    at org.apache.cassandra.transport.CQLMessageHandler$LargeMessage.onComplete(CQLMessageHandler.java:834)
+    at org.apache.cassandra.net.AbstractMessageHandler$LargeMessage.supply(AbstractMessageHandler.java:561)
+    at org.apache.cassandra.net.AbstractMessageHandler.processSubsequentFrameOfLargeMessage(AbstractMessageHandler.java:257)
+    at org.apache.cassandra.net.AbstractMessageHandler.processIntactFrame(AbstractMessageHandler.java:229)
+    at org.apache.cassandra.net.AbstractMessageHandler.process(AbstractMessageHandler.java:216)
+    at org.apache.cassandra.transport.CQLMessageHandler.process(CQLMessageHandler.java:157)
+    at org.apache.cassandra.net.FrameDecoder.deliver(FrameDecoder.java:322)
+    at org.apache.cassandra.net.FrameDecoder.channelRead(FrameDecoder.java:286)
+    at org.apache.cassandra.net.FrameDecoder.channelRead(FrameDecoder.java:273)
+    at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:444)
+    at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:420)
+    at io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:412)
+    at io.netty.channel.DefaultChannelPipeline$HeadContext.channelRead(DefaultChannelPipeline.java:1357)
+    at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:440)
+    at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:420)
+    at io.netty.channel.DefaultChannelPipeline.fireChannelRead(DefaultChannelPipeline.java:868)
+    at io.netty.channel.epoll.AbstractEpollStreamChannel$EpollStreamUnsafe.epollInReady(AbstractEpollStreamChannel.java:805)
+    at io.netty.channel.epoll.AbstractEpollChannel$AbstractEpollUnsafe$1.run(AbstractEpollChannel.java:425)
+--- histo.txt (dump)
+file /mydata/jingsong-oom/a11-R13/runs/SH2-P/cassandra-1797565670-pid3122336.hprof id_size 8 objects 50993700 shallow_bytes 2108416259
+byte[1] count 23301850 bytes 396131450
+class org.apache.cassandra.utils.MD5Digest count 466066 bytes 13049848
+class java.nio.HeapByteBuffer count 24234291 bytes 1332886005
+class org.apache.cassandra.db.rows.BufferCell count 34 bytes 1904
+class org.apache.cassandra.db.rows.BTreeRow count 8 bytes 448
+class java.util.ArrayList count 468496 bytes 14991872
+class org.apache.cassandra.transport.Envelope count 14 bytes 448
+rank bytes count class
+1 1332886005 24234291 java.nio.HeapByteBuffer
+2 446072654 24795289 byte[]
+3 227119872 480676 [Ljava.lang.Object;[]
+4 38366140 5867 int[]
+5 14991872 468496 java.util.ArrayList
+6 13049848 466066 org.apache.cassandra.utils.MD5Digest
+7 9910760 6625 long[]
+8 2687082 92658 java.lang.String
+9 1571680 35720 java.util.concurrent.ConcurrentHashMap$Node
+10 1336664 47738 javax.management.ObjectName$Property
+11 1311816 29814 java.util.HashMap$Node
+12 1164080 25012 [Ljavax.management.ObjectName$Property;[]
+13 852176 13 [Ljava.util.concurrent.ForkJoinTask;[]
+14 737862 7934 io.netty.buffer.PoolSubpage
+15 721256 2249 [Ljava.util.HashMap$Node;[]
+16 656656 238 [Lio.netty.buffer.PoolSubpage;[]
+17 650312 12506 javax.management.ObjectName
+18 593936 397 [Ljava.util.concurrent.ConcurrentHashMap$Node;[]
+19 571407 7233 java.nio.DirectByteBuffer
+20 502308 13953 java.util.concurrent.atomic.LongAdder
+21 498280 12457 com.sun.jmx.mbeanserver.StandardMBeanSupport
+22 423838 2903 java.lang.reflect.Method
+23 399968 12499 com.sun.jmx.mbeanserver.NamedObject
+24 391370 2093 short[]
+25 387051 7899 com.codahale.metrics.EWMA
+26 384296 8734 java.util.concurrent.locks.ReentrantLock$NonfairSync
+27 255250 391 char[]
+28 244800 5100 org.apache.cassandra.metrics.TableMetrics$$Lambda$970
+29 235680 3928 java.lang.invoke.MemberName
+30 205440 8560 java.util.concurrent.locks.ReentrantLock
+--- histo-near.txt (head 30 + Total)
+3122336:
+ num     #instances         #bytes  class name (module)
+-------------------------------------------------------
+   1:      25704436     1233812928  java.nio.HeapByteBuffer (java.base@11.0.33)
+   2:      26294067      649425792  [B (java.base@11.0.33)
+   3:        509544      124220840  [Ljava.lang.Object; (java.base@11.0.33)
+   4:          5852       15970960  [I (java.base@11.0.33)
+   5:        496764       11922336  java.util.ArrayList (java.base@11.0.33)
+   6:        494338       11864112  org.apache.cassandra.utils.MD5Digest
+   7:          6649        9912072  [J (java.base@11.0.33)
+   8:         93188        2236512  java.lang.String (java.base@11.0.33)
+   9:         11517        1378104  java.lang.Class (java.base@11.0.33)
+  10:         35807        1145824  java.util.concurrent.ConcurrentHashMap$Node (java.base@11.0.33)
+  11:         47736        1145664  javax.management.ObjectName$Property (java.management@11.0.33)
+  12:         29667         949344  java.util.HashMap$Node (java.base@11.0.33)
+  13:         25009         792672  [Ljavax.management.ObjectName$Property; (java.management@11.0.33)
+  14:          7934         571248  io.netty.buffer.PoolSubpage
+  15:          7233         462912  java.nio.DirectByteBuffer (java.base@11.0.33)
+  16:         13953         446496  java.util.concurrent.atomic.LongAdder (java.base@11.0.33)
+  17:            13         426192  [Ljava.util.concurrent.ForkJoinTask; (java.base@11.0.33)
+  18:         12505         400160  javax.management.ObjectName (java.management@11.0.33)
+  19:          2095         397296  [S (java.base@11.0.33)
+  20:          2137         380296  [Ljava.util.HashMap$Node; (java.base@11.0.33)
+  21:          7899         379152  com.codahale.metrics.EWMA
+  22:           238         331040  [Lio.netty.buffer.PoolSubpage;
+  23:          3693         324984  java.lang.reflect.Method (java.base@11.0.33)
+  24:           413         302000  [Ljava.util.concurrent.ConcurrentHashMap$Node; (java.base@11.0.33)
+  25:         12499         299976  com.sun.jmx.mbeanserver.NamedObject (java.management@11.0.33)
+  26:         12457         298968  com.sun.jmx.mbeanserver.StandardMBeanSupport (java.management@11.0.33)
+  27:          8734         279488  java.util.concurrent.locks.ReentrantLock$NonfairSync (java.base@11.0.33)
+  28:           397         255248  [C (java.base@11.0.33)
+  29:         12479         199664  java.lang.Object (java.base@11.0.33)
+Total      54064743     2077634896
+--- threads.txt (epoch ntr held getmut wait clog memt decode verify)
+1797565718.389 1 0 0 0 0 0 0 0
+1797565723.705 1 0 0 0 0 0 0 0
+1797565728.988 0 0 0 0 0 0 0 0
+1797565734.260 0 0 0 0 0 0 0 0
+1797565739.544 0 0 0 0 0 0 0 0
+1797565744.827 16 0 0 0 0 0 14 0
+1797565750.489 16 0 0 0 0 0 14 0
+1797565755.919 0 0 0 0 0 0 0 0
+1797565776.249 0 0 0 0 0 0 0 0
+1797565796.575 0 0 0 0 0 0 0 0
+--- jmx.csv
+epoch_ms,requestssize,paused,mem_t,mem_big,mutstage_pending,ntr_active,ntr_pending,direct_used,heap_used,write_count,write_timeouts,mutstage_completed,netpool_size,netpool_overflow
+1797565718799,0,0,0,0,,ERR,0,0,58576332,82652312,,ERR,,ERR,,ERR,8388608,0
+1797565723799,0,0,0,0,,ERR,0,0,58576332,82551232,,ERR,,ERR,,ERR,8388608,0
+1797565728799,0,0,0,0,0,0,0,58576588,99328448,1,0,1,8388608,0
+1797565733799,0,0,0,0,0,0,0,58576588,99328448,1,0,1,8388608,0
+1797565738799,0,0,0,0,0,0,0,58576588,116105664,1,0,1,8388608,0
+1797565743799,206310062,0,0,0,0,0,0,279350790,1952942776,1,0,1,228866850,220478242
+1797565748799,206310062,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR
+1797565797053,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR
+1797565797061,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR
+1797565797070,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR
+1797565797078,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR
+1797565797086,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR
+1797565797093,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR
+1797565797101,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR
+1797565797107,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR
+1797565797114,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR
+1797565798799,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR
+--- gc pauses (gc.log.pauses + gc.log*: unique, Full and Young; first 5, every Full, last 15)
+[2026-12-17T20:48:00.066-0700][2.729s][3122336][3122478][info ] GC(0) Pause Young (Concurrent Start) (Metadata GC Threshold) 196M->24M(2048M) 29.614ms
+[2026-12-17T20:48:00.090-0700][2.753s][3122336][3122478][info ] GC(1) Pause Remark 55M->55M(2048M) 3.306ms
+[2026-12-17T20:48:00.092-0700][2.755s][3122336][3122478][info ] GC(1) Pause Cleanup 55M->55M(2048M) 0.120ms
+[2026-12-17T20:48:01.529-0700][4.192s][3122336][3122478][info ] GC(2) Pause Young (Concurrent Start) (Metadata GC Threshold) 143M->27M(2048M) 23.034ms
+[2026-12-17T20:48:01.549-0700][4.212s][3122336][3122478][info ] GC(3) Pause Remark 43M->43M(2048M) 3.597ms
+... Full:
+[2026-12-17T20:48:38.779-0700][41.442s][3122336][3122478][info ] GC(4) Pause Full (Diagnostic Command) 913M->62M(2048M) 65.723ms
+[2026-12-17T20:48:39.363-0700][42.026s][3122336][3122478][info ] GC(5) Pause Full (Heap Inspection Initiated GC) 84M->62M(2048M) 88.775ms
+[2026-12-17T20:49:04.311-0700][66.974s][3122336][3122478][info ] GC(8) Pause Full (G1 Evacuation Pause) 1886M->1734M(2048M) 441.760ms
+[2026-12-17T20:49:04.863-0700][67.526s][3122336][3122478][info ] GC(10) Pause Full (G1 Evacuation Pause) 1910M->1886M(2048M) 444.110ms
+[2026-12-17T20:49:05.449-0700][68.112s][3122336][3122478][info ] GC(13) Pause Full (G1 Evacuation Pause) 1966M->1948M(2048M) 521.878ms
+[2026-12-17T20:49:05.982-0700][68.644s][3122336][3122478][info ] GC(15) Pause Full (G1 Evacuation Pause) 1980M->1964M(2048M) 494.705ms
+[2026-12-17T20:49:06.419-0700][69.081s][3122336][3122478][info ] GC(18) Pause Full (G1 Evacuation Pause) 1980M->1966M(2048M) 419.206ms
+[2026-12-17T20:49:07.119-0700][69.782s][3122336][3122478][info ] GC(20) Pause Full (G1 Evacuation Pause) 1998M->1981M(2048M) 676.784ms
+[2026-12-17T20:49:07.544-0700][70.207s][3122336][3122478][info ] GC(21) Pause Full (Heap Inspection Initiated GC) 1983M->1981M(2048M) 424.343ms
+[2026-12-17T20:49:09.503-0700][72.166s][3122336][3122478][info ] GC(23) Pause Full (G1 Evacuation Pause) 2013M->1992M(2048M) 479.241ms
+[2026-12-17T20:49:10.145-0700][72.808s][3122336][3122478][info ] GC(26) Pause Full (G1 Evacuation Pause) 2008M->1992M(2048M) 626.409ms
+[2026-12-17T20:49:10.876-0700][73.539s][3122336][3122478][info ] GC(28) Pause Full (G1 Evacuation Pause) 2024M->1999M(2048M) 712.590ms
+[2026-12-17T20:49:11.552-0700][74.215s][3122336][3122478][info ] GC(31) Pause Full (G1 Evacuation Pause) 2015M->2003M(2048M) 655.593ms
+[2026-12-17T20:49:12.260-0700][74.923s][3122336][3122478][info ] GC(33) Pause Full (G1 Evacuation Pause) 2019M->2004M(2048M) 697.365ms
+[2026-12-17T20:49:12.913-0700][75.575s][3122336][3122478][info ] GC(35) Pause Full (G1 Evacuation Pause) 2020M->2008M(2048M) 640.340ms
+[2026-12-17T20:49:13.589-0700][76.252s][3122336][3122478][info ] GC(37) Pause Full (G1 Evacuation Pause) 2024M->2009M(2048M) 667.872ms
+[2026-12-17T20:49:14.231-0700][76.894s][3122336][3122478][info ] GC(39) Pause Full (G1 Evacuation Pause) 2025M->2014M(2048M) 627.377ms
+[2026-12-17T20:49:14.875-0700][77.538s][3122336][3122478][info ] GC(40) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 644.140ms
+[2026-12-17T20:49:15.491-0700][78.154s][3122336][3122478][info ] GC(42) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 609.652ms
+[2026-12-17T20:49:16.055-0700][78.718s][3122336][3122478][info ] GC(44) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 563.543ms
+[2026-12-17T20:49:16.691-0700][79.354s][3122336][3122478][info ] GC(46) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 620.611ms
+[2026-12-17T20:49:17.265-0700][79.928s][3122336][3122478][info ] GC(47) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 574.374ms
+[2026-12-17T20:49:17.903-0700][80.566s][3122336][3122478][info ] GC(49) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 633.000ms
+[2026-12-17T20:49:18.515-0700][81.178s][3122336][3122478][info ] GC(50) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 611.477ms
+[2026-12-17T20:49:19.098-0700][81.761s][3122336][3122478][info ] GC(52) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 578.629ms
+[2026-12-17T20:49:19.684-0700][82.347s][3122336][3122478][info ] GC(53) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 585.852ms
+[2026-12-17T20:49:20.241-0700][82.904s][3122336][3122478][info ] GC(55) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 551.912ms
+[2026-12-17T20:49:20.825-0700][83.488s][3122336][3122478][info ] GC(56) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 583.804ms
+[2026-12-17T20:49:21.445-0700][84.108s][3122336][3122478][info ] GC(58) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 610.153ms
+[2026-12-17T20:49:21.981-0700][84.644s][3122336][3122478][info ] GC(59) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 536.031ms
+[2026-12-17T20:49:22.566-0700][85.229s][3122336][3122478][info ] GC(61) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 579.275ms
+[2026-12-17T20:49:23.137-0700][85.800s][3122336][3122478][info ] GC(62) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 570.110ms
+[2026-12-17T20:49:23.752-0700][86.415s][3122336][3122478][info ] GC(64) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 610.610ms
+[2026-12-17T20:49:24.348-0700][87.011s][3122336][3122478][info ] GC(65) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 595.855ms
+[2026-12-17T20:49:24.968-0700][87.631s][3122336][3122478][info ] GC(67) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 606.312ms
+[2026-12-17T20:49:25.566-0700][88.229s][3122336][3122478][info ] GC(68) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 597.593ms
+[2026-12-17T20:49:26.211-0700][88.873s][3122336][3122478][info ] GC(70) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 640.010ms
+[2026-12-17T20:49:26.862-0700][89.525s][3122336][3122478][info ] GC(71) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 651.573ms
+[2026-12-17T20:49:27.512-0700][90.175s][3122336][3122478][info ] GC(73) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 644.779ms
+[2026-12-17T20:49:28.109-0700][90.772s][3122336][3122478][info ] GC(74) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 597.460ms
+[2026-12-17T20:49:28.679-0700][91.342s][3122336][3122478][info ] GC(76) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 565.442ms
+[2026-12-17T20:49:29.262-0700][91.925s][3122336][3122478][info ] GC(77) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 582.460ms
+[2026-12-17T20:49:29.869-0700][92.532s][3122336][3122478][info ] GC(79) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 598.807ms
+[2026-12-17T20:49:30.459-0700][93.122s][3122336][3122478][info ] GC(80) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 589.885ms
+[2026-12-17T20:49:31.030-0700][93.693s][3122336][3122478][info ] GC(82) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 565.220ms
+[2026-12-17T20:49:31.630-0700][94.293s][3122336][3122478][info ] GC(83) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 599.170ms
+[2026-12-17T20:49:32.157-0700][94.820s][3122336][3122478][info ] GC(85) Pause Full (G1 Evacuation Pause) 2014M->1868M(2048M) 522.740ms
+... last 15:
+[2026-12-17T20:49:26.862-0700][89.525s][3122336][3122478][info ] GC(71) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 651.573ms
+[2026-12-17T20:49:26.867-0700][89.530s][3122336][3122478][info ] GC(72) Pause Young (Normal) (G1 Evacuation Pause) 2014M->2014M(2048M) 2.249ms
+[2026-12-17T20:49:27.512-0700][90.175s][3122336][3122478][info ] GC(73) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 644.779ms
+[2026-12-17T20:49:28.109-0700][90.772s][3122336][3122478][info ] GC(74) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 597.460ms
+[2026-12-17T20:49:28.114-0700][90.777s][3122336][3122478][info ] GC(75) Pause Young (Normal) (G1 Evacuation Pause) 2014M->2014M(2048M) 2.191ms
+[2026-12-17T20:49:28.679-0700][91.342s][3122336][3122478][info ] GC(76) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 565.442ms
+[2026-12-17T20:49:29.262-0700][91.925s][3122336][3122478][info ] GC(77) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 582.460ms
+[2026-12-17T20:49:29.270-0700][91.933s][3122336][3122478][info ] GC(78) Pause Young (Normal) (G1 Evacuation Pause) 2014M->2014M(2048M) 5.795ms
+[2026-12-17T20:49:29.869-0700][92.532s][3122336][3122478][info ] GC(79) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 598.807ms
+[2026-12-17T20:49:30.459-0700][93.122s][3122336][3122478][info ] GC(80) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 589.885ms
+[2026-12-17T20:49:30.465-0700][93.128s][3122336][3122478][info ] GC(81) Pause Young (Normal) (G1 Evacuation Pause) 2014M->2014M(2048M) 2.622ms
+[2026-12-17T20:49:31.030-0700][93.693s][3122336][3122478][info ] GC(82) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 565.220ms
+[2026-12-17T20:49:31.630-0700][94.293s][3122336][3122478][info ] GC(83) Pause Full (G1 Evacuation Pause) 2014M->2014M(2048M) 599.170ms
+[2026-12-17T20:49:31.634-0700][94.297s][3122336][3122478][info ] GC(84) Pause Young (Normal) (G1 Evacuation Pause) 2014M->2014M(2048M) 2.492ms
+[2026-12-17T20:49:32.157-0700][94.820s][3122336][3122478][info ] GC(85) Pause Full (G1 Evacuation Pause) 2014M->1868M(2048M) 522.740ms
+--- stdout OOM lines
+CompileCommand: exclude org/apache/cassandra/utils/JVMStabilityInspector.forceHeapSpaceOomMaybe(Ljava/lang/OutOfMemoryError;)V
+INFO  [main] 2026-12-18T03:48:00,509 CassandraDaemon.java:619 - JVM Arguments: [-ea, -da:net.openhft..., -XX:+UseThreadPriorities, -XX:+HeapDumpOnOutOfMemoryError, -Xss256k, -XX:+AlwaysPreTouch, -XX:+UseTLAB, -XX:+ResizeTLAB, -XX:+UseNUMA, -XX:+PerfDisableSharedMem, -Djava.net.preferIPv4Stack=true, -Dchronicle.analytics.disable=true, -XX:-UseBiasedLocking, -XX:+UseG1GC, -XX:+ParallelRefProcEnabled, -XX:MaxTenuringThreshold=2, -XX:G1HeapRegionSize=16m, -XX:+UnlockExperimentalVMOptions, -XX:G1NewSizePercent=50, -XX:G1RSetUpdatingPauseTimePercent=5, -XX:MaxGCPauseMillis=300, -XX:InitiatingHeapOccupancyPercent=70, -Djdk.attach.allowAttachSelf=true, --add-exports=java.base/jdk.internal.misc=ALL-UNNAMED, --add-exports=java.base/jdk.internal.ref=ALL-UNNAMED, --add-exports=java.base/jdk.internal.util=ALL-UNNAMED, --add-exports=java.base/sun.nio.ch=ALL-UNNAMED, --add-exports=java.management.rmi/com.sun.jmx.remote.internal.rmi=ALL-UNNAMED, --add-exports=java.rmi/sun.rmi.registry=ALL-UNNAMED, --add-exports=java.rmi/sun.rmi.server=ALL-UNNAMED, --add-exports=java.sql/java.sql=ALL-UNNAMED, --add-opens=java.base/java.lang.module=ALL-UNNAMED, --add-opens=java.base/jdk.internal.loader=ALL-UNNAMED, --add-opens=java.base/jdk.internal.ref=ALL-UNNAMED, --add-opens=java.base/jdk.internal.reflect=ALL-UNNAMED, --add-opens=java.base/jdk.internal.math=ALL-UNNAMED, --add-opens=java.base/jdk.internal.module=ALL-UNNAMED, --add-opens=java.base/jdk.internal.util.jar=ALL-UNNAMED, --add-opens=jdk.management/com.sun.management.internal=ALL-UNNAMED, -Dio.netty.tryReflectionSetAccessible=true, -Dio.netty.allocator.useCacheForAllThreads=true, -Dio.netty.allocator.maxOrder=11, -Xlog:gc=info,heap*=trace,age*=debug,safepoint=info,promotion*=trace:file=/mydata/jingsong-oom/a11-R13/cassandra/bin/../logs/gc.log:time,uptime,pid,tid,level:filecount=10,filesize=10485760, -Xms2G, -Xmx2G, -XX:MaxDirectMemorySize=15872M, -XX:ParallelGCThreads=40, -XX:ConcGCThreads=40, -XX:CompileCommandFile=/mydata/jingsong-oom/a11-R13/cassandra/bin/../conf/hotspot_compiler, -javaagent:/mydata/jingsong-oom/a11-R13/cassandra/bin/../lib/jamm-0.4.0.jar, -XX:HeapDumpPath=/mydata/jingsong-oom/a11-R13/runs/SH2-P/cassandra-1797565670-pid3122336.hprof, -Dcassandra.jmx.local.port=7199, -Dcom.sun.management.jmxremote.authenticate=false, -Dcom.sun.management.jmxremote.password.file=/etc/cassandra/jmxremote.password, -Djava.library.path=/mydata/jingsong-oom/a11-R13/cassandra/bin/../lib/sigar-bin, -XX:OnOutOfMemoryError=kill -9 %p, -Dlogback.configurationFile=logback.xml, -Dcassandra.logdir=/mydata/jingsong-oom/a11-R13/cassandra/bin/../logs, -Dcassandra.storagedir=/mydata/jingsong-oom/a11-R13/cassandra/bin/../data, -Dcassandra-foreground=yes]
+java.lang.OutOfMemoryError: Java heap space
+Dumping heap to /mydata/jingsong-oom/a11-R13/runs/SH2-P/cassandra-1797565670-pid3122336.hprof ...
+Heap dump file created [2406095116 bytes in 39.183 secs]
+# java.lang.OutOfMemoryError: Java heap space
+# -XX:OnOutOfMemoryError="kill -9 %p"
+#   Executing /bin/sh -c "kill -9 3122336"...
+--- system.log ERROR lines (first 10)
+--- vm flags
+-XX:G1HeapRegionSize=16777216
+-XX:+HeapDumpOnOutOfMemoryError
+-XX:InitialHeapSize=2147483648
+-XX:MaxDirectMemorySize=16642998272
+-XX:MaxHeapSize=2147483648
+-XX:ParallelGCThreads=40
+-XX:+UseG1GC
+Max open files            100000               100000               files     
+--- completions: status counts
+     16 io_error:[Errno_104]_Connection_reset_by_peer
+--- client: per-process header lines and the last sample
+# start 2026-12-17T20:49:01-0700 arm=P conns=0..7 last_delay=0.0 pid=3123589 # established=8 body=15785009 offs=27500/27500 at 1797565741852 # all connections ended at 1797565797460 # end 1797565797460 done=0 err=8 
+# end 1797565797460 done=0 err=8
+# start 2026-12-17T20:49:01-0700 arm=P conns=8..15 last_delay=0.0 pid=3123590 # established=8 body=15785009 offs=27500/27500 at 1797565741847 # all connections ended at 1797565797476 # end 1797565797476 done=0 err=8 
+# end 1797565797476 done=0 err=8
+--- rss (heapinfo rssanon, every 10th)
+1797565718.388 rssanon_kb=2695188
+1797565752.518 rssanon_kb=2871836

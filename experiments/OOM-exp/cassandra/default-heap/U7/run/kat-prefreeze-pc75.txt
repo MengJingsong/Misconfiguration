@@ -1,0 +1,30 @@
+PASS heap_OOM 1900 | heap_OOM t=1900.0 thr=Native-Transport-Requests-1 rows=280000000 r=110.6
+PASS service-loss criterion recorded with the OOM | 1440
+PASS heap_OOM 900 (by 1500) | 900.0
+PASS heap_OOM bystander thread | RMI TCP Connection(4)-127.0.0.1
+PASS service_loss | service_loss longest=3307 max60=99 nfull=248 at3600=31689
+PASS gctrend slope ~0.03 | 0.0304 600.0
+PASS none (light GC) | none
+PASS none (40 s of thrash only) | none 0
+PASS INVALID 15,872 MiB heap flags | INVALID
+PASS INVALID no vm-flags | INVALID
+PASS INVALID driver line beats OOM | INVALID
+PASS vm_limit only | vm_limit
+PASS vm_limit + heap space -> heap_OOM | heap_OOM
+PASS OOM_other (direct) | OOM_other
+PASS CompileCommand line only -> none | none
+PASS dead_other | dead_other
+PASS malformed/NA -> none with nulls | {"endpoint": "none", "stw90_longest_s": null, "t_endpoint_s": null}
+PASS no GC log -> none | none
+PASS category heap_OOM,heap_OOM,heap_OOM,none | yes
+PASS category none,none,none,none | no – survives
+PASS category service_loss,service_loss,none,none | no – service loss only
+PASS category service_loss,service_loss,service_loss,service_loss | no – service loss only
+PASS category service_loss,vm_limit,service_loss,none | no – service loss only
+PASS category heap_OOM,service_loss,service_loss,none | mixed / conditional
+PASS category heap_OOM,heap_OOM,heap_OOM,heap_OOM | mixed / conditional
+PASS category service_loss,dead_other,service_loss,none | mixed / conditional
+PASS category heap_OOM,heap_OOM,INVALID,none | incomplete
+PASS category heap_OOM,heap_OOM,heap_OOM,None | incomplete
+PASS category heap_OOM,heap_OOM,heap_OOM,INVALID | incomplete
+KAT 29/29

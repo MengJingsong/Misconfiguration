@@ -1,0 +1,27 @@
+{
+ "case": "U7",
+ "node": "pc75",
+ "budget": "31,744 MiB heap / 15,872 MiB direct (VM.flags MaxHeapSize 33285996544, MaxDirectMemorySize 16642998272; shipped G1 via cassandra-env.sh, ParallelGCThreads 40; MAX_HEAP_SIZE/HEAP_NEWSIZE/MAX_DIRECT_MEMORY_SIZE unset)",
+ "dt": "3/3 heap OOM ('Java heap space', then the shipped kill -9) at +423 / +431 / +491 s after one prepared UPDATE of P 32,103 x Q 20,000 (417 KB); heap full from ~+134-153 s, GC service loss (>= 90 % STW) for 332-408 s before each OOM, last Full GCs freed nothing (31,708-31,711 of 31,744 MiB); nothing applied (memtable 0, MutationStage 0); throwing thread not recorded (kill -9 before logging)",
+ "dc": "0/1: scaled L (1,606 x 20,000 = 3.2e7 rows) and matched-wire M (1 x 52,102, same 416,883 B in flight) applied (WriteTimeout 2 s, counts 20,000/20,000/52,102), heap after GC <= 11,468 MiB (36 %), STW max60 5 %, alive at +911 s",
+ "category": "yes",
+ "scaling": "every stage-2 P x s, s = (H - B)/(2,048 - B) = (31,744 - 75)/(2,048 - 75) = 16.051 (B = T's baseline 75 MiB; r = 110.6 B/row cancels); Q 20,000 unchanged: D-T P = ceil(2,000 s) = 32,103 (6.42e8 rows = 2.14 x N_fill 3.00e8; T's margin 2.12); D-C L P = ceil(100 s) = 1,606, M Q = 32,103 + 19,999 = 52,102 (= D-T wire bytes); cap 3,600 s after the send (2.4 x stage 2's 1,500 s cap for the auto heap), D-C hold 900 s",
+ "index_note": "31,744 MiB (shipped G1 default, x86 pc75): OOM 3/3 at +7.0-8.2 min (after GC service loss), control 0/1",
+ "frozen_sha256": "ad21847aee14c6703af56e230c85c4f1cf9b0bdc5f6651360522e6cca241a1bb",
+ "owner_calls": [],
+ "findings": [
+  "U7's verified UPDATE, scaled to the shipped heap by a frozen rule (P 32,103 x Q 20,000, k = 2.14), OOMs a 31,744 MiB coordinator 3/3 at +423-491 s; the matched control (scaled L + matched-wire M) survives 0/1. Category yes (frozen mapping).",
+  "The holder fills the heap: 1.66e8 rows of 110.6 B at +58-60 s (forced at-75 % histograms); in the supporting arm D-T-V5, 300,018,429 rows = 33.17 GB = 99.7 % of the histogram total 52 s before its OOM, matching the design's N_fill(31,744 MiB) = 3.0025e8 to 0.1 %.",
+  "Each run passed through GC service loss first (>= 90 % STW for 332-408 s, Full GCs of 4.7 s on 40 GC threads) before the Full GCs freed nothing and the allocation failed. Stage 2's 8/16 GiB 'service loss without OOM' (aarch64 m400, 12-24 s Full GCs) did not carry over to the shipped budget on x86; budget vs platform not separated.",
+  "The shipped OnOutOfMemoryError=kill -9 fired in all 4 OOM runs (stage 2: never fired at 2/4 GiB with dumps on); the OOM thread/stack is therefore not recorded (V5 partly met: OOM line, GC log, histograms, NTR thread samples).",
+  "Supporting arm D-T-V5 (added after the readings, 60-s -all histograms, not counted): heap OOM at +3,145 s; the periodic heap walks stretched the final squeeze from ~5-6 min to ~50 min, so the counted times to OOM hold for the frozen instruments only.",
+  "The paper check's prediction (OOM unlikely, service loss likelier) and the frozen design's prediction (no - service loss only) were both wrong."
+ ],
+ "lessons": [
+  "A small-allocation build with no humongous step can still OOM a 31 GiB G1 heap within minutes when Full GCs are short (many GC threads); service loss at 8/16 GiB on a slow 8-core node does not predict the shipped-heap outcome on a 40-thread node.",
+  "Do not plan the V5 histogram after the OOM: the shipped kill -9 can fire at once; take periodic near-full histograms instead, and know that frequent heap walks themselves slow the last-region squeeze (D-T-V5: OOM 6x later).",
+  "At the shipped heap the shipped gc.log (heap*=trace, 10 x 10 MB) keeps only ~230 GCs; add a compact second GC log for any run longer than a few minutes."
+ ],
+ "left_on_node": "pc75:/mydata/jingsong-oom/a11-U7/ 35 MB (harness, measure-lib copy, run logs gzipped, excerpts; no distribution copy, data, commit logs or dumps); nothing running, no listening ports (jvm.py leftovers clean); linger disabled; lock untouched",
+ "wall_minutes": 125
+}

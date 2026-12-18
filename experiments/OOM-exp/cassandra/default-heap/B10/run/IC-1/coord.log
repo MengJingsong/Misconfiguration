@@ -1,0 +1,165 @@
+[2026-12-17 23:00:59 1797566459544] run IC-1 arm=IC heap=default N=4 W=1024 M=125074 R=200000 seconds=60 per_jvm=10 calib=True
+[2026-12-17 23:00:59 1797566459544] + [pc89] mkdir -p /mydata/jingsong-oom/a11-B10-r2/logs/IC-1 && md5sum /mydata/jingsong-oom/a11-B10-r2/harness/* > /mydata/jingsong-oom/a11-B10-r2/logs/IC-1/harness-md5.txt
+[2026-12-17 23:00:59 1797566459747]     [rc=0]
+[2026-12-17 23:01:00 1797566460598] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py start IC-1 100 /mydata/jingsong-oom/a11-B10-r2/data.pristine-200000
+[2026-12-17 23:01:00 1797566460944]   [2026-12-17 21:01:00 1797566460838] + cp -a /mydata/jingsong-oom/a11-B10-r2/data.pristine-200000 /mydata/jingsong-oom/a11-B10-r2/node/data
+  [2026-12-17 21:01:00 1797566460858] + bash /mydata/jingsong-oom/a11-B10-r2/harness/make-node-yaml.sh
+  [2026-12-17 21:01:00 1797566460936] + setsid nohup systemd-run --user --scope --unit a11-b10r2-IC-1 -p MemoryMax=107374182400 -p MemorySwapMax=0 bash -c "ulimit -n 100000 && exec bin/cassandra -f" > /mydata/jingsong-oom/a11-B10-r2/logs/IC-1/stdout.txt 2>&1 < /dev/null &
+  STARTED  [rc=0]
+[2026-12-17 23:01:00 1797566460944] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py ready IC-1
+[2026-12-17 23:01:13 1797566473893]   utOfMemoryError", "-XX:+AlwaysPreTouch", "-XX:+UseG1GC", "-XX:G1HeapRegionSize=16m", "-Xms31744M", "-Xmx31744M", "-XX:MaxDirectMemorySize=15872M", "-XX:ParallelGCThreads=32", "-XX:ConcGCThreads=32", "-javaagent:/mydata/jingsong-oom/a11-B10-r2/cassandra/bin/../lib/jamm-0.4.0.jar", "-XX:HeapDumpPath=/mydata/jingsong-oom/a11-B10-r2/dumps/IC-1/cassandra-1797566461-pid4123994.hprof", "-XX:OnOutOfMemoryError=kill -9 %p"], "MaxHeapSize": 33285996544, "MaxDirectMemorySize": 16642998272, "UseG1GC": true, "budget_ok": true, "ParallelGCThreads": "32", "ConcGCThreads": "32", "G1HeapRegionSize": "16777216", "InitialHeapSize": "33285996544", "resolved": {"native_transport_max_message_size": "null", "native_transport_max_request_data_in_flight": "null", "native_transport_max_request_data_in_flight_per_ip": "null", "native_transport_receive_queue_capacity": "1MiB", "native_transport_timeout": "12s", "read_request_timeout": "5000ms", "native_transport_throw_on_overload": "false", "native_transport_max_threads": "128", "native_transport_queue_max_item_age_threshold": "1.7976931348623157E308", "native_transport_max_concurrent_connections": "-1", "native_transport_max_concurrent_connections_per_ip": "-1", "concurrent_reads": "32", "allow_filtering_enabled": "true", "native_transport_rate_limiting_enabled": "false", "rpc_address": "10.10.1.3"}, "yaml_check": "yaml ok: harness adds no \u00a72.3 key; shipped read_request_timeout=5000ms, concurrent_reads=32, slow_query_log_timeout=500ms (defaults)"}  [rc=0]
+[2026-12-17 23:01:13 1797566473894] + [pc89] timeout 120 python3 /proj/misconfiguration-PG0/git-repos/Misconfiguration/experiments/measure-lib/jvm.py direct 4123994 > /mydata/jingsong-oom/a11-B10-r2/logs/IC-1/jvmpy-direct.txt 2>&1; echo rc=$?; tail -3 /mydata/jingsong-oom/a11-B10-r2/logs/IC-1/jvmpy-direct.txt
+[2026-12-17 23:01:15 1797566475500]   rc=1
+    File "/proj/misconfiguration-PG0/git-repos/Misconfiguration/experiments/measure-lib/jvm.py", line 71, in _jcmd_tool
+      raise RuntimeError('%s has no jcmd (a JRE, not a JDK): install the matching -jdk-headless package; a jcmd of '
+  RuntimeError: /usr/lib/jvm/java-11-openjdk-amd64 has no jcmd (a JRE, not a JDK): install the matching -jdk-headless package; a jcmd of another major version cannot attach  [rc=0]
+[2026-12-17 23:01:15 1797566475500] + [pc89] cd /mydata/jingsong-oom/a11-B10-r2/cassandra && s=$(date +%s%3N); bin/cqlsh 10.10.1.3 9042 --request-timeout=60 -e "SELECT now() FROM system.local" > /dev/null; e=$(date +%s%3N); echo "CALIB_base $((e-s)) ms" | tee -a /mydata/jingsong-oom/a11-B10-r2/logs/IC-1/calib-c.txt
+[2026-12-17 23:01:16 1797566476503]   CALIB_base 797 ms  [rc=0]
+[2026-12-17 23:01:16 1797566476503] + [pc89] cd /mydata/jingsong-oom/a11-B10-r2/cassandra && s=$(date +%s%3N); bin/cqlsh 10.10.1.3 9042 --request-timeout=60 -e "SELECT pk FROM ks.t WHERE pk = 0 AND v = 0x00 ALLOW FILTERING" > /dev/null; e=$(date +%s%3N); echo "CALIB_q1 $((e-s)) ms" | tee -a /mydata/jingsong-oom/a11-B10-r2/logs/IC-1/calib-c.txt
+[2026-12-17 23:01:17 1797566477644]   CALIB_q1 946 ms  [rc=0]
+[2026-12-17 23:01:17 1797566477644] + [pc89] cd /mydata/jingsong-oom/a11-B10-r2/cassandra && s=$(date +%s%3N); bin/cqlsh 10.10.1.3 9042 --request-timeout=60 -e "SELECT pk FROM ks.t WHERE pk = 0 AND v = 0x00 ALLOW FILTERING" > /dev/null; e=$(date +%s%3N); echo "CALIB_q2 $((e-s)) ms" | tee -a /mydata/jingsong-oom/a11-B10-r2/logs/IC-1/calib-c.txt
+[2026-12-17 23:01:18 1797566478567]   CALIB_q2 731 ms  [rc=0]
+[2026-12-17 23:01:18 1797566478567] + [pc85] python3 /mydata/jingsong-oom/a11-B10-r2/harness/clients.py warmup IC-1
+[2026-12-17 23:01:30 1797566490399]   WARMUP rc 0  [rc=0]
+[2026-12-17 23:01:50 1797566510419] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo IC-1 4123994 histo-idle
+[2026-12-17 23:01:50 1797566510978]   [2026-12-17 21:01:50 1797566510964] histogram histo-idle: 1797566510639-1797566510954 QM=0 [B=27675664 total=81262240 timeout=False
+  {"name": "histo-idle", "h0": 1797566510639, "h1": 1797566510954, "qm": 0, "bb": 27675664, "top": [["[B", 27675664], ["[I", 15429656], ["[J", 9766400], ["[Ljava.lang.Object;", 6508080], ["java.lang.String", 2321232], ["java.lang.Class", 1481056]], "total": 81262240, "timeout": false}  [rc=0]
+[2026-12-17 23:01:50 1797566510978] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py meters IC-1 /mydata/jingsong-oom/a11-B10-r2/logs/IC-1/meters-idle.txt
+[2026-12-17 23:01:51 1797566511518]   METERS /mydata/jingsong-oom/a11-B10-r2/logs/IC-1/meters-idle.txt  [rc=0]
+[2026-12-17 23:01:51 1797566511518] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py watch IC-1 4123994
+[2026-12-17 23:01:51 1797566511757]   WATCHING /sys/fs/cgroup/user.slice/user-20001.slice/user@20001.service/app.slice/a11-b10r2-IC-1.scope  [rc=0]
+[2026-12-17 23:01:51 1797566511757] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py jmxpoll IC-1
+[2026-12-17 23:01:51 1797566511978]   [2026-12-17 21:01:51 1797566511971] + setsid nohup java -cp /mydata/jingsong-oom/a11-B10-r2/classes Jmx 7199 poll 2000 100000 /mydata/jingsong-oom/a11-B10-r2/logs/IC-1/stop-poll 'java.lang:type=Memory' 'HeapMemoryUsage' 'java.nio:type=BufferPool,name=direct' 'MemoryUsed' 'java.nio:type=BufferPool,name=direct' 'Count' 'org.apache.cassandra.metrics:type=BufferPool,scope=networking,name=UsedSize' 'Value' 'org.apache.cassandra.metrics:type=BufferPool,scope=networking,name=OverflowSize' 'Value' 'org.apache.cassandra.metrics:type=Client,name=RequestsSize' 'Value' 'org.apache.cassandra.metrics:type=Client,name=PausedConnections' 'Value' 'org.apache.cassandra.metrics:type=Client,name=RequestDiscarded' 'Count' 'org.apache.cassandra.metrics:type=Client,name=TimedOutBeforeProcessing' 'Count' 'org.apache.cassandra.metrics:type=ThreadPools,path=transport,scope=Native-Transport-Requests,name=PendingTasks' 'Value' 'org.apache.cassandra.metrics:type=ThreadPools,path=transport,scope=Native-Transport-Requests,name=ActiveTasks' 'Value' 'org.apache.cassandra.metrics:type=ThreadPools,path=request,scope=ReadStage,name=PendingTasks' 'Value' > /mydata/jingsong-oom/a11-B10-r2/logs/IC-1/jmx-poll.csv 2>&1 < /dev/null &
+  POLLING  [rc=0]
+[2026-12-17 23:01:51 1797566511978] + [pc85] python3 /mydata/jingsong-oom/a11-B10-r2/harness/clients.py rss IC-1
+[2026-12-17 23:01:52 1797566512206]   RSS and host samplers started  [rc=0]
+[2026-12-17 23:01:52 1797566512581] + [pc85] python3 /mydata/jingsong-oom/a11-B10-r2/harness/clients.py start IC-1 4 10 60
+[2026-12-17 23:01:52 1797566512801]   STARTED 1 [4]  [rc=0]
+[2026-12-17 23:01:54 1797566514921] t0 = 1797566513923 (pc85 clock)
+[2026-12-17 23:02:15 1797566535328] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo IC-1 4123994 histo-1
+[2026-12-17 23:02:16 1797566536541]   [2026-12-17 21:02:16 1797566536532] histogram histo-1: 1797566535569-1797566536524 QM=4096 [B=547454496 total=616541576 timeout=False
+  {"name": "histo-1", "h0": 1797566535569, "h1": 1797566536524, "qm": 4096, "bb": 547454496, "top": [["[B", 547454496], ["[Ljava.lang.Object;", 16864328], ["[I", 15508472], ["[J", 9791608], ["java.lang.String", 2447016], ["java.lang.Class", 1490512]], "total": 616541576, "timeout": false}  [rc=0]
+[2026-12-17 23:02:35 1797566555346] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo IC-1 4123994 histo-2
+[2026-12-17 23:02:36 1797566556288]   [2026-12-17 21:02:36 1797566556279] histogram histo-2: 1797566555667-1797566556271 QM=4095 [B=552596576 total=621794064 timeout=False
+  {"name": "histo-2", "h0": 1797566555667, "h1": 1797566556271, "qm": 4095, "bb": 552596576, "top": [["[B", 552596576], ["[Ljava.lang.Object;", 16873464], ["[I", 15508328], ["[J", 9792376], ["java.lang.String", 2454096], ["java.lang.Class", 1491072]], "total": 621794064, "timeout": false}  [rc=0]
+[2026-12-17 23:03:07 1797566587699] + [pc85] python3 /mydata/jingsong-oom/a11-B10-r2/harness/clients.py kill IC-1
+[2026-12-17 23:03:09 1797566589994]   KILLED leftover_run_jvms 0 any_NativeFlood 0  [rc=0]
+[2026-12-17 23:03:10 1797566590237] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py meters IC-1 /mydata/jingsong-oom/a11-B10-r2/logs/IC-1/meters-end.txt
+[2026-12-17 23:03:10 1797566590763]   METERS /mydata/jingsong-oom/a11-B10-r2/logs/IC-1/meters-end.txt  [rc=0]
+[2026-12-17 23:03:11 1797566591146] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py stop IC-1
+[2026-12-17 23:03:27 1797566607266]   [2026-12-17 21:03:11 1797566591380] + bin/nodetool -p 7199 stopdaemon
+  [2026-12-17 21:03:27 1797566607253] after stop, leftovers: none
+  STOPPED leftovers=none  [rc=0]
+[2026-12-17 23:03:27 1797566607273] + ssh -o BatchMode=yes pc85 'cd /mydata/jingsong-oom/a11-B10-r2/logs && tar cf - IC-1' | ssh -o BatchMode=yes pc89 'mkdir -p /mydata/jingsong-oom/a11-B10-r2/logs/client-IC-1 && cd /mydata/jingsong-oom/a11-B10-r2/logs/client-IC-1 && tar xf - && rm -rf /mydata/jingsong-oom/a11-B10-r2/logs/IC-1/client && mv /mydata/jingsong-oom/a11-B10-r2/logs/client-IC-1/IC-1 /mydata/jingsong-oom/a11-B10-r2/logs/IC-1/client && rmdir /mydata/jingsong-oom/a11-B10-r2/logs/client-IC-1'
+[2026-12-17 23:03:27 1797566607500]   relay rc=0 
+[2026-12-17 23:03:27 1797566607500] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py hprof IC-1
+[2026-12-17 23:03:27 1797566607724]   {"dump_created": false, "files": [], "deleted": true}  [rc=0]
+[2026-12-17 23:03:27 1797566607725] + [pc89] cat > /mydata/jingsong-oom/a11-B10-r2/logs/IC-1/meta.json << 'EOF'
+{
+ "run_id": "IC-1",
+ "arm": "IC",
+ "N": 4,
+ "W": 1024,
+ "M": 125074,
+ "R": 200000,
+ "seconds": 60,
+ "per_jvm": 10,
+ "calib": true,
+ "clocks_start": {
+  "local_mid_v": 1797566459842.7332,
+  "pc89": 1797566459933,
+  "local_mid_c": 1797566460035.6255,
+  "pc85": 1797566460131,
+  "pc89_minus_local_ms": 90.266845703125,
+  "pc85_minus_local_ms": 95.37451171875
+ },
+ "readback": {
+  "pid": 4123994,
+  "ready_s": 12.4,
+  "cgroup": "/sys/fs/cgroup/user.slice/user-20001.slice/user@20001.service/app.slice/a11-b10r2-IC-1.scope",
+  "memory.max": "107374182400",
+  "memory.swap.max": "0",
+  "cmdline_budget": [
+   "-XX:+HeapDumpOnOutOfMemoryError",
+   "-XX:+AlwaysPreTouch",
+   "-XX:+UseG1GC",
+   "-XX:G1HeapRegionSize=16m",
+   "-Xms31744M",
+   "-Xmx31744M",
+   "-XX:MaxDirectMemorySize=15872M",
+   "-XX:ParallelGCThreads=32",
+   "-XX:ConcGCThreads=32",
+   "-javaagent:/mydata/jingsong-oom/a11-B10-r2/cassandra/bin/../lib/jamm-0.4.0.jar",
+   "-XX:HeapDumpPath=/mydata/jingsong-oom/a11-B10-r2/dumps/IC-1/cassandra-1797566461-pid4123994.hprof",
+   "-XX:OnOutOfMemoryError=kill -9 %p"
+  ],
+  "MaxHeapSize": 33285996544,
+  "MaxDirectMemorySize": 16642998272,
+  "UseG1GC": true,
+  "budget_ok": true,
+  "ParallelGCThreads": "32",
+  "ConcGCThreads": "32",
+  "G1HeapRegionSize": "16777216",
+  "InitialHeapSize": "33285996544",
+  "resolved": {
+   "native_transport_max_message_size": "null",
+   "native_transport_max_request_data_in_flight": "null",
+   "native_transport_max_request_data_in_flight_per_ip": "null",
+   "native_transport_receive_queue_capacity": "1MiB",
+   "native_transport_timeout": "12s",
+   "read_request_timeout": "5000ms",
+   "native_transport_throw_on_overload": "false",
+   "native_transport_max_threads": "128",
+   "native_transport_queue_max_item_age_threshold": "1.7976931348623157E308",
+   "native_transport_max_concurrent_connections": "-1",
+   "native_transport_max_concurrent_connections_per_ip": "-1",
+   "concurrent_reads": "32",
+   "allow_filtering_enabled": "true",
+   "native_transport_rate_limiting_enabled": "false",
+   "rpc_address": "10.10.1.3"
+  },
+  "yaml_check": "yaml ok: harness adds no \u00a72.3 key; shipped read_request_timeout=5000ms, concurrent_reads=32, slow_query_log_timeout=500ms (defaults)"
+ },
+ "clocks_load": {
+  "local_mid_v": 1797566512300.1365,
+  "pc89": 1797566512390,
+  "local_mid_c": 1797566512487.608,
+  "pc85": 1797566512578,
+  "pc89_minus_local_ms": 89.863525390625,
+  "pc85_minus_local_ms": 90.39208984375
+ },
+ "t0": 1797566513923,
+ "histo_marks_skipped": [],
+ "clocks_end": {
+  "local_mid_v": 1797566590856.5447,
+  "pc89": 1797566590946,
+  "local_mid_c": 1797566591048.1475,
+  "pc85": 1797566591143,
+  "pc89_minus_local_ms": 89.455322265625,
+  "pc85_minus_local_ms": 94.8525390625
+ }
+}
+EOF
+[2026-12-17 23:03:27 1797566607915]     [rc=0]
+[2026-12-17 23:03:27 1797566607915] + [pc89] echo OK > /mydata/jingsong-oom/a11-B10-r2/logs/IC-1/DONE
+[2026-12-17 23:03:28 1797566608105]     [rc=0]
+[2026-12-17 23:03:28 1797566608105] + [pc89] cd /mydata/jingsong-oom/a11-B10-r2/harness && python3 analyze.py /mydata/jingsong-oom/a11-B10-r2/logs/IC-1 > /mydata/jingsong-oom/a11-B10-r2/logs/IC-1/analyze.out 2>&1; python3 verdict.py run /mydata/jingsong-oom/a11-B10-r2/logs/IC-1/run.json > /mydata/jingsong-oom/a11-B10-r2/logs/IC-1/verdict.txt 2>&1; tail -5 /mydata/jingsong-oom/a11-B10-r2/logs/IC-1/analyze.out; cat /mydata/jingsong-oom/a11-B10-r2/logs/IC-1/verdict.txt
+[2026-12-17 23:03:28 1797566608470]   run IC-1: first_oom=None oom_t=None gone_t=None qm_max=4096 U/K_N=0.6125505426912039 stw_max60_excl=0.014528043619791667 done=OK
+  IC-1 IC INVALID no client output | flags -  [rc=0]
+[2026-12-17 23:03:28 1797566608470] + [pc89] python3 /proj/misconfiguration-PG0/git-repos/Misconfiguration/experiments/measure-lib/jvm.py leftovers --ports 9042,7000,7199 > /mydata/jingsong-oom/a11-B10-r2/logs/IC-1/leftovers-pc89.txt 2>&1; echo rc=$?; cat /mydata/jingsong-oom/a11-B10-r2/logs/IC-1/leftovers-pc89.txt | tail -5
+[2026-12-17 23:03:28 1797566608767]   rc=0
+   "user": "jason92",
+   "processes": [],
+   "listening": [],
+   "clean": true
+  }  [rc=0]
+[2026-12-17 23:03:28 1797566608767] + [pc85] python3 /mydata/jingsong-oom/a11-B10-r2/harness/clients.py any
+[2026-12-17 23:03:29 1797566609012]   0  [rc=0]
+[2026-12-17 23:03:29 1797566609012] + [pc85] python3 /proj/misconfiguration-PG0/git-repos/Misconfiguration/experiments/measure-lib/jvm.py leftovers > /tmp/a11-b10r2-leftovers.txt 2>&1; echo rc=$?; cat /tmp/a11-b10r2-leftovers.txt | tail -5; rm -f /tmp/a11-b10r2-leftovers.txt
+[2026-12-17 23:03:29 1797566609306]   rc=0
+   "user": "jason92",
+   "processes": [],
+   "listening": [],
+   "clean": true
+  }  [rc=0]
+[2026-12-17 23:03:29 1797566609900] DONE

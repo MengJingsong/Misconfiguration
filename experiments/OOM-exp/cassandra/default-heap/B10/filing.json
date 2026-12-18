@@ -1,0 +1,29 @@
+{
+ "case": "B10",
+ "node": "pc89",
+ "budget": "heap 31,744 MiB (MaxHeapSize 33,285,996,544) / direct 15,872 MiB (MaxDirectMemorySize 16,642,998,272), G1, read from VM.flags; shipped cassandra-env.sh default on 125.8 GiB; clients on pc85 over 10 GbE",
+ "dt": "0/3 heap OOM: 3/3 alive at the 1,200 s cap (frozen verdict none, flag link_saturated); live QueryMessage 101.9-145.9 k = 0.32-0.46 x N*W, post-Full-GC heap <= 14.5 GB, STW max60 0.35-0.37",
+ "dc": "0/1 OOM: alive at the cap (none, link_saturated); live QueryMessage 102.6-148.3 k = 0.81-1.17 x N*W, post-Full-GC heap <= 13.6 GB, STW max60 0.25",
+ "category": "no – survives",
+ "scaling": "stage-2 rule (A1's, unchanged): N_T = 10 x H/GiB = 310 (31 JVMs x 10), V = 310 x 1,024 x 125,074 B = 39,703,490,560 B = 1.193 x H = 34.3 x K_310; N_C = 4 x H/GiB = 124 (12 x 10 + 4), V = 15,881,396,224 B = 0.477 x H; cap 240 s -> 1,200 s (5x) for both arms; W, M, R = 200,000, retry unchanged",
+ "index_note": "31,744 MiB (shipped G1 default): no OOM 0/3, control 0/1; link-limited (1.18 GB/s): 12 s shedding holds 0.45 window",
+ "frozen_sha256": "d8b50d579412e72fc9b471342ac1c542cf0c4aefccf3deb038886ac53d45551f",
+ "owner_calls": [],
+ "findings": [
+  "No heap OOM at the shipped default with the client on a separate node: in all D-T runs live decoded requests stayed at 101.9-145.9 k (0.32-0.46 x N*W, mean 124-126 k) for 1,200 s while 7.3-7.5 M requests per run were shed at dequeue as 'Query timed out before it could start' (fixed 12 s native_transport_timeout) and re-sent; Full GCs returned the heap to 12.7-14.5 GB.",
+  "The load was link-limited: pc85 sent 1.17-1.18 GB/s (one 10 GbE link, measured 1.177 GB/s); resident set / send rate = 13.7-14.7 s residence; holding the ~263 k failure count at that residence needs ~18-19 k requests/s = 2.2-2.4 GB/s of ingress, about two links.",
+  "D-T and D-C held the same resident set (mean 124-126 k vs 124 k): both arms are arrival-limited, so the window scaling of the stage-2 rule (1.193 x heap) does not bind at 31 GiB; the control exceeded its own window (1.17 x N*W).",
+  "The bypass reproduces at 31 GiB: K (Client.RequestsSize) <= heap/40 + 1 MiB at every poll while U/K_N = 15.3-19.3, PausedConnections 307-308 of 310, RequestDiscarded 0, breached-limit lines present.",
+  "No host confound: pc89 MemAvailable >= 89.1 GiB, no sampler gap > 6 s; the GC archive covered every load phase (largest pause-line gap 7.2 s), STW max60 0.35-0.37 (D-T), 0.25 (D-C); 31 client JVMs took up to 100.5 GiB RSS on pc85 (MemAvailable >= 23.1 GiB).",
+  "Most Full GCs were 'GCLocker Initiated GC' (202-287 per run, mean 0.74-0.91 s), recorded, not analysed."
+ ],
+ "lessons": [
+  "With a fixed dequeue timeout that sheds requests, scaling a connection-window load with the heap is not enough: state the arrival-rate x residence term and check the client link against it before the freeze.",
+  "A rotated-file archiver (copy each new gc.log.N every 2 s) keeps the whole GC log of a 1,200 s run at 31 GiB with the JVM unchanged.",
+  "31 NativeFlood client JVMs need ~100 GiB of RSS over 20 min: give them their own node.",
+  "On a JDK 11 JRE, java -m jdk.compiler/com.sun.tools.javac.Main compiles, but does not expand classpath wildcards; list the jars.",
+  "Exercise every cross-host path in an instcheck: A1's never-used client-log relay nested client/client/ and IC-1 caught it."
+ ],
+ "left_on_node": "pc89:/mydata/jingsong-oom/a11-B10-r2 23 MB (harness, KAT outputs, logs gzipped, GC log reduced to deduplicated pause lines, debug.log deleted; no cassandra copy, data or dumps); pc85:/mydata/jingsong-oom/a11-B10-r2 3.2 MB (harness, lan-check.py, client logs gzipped; jars and classes deleted); jvm.py leftovers clean on both, nothing listening on 9042/7000/7199/5299, no a11-b10r2 units, no local holder/waiter, NODE-LOCK untouched, no sysctl/limit changed (ulimit -n 1024 before/after)",
+ "wall_minutes": 112
+}

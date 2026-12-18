@@ -90,10 +90,12 @@ DIRECT_ENDPOINT = re.compile(r'direct(?:-buffer)? OOM|Direct buffer memory|OutOf
 # below the shipped budget, from the paper check, not a run (handoff step 1).
 P0 = 'paper/a11-columns/step0/'
 P2 = 'paper/a11-columns/step0/round2/'
+P3 = 'paper/a11-columns/step0/batchB/'
 OWNER_RAN = {('cassandra', 'U2'): '31,744 MiB', ('cassandra', 'C10'): '31,744 MiB',
              ('cassandra', 'B9'): '15,872 MiB direct only (heap 4 GiB)', ('cassandra', 'U10'): '31,744 MiB',
              ('cassandra', 'B16'): '31,744 MiB', ('cassandra', 'B21'): BELOW, ('cassandra', 'R21'): BELOW,
-             ('cassandra', 'B29'): BELOW, ('cassandra', 'U13'): BELOW, ('cassandra', 'U3'): BELOW}
+             ('cassandra', 'B29'): BELOW, ('cassandra', 'U13'): BELOW, ('cassandra', 'U3'): BELOW,
+             ('cassandra', 'B17'): '31,744 MiB'}
 OWNER = {
     ('cassandra', 'B13'): None, ('cassandra', 'B19'): None, ('cassandra', 'U18'): None, ('cassandra', 'B30'): None,
     # A11 batch A1 re-runs, owner confirmed 2026-12-17
@@ -108,10 +110,6 @@ OWNER = {
     ('cassandra', 'R7'): (OWN_BOUND, '32 writers x 2 copies of a 16 MiB mutation + pools ~1,210 MiB (<= 1,722 MiB), ~11 % of '
                           '15,872 MiB direct, nothing grows with the heap; 60 s at the shipped direct limit alive',
                           P2 + 'cassandra-R7.md'),
-    ('cassandra', 'R13'): ('not run at default', 'searched to 16 GiB heap only (OOM 1/3, GC service loss 2/3); admitted '
-                           'requests grow as heap/10, a larger load was never run', P2 + 'cassandra-R13.md'),
-    ('cassandra', 'U7'): ('not run at default', '31,744 MiB step skipped by the design time rule; 8 and 16 GiB GC service '
-                          'loss within time caps; largest failing heap 4 GiB 3/3', P2 + 'cassandra-U7.md'),
     ('cassandra', 'U10'): ('boundary below default', 'no OOM up to 48 concurrent queries at 31,744 MiB (0/1, STW <= 6 %); '
                            'largest failing heap 16 GiB 3/3; 5 s read timeout; one run', P2 + 'cassandra-U10.md'),
     ('cassandra', 'B16'): ('yes', 'heap OOM 3/3 at 31,744 MiB with 6 concurrent reads (ms0611, aarch64, its own auto heap '
@@ -166,6 +164,20 @@ OWNER = {
                           'direct; an OOM needs ~1,045 destinations down at once', P0 + 'paper-check/C5.md'),
     ('cassandra', 'B31'): ('not run at default', 'not measured: handshake rate falls as 1/N; ~65 h to fill 31,744 MiB, '
                            'a 4 h cap reaches ~25 % of the heap', P0 + 'paper-check/B31.md'),
+    # Batch B, owner 2026-12-18 (paper/a11-columns/check-proposals-3.md F1-F5; paper checks in step0/batchB/). R13 and
+    # U7 lost their round-2 "not run" rows: they were run at the shipped budget (A17 README rows, owner to confirm).
+    ('cassandra', 'B27'): None, ('cassandra', 'B10'): None,
+    ('cassandra', 'B17'): ('boundary below default', 'CAL-31G at 31,744 / 15,872 MiB: c = 12 to 96 at k = 6, no OOM (0/1), '
+                           'old-gen after GC <= 85 %, STW <= 16 %, most reads cancelled by the 5 s timeout; largest failing '
+                           'budget 8 GiB heap 3/3; one sweep',
+                           '…/cassandra/cases/cql-row-limit--in-order-by-limit-after-materialization/'
+                           'cql-row-limit--in-order-by-limit-after-materialization.md:468'),
+    ('cassandra', 'U4'): ('not run at default', "not measured: at every budget >= 4 GiB the same load fails first in Netty "
+                          "direct memory in Message.encode (C2's holder), which the case's frozen rules do not count",
+                          P3 + 'U4.md'),
+    ('cassandra', 'C4'): (OWN_BOUND, 'holder is JNA native memory (index summaries), outside the heap and direct limits; '
+                          'endpoints were 2-3 GiB container kills; a host kernel kill is not counted (owner, as R18)',
+                          P3 + 'C4.md'),
     ('hadoop', 'C5'): ('yes', 'xceiver "Java heap space" OOM at the 30.0 GiB default heap 3/3 (k = 1,277 / 1,297 / 1,278); '
                        'the "service loss" wording is the full-GC thrash after the OOM', P0 + 'check/hadoop-C5.md'),
     ('hbase', 'B11'): ('yes', 'RegionServer OOM and exit at the 30.0 GiB default heap 3/3 once memstore and block cache are '

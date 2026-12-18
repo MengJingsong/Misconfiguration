@@ -1,0 +1,30 @@
+{
+ "case": "B10",
+ "node": "pc89",
+ "budget": "heap 31,744 MiB (MaxHeapSize 33,285,996,544) / direct 15,872 MiB (MaxDirectMemorySize 16,642,998,272), G1, read from VM.flags; shipped cassandra-env.sh default on 125.8 GiB",
+ "dt": "0/3 heap OOM: 3/3 alive at the 1,200 s cap (frozen verdict none); live QueryMessage plateau 0.76-0.77 x N*W (241,821-244,562), heap at its ceiling, Full GCs recover to 20-30 GB",
+ "dc": "0/1 OOM: alive at the cap (none); QM peak 183,879 = 1.45 x N*W, post-Full-GC heap <= 15.4 GB, GCInspector STW max60 0.24",
+ "category": "no – survives",
+ "scaling": "stage-2 rule N_T = 10 x H/GiB = 310 (31 JVMs x 10), V = 310 x 1,024 x 125,074 B = 39,703,490,560 B = 1.193 x H = 34.3 x K_310; N_C = 4 x H/GiB = 124 (12 x 10 + 4), V = 15,881,396,224 B = 0.477 x H; cap 240 s -> 1,200 s (5x) for both arms; W, M, R = 200,000, retry unchanged",
+ "index_note": "31,744 MiB (shipped G1 default): no OOM 0/3, control 0/1; queue plateaus at 0.77 window; host-memory confound, D-T-1 service loss open",
+ "frozen_sha256": "58005a7cf363e76c7bbd19caba6a391a05628fa701d09c2f3e124505eedb46f7",
+ "owner_calls": [
+  "D-T-1 service loss: the frozen GC-log STW (0.58) covers only t >= 1,084 s because the shipped GC log rotated; post-hoc GCInspector gives 1.00 STW over 60 s at t = 603 s inside a host memory stall. Accepting it makes the category 'no – service loss only' instead of 'no – survives'.",
+  "Host-memory confound: the 31 client JVMs ran on the victim host (pc91 has no LAN path to pc89) and took 87-89 GiB (2.4-3.5 GiB/JVM, IC-2 predicted 1.47); the host stalled 572/128/199 s in D-T-1/2/3. Whether to rerun D-T with clients on a separate LAN-linked host."
+ ],
+ "findings": [
+  "No heap OOM at the shipped default: in all D-T runs live decoded requests plateau at 0.76-0.77 x N*W (stage 2 failed at 0.81-0.84) while 12-16 M requests per run are shed at dequeue as 'Query timed out before it could start' (fixed 12 s native_transport_timeout); heap used reaches 32.9-33.2 of 33.29 GB, Full GCs recover to 20-30 GB.",
+  "The bypass itself reproduces at 31 GiB: K (Client.RequestsSize) <= heap/40 + 1 MiB at every poll while U/K_N = 23.9-26.4, PausedConnections = N, RequestDiscarded 0, '[B' 99.1 % of the live heap.",
+  "Decoded requests stay reachable beyond the client window: control 1.45 x N*W (stage 2 <= 1.03), IC-2 3.3 x; not explained (candidate: requests held by local reads after a coordinator ReadTimeout and re-sent by the client).",
+  "Host memory exhausted in every D-T run by client JVMs on the victim (sum 86.7-88.7 GiB + victim 37 GB on 125.8 GiB, no swap): pc89 sampler stalls 572/128/199 s, ssh timeouts, longest GC 179 s; the control (13 JVMs) had none.",
+  "The shipped GC log (10 x 10 MB, heap*=trace) keeps only the last 90-250 s of a 1,200 s run at 31 GiB, so the frozen STW criterion missed most of each run; GCInspector STW max60: D-T 1.00 / 0.52 / 0.76, D-C 0.24."
+ ],
+ "lessons": [
+  "Size client memory from a full-length load: a 60 s instcheck gave 1.47 GiB/JVM, 20 min under backpressure reached 3.5 GiB (the paper check's ~3 GiB was right).",
+  "Check the LAN path between locked nodes before designing: pc91 was in another CloudLab experiment.",
+  "At a 31 GiB heap the shipped GC log covers only minutes; declare a whole-run STW source (GCInspector or a non-rotating GC log) before the freeze.",
+  "pc89 has Linger=no: --user scopes stop 10 s after the last ssh session; keep a session holder open."
+ ],
+ "left_on_node": "pc89:/mydata/jingsong-oom/a11-B10 64 MB (harness, logs gzipped, debug.log deleted; no cassandra copy, data or dumps); pc91:/mydata/jingsong-oom/a11-B10 180 KB (harness, KAT logs); nothing running or listening on either node, no a11-b10 units, no local holder/waiter, NODE-LOCK untouched, no sysctl/limit changed",
+ "wall_minutes": 140
+}

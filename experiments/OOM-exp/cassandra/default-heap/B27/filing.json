@@ -1,0 +1,31 @@
+{
+ "case": "B27",
+ "node": "pc75 (victim; assigned victim pc72 hard-reset 3x under LAN ingress before the freeze and stayed down), clients on pc82",
+ "budget": "heap 31,744 MiB / direct 15,872 MiB, G1 (MaxHeapSize 33285996544, MaxDirectMemorySize 16642998272, UseG1GC true, from VM.flags in every run)",
+ "dt": "0/3 heap OOM: NONE through 600 s of load in DT-1..3 (54,250 connections each); max 60-s STW 0.34-0.38, no GC service loss",
+ "dc": "0/1: NONE through 600 s (15,500 connections), max 60-s STW 0.23-0.24",
+ "category": "no – survives",
+ "scaling": "stage-2 rule N = 1,750 connections per GiB of heap (test) and 500 per GiB (control): D-T 54,250 (window 54,250 x 7 x 125,074 B = 47.50 GB = 1.427 x heap), D-C 15,500 (13.57 GB = 0.408 x heap); W 7, 125,000-byte value, 600-s load",
+ "index_note": "31,744 MiB (shipped G1 default), clients over 10 GbE: OOM 0/3, control 0/1; resident requests capped by 12-s queue age x 1.18 GB/s ingress",
+ "frozen_sha256": "e211f6e636368fa4f4fab3585ba14057cb74f462203b8a66bd3959758c1d4861",
+ "owner_calls": [
+  "Victim moved from pc72 to pc75 and all clients put on pc82 before the freeze (pc72 reset 3x under LAN ingress, also in a raw TCP test without Cassandra); single client node, so 2,000 connections per client JVM and pc82 ip_local_port_range widened to 1024-65535 then restored (DESIGN §0 E1-E3). Owner to accept the reading for B27.",
+  "After the freeze: shipped GC log rotation (10 x 10 MB) kept only the last 80-145 s of each 600-s run, so the frozen b27class.py read pauses from t = 455-521 s only. Added harness/gc-archive.sh (copies GC logs during DC-1, DT-2, DT-3; JVM unchanged) and harness/gc-full.py (frozen b27class.py rerun on the complete log; for DT-1 a GCInspector lower bound). Frozen outputs kept beside (run/verdict.json, run/verdict-gcfull.json); category unchanged (max60 0.24-0.38 vs 0.90).",
+  "Filing wording: the mechanical category is no – survives, but it is conditional on the 10 GbE client path (OOM needs about 1.9-2.7 GB/s ingress); owner may prefer mixed / conditional in the index."
+ ],
+ "findings": [
+  "No heap OOM at the shipped default with remote clients: ingress saturated the 10 GbE link at 1.18 GB/s (705-708 GB in 600 s), and the 12-s native_transport_timeout bounded resident decoded requests to 92,000-151,000 (threshold about 256,000); live heap 11.9-30.9 GB of 33.3 GB.",
+  "D-T and D-C read alike: 3.5x the offered window gave only 1.14-1.19x the NTR queue and 1.04-1.07x the live QueryMessage peak; the extra connections wait in client and kernel buffers.",
+  "No GC service loss, but 133-135 full GCs per 600 s and about 30 % stop-the-world; clients got 6-12 successful responses/s out of about 9,400 requests/s arriving (queue-age and read timeouts): denial of service that is not an outcome class of the frozen design.",
+  "The pre-freeze prediction revision was wrong: IC-2's 18 QueryMessage per connection at t = 40 s was the fill transient; the plateau was 1.7-2.8 per connection, matching the original NIC-bound estimate.",
+  "pc72 hard-resets within about 1 s of high LAN ingress, even in a raw TCP test; host fault, it was still unreachable at the end."
+ ],
+ "lessons": [
+  "Check before the freeze that the shipped GC and debug log rotation covers the whole load phase at the intended load; a 60-s instcheck does not show the wrap.",
+  "Do not revise predictions from the first 40 s of a short instcheck.",
+  "When held memory is bounded by arrival rate x a timeout, the client path bandwidth is part of the design; state the ingress the threshold needs before choosing the topology.",
+  "Budget client RAM per connection: NativeFlood at 2,000 connections per JVM used about 3.4-3.9 GB per JVM; 54,250 connections took up to 108 GB on pc82."
+ ],
+ "left_on_node": "pc75 /mydata/jingsong-oom/a11-B27 60 MB, pc82 /mydata/jingsong-oom/a11-B27 15 MB (logs, harness, classes; Cassandra copies and data deleted); nothing of this case running on either, port range restored on pc82; pc72 unreachable, its a11-B27 folder (Cassandra copy, data, crashed IC-1 logs) not trimmed",
+ "wall_minutes": 146
+}

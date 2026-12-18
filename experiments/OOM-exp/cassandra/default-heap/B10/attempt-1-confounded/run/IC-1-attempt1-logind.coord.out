@@ -1,0 +1,44 @@
+[2026-12-17 20:43:01 1797558181316] run IC-1 arm=IC heap=default N=4 W=1024 M=125074 R=200000 seconds=60 per_jvm=10 calib=True
+[2026-12-17 20:43:01 1797558181316] + [pc89] mkdir -p /mydata/jingsong-oom/a11-B10/logs/IC-1 && md5sum /mydata/jingsong-oom/a11-B10/harness/* > /mydata/jingsong-oom/a11-B10/logs/IC-1/harness-md5.txt
+[2026-12-17 20:43:01 1797558181512]     [rc=0]
+[2026-12-17 20:43:01 1797558181512] + [pc91] mkdir -p /mydata/jingsong-oom/a11-B10/logs/IC-1 && md5sum /mydata/jingsong-oom/a11-B10/harness/* > /mydata/jingsong-oom/a11-B10/logs/IC-1/harness-md5.txt
+[2026-12-17 20:43:01 1797558181717]     [rc=0]
+[2026-12-17 20:43:02 1797558182583] + [pc89] python3 /mydata/jingsong-oom/a11-B10/harness/node.py start IC-1 100 /mydata/jingsong-oom/a11-B10/data.pristine-200000
+[2026-12-17 20:43:02 1797558182933]   [2026-12-17 18:43:02 1797558182828] + cp -a /mydata/jingsong-oom/a11-B10/data.pristine-200000 /mydata/jingsong-oom/a11-B10/node/data
+  [2026-12-17 18:43:02 1797558182849] + bash /mydata/jingsong-oom/a11-B10/harness/make-node-yaml.sh
+  [2026-12-17 18:43:02 1797558182929] + setsid nohup systemd-run --user --scope --unit a11-b10-IC-1 -p MemoryMax=107374182400 -p MemorySwapMax=0 bash -c "ulimit -n 100000 && exec bin/cassandra -f" > /mydata/jingsong-oom/a11-B10/logs/IC-1/stdout.txt 2>&1 < /dev/null &
+  STARTED  [rc=0]
+[2026-12-17 20:43:02 1797558182933] + [pc89] python3 /mydata/jingsong-oom/a11-B10/harness/node.py ready IC-1
+[2026-12-17 20:43:15 1797558195872]   get": ["-XX:+HeapDumpOnOutOfMemoryError", "-XX:+AlwaysPreTouch", "-XX:+UseG1GC", "-XX:G1HeapRegionSize=16m", "-Xms31744M", "-Xmx31744M", "-XX:MaxDirectMemorySize=15872M", "-XX:ParallelGCThreads=32", "-XX:ConcGCThreads=32", "-javaagent:/mydata/jingsong-oom/a11-B10/cassandra/bin/../lib/jamm-0.4.0.jar", "-XX:HeapDumpPath=/dev/shm/a11-B10/IC-1/cassandra-1797558183-pid3840235.hprof", "-XX:OnOutOfMemoryError=kill -9 %p"], "MaxHeapSize": 33285996544, "MaxDirectMemorySize": 16642998272, "UseG1GC": true, "budget_ok": true, "ParallelGCThreads": "32", "ConcGCThreads": "32", "G1HeapRegionSize": "16777216", "InitialHeapSize": "33285996544", "resolved": {"native_transport_max_message_size": "null", "native_transport_max_request_data_in_flight": "null", "native_transport_max_request_data_in_flight_per_ip": "null", "native_transport_receive_queue_capacity": "1MiB", "native_transport_timeout": "12s", "read_request_timeout": "5000ms", "native_transport_throw_on_overload": "false", "native_transport_max_threads": "128", "native_transport_queue_max_item_age_threshold": "1.7976931348623157E308", "native_transport_max_concurrent_connections": "-1", "native_transport_max_concurrent_connections_per_ip": "-1", "concurrent_reads": "32", "allow_filtering_enabled": "true", "native_transport_rate_limiting_enabled": "false", "rpc_address": "10.10.1.3"}, "yaml_check": "yaml ok: harness adds no \u00a72.3 key; shipped read_request_timeout=5000ms, concurrent_reads=32, slow_query_log_timeout=500ms (defaults)"}  [rc=0]
+[2026-12-17 20:43:15 1797558195873] + [pc89] cd /mydata/jingsong-oom/a11-B10/cassandra && s=$(date +%s%3N); bin/cqlsh 10.10.1.3 9042 --request-timeout=60 -e "SELECT now() FROM system.local" > /dev/null; e=$(date +%s%3N); echo "CALIB_base $((e-s)) ms" | tee -a /mydata/jingsong-oom/a11-B10/logs/IC-1/calib-c.txt
+[2026-12-17 20:43:16 1797558196830]   CALIB_base 761 ms  [rc=0]
+[2026-12-17 20:43:16 1797558196830] + [pc89] cd /mydata/jingsong-oom/a11-B10/cassandra && s=$(date +%s%3N); bin/cqlsh 10.10.1.3 9042 --request-timeout=60 -e "SELECT pk FROM ks.t WHERE pk = 0 AND v = 0x00 ALLOW FILTERING" > /dev/null; e=$(date +%s%3N); echo "CALIB_q1 $((e-s)) ms" | tee -a /mydata/jingsong-oom/a11-B10/logs/IC-1/calib-c.txt
+[2026-12-17 20:43:18 1797558198029]   CALIB_q1 1014 ms  [rc=0]
+[2026-12-17 20:43:18 1797558198029] + [pc89] cd /mydata/jingsong-oom/a11-B10/cassandra && s=$(date +%s%3N); bin/cqlsh 10.10.1.3 9042 --request-timeout=60 -e "SELECT pk FROM ks.t WHERE pk = 0 AND v = 0x00 ALLOW FILTERING" > /dev/null; e=$(date +%s%3N); echo "CALIB_q2 $((e-s)) ms" | tee -a /mydata/jingsong-oom/a11-B10/logs/IC-1/calib-c.txt
+[2026-12-17 20:43:18 1797558198901]   CALIB_q2 681 ms  [rc=0]
+[2026-12-17 20:43:18 1797558198902] + [pc91] python3 /mydata/jingsong-oom/a11-B10/harness/clients.py warmup IC-1
+[2026-12-17 20:43:23 1797558203424]   WARMUP rc 1  [rc=0]
+[2026-12-17 20:43:43 1797558223444] + [pc89] python3 /mydata/jingsong-oom/a11-B10/harness/node.py histo IC-1 3840235 histo-idle
+[2026-12-17 20:43:43 1797558223892]   [2026-12-17 18:43:43 1797558223887] histogram histo-idle: 1797558223773-1797558223887 QM=0 [B=0 total=None timeout=False
+  {"name": "histo-idle", "h0": 1797558223773, "h1": 1797558223887, "qm": 0, "bb": 0, "top": [], "total": null, "timeout": false}  [rc=0]
+[2026-12-17 20:43:43 1797558223892] + [pc89] python3 /mydata/jingsong-oom/a11-B10/harness/node.py meters IC-1 /mydata/jingsong-oom/a11-B10/logs/IC-1/meters-idle.txt
+[2026-12-17 20:43:44 1797558224344]   METERS /mydata/jingsong-oom/a11-B10/logs/IC-1/meters-idle.txt  [rc=0]
+[2026-12-17 20:43:44 1797558224344] + [pc89] python3 /mydata/jingsong-oom/a11-B10/harness/node.py watch IC-1 3840235
+[2026-12-17 20:43:44 1797558224574]   Traceback (most recent call last):
+    File "/mydata/jingsong-oom/a11-B10/harness/node.py", line 327, in <module>
+      watch(a[1], a[2])
+    File "/mydata/jingsong-oom/a11-B10/harness/node.py", line 205, in watch
+      cg = cgroup_dir(int(pid))
+    File "/mydata/jingsong-oom/a11-B10/harness/node.py", line 96, in cgroup_dir
+      for l in open(f'/proc/{pid}/cgroup'):
+  FileNotFoundError: [Errno 2] No such file or directory: '/proc/3840235/cgroup'  [rc=1]
+Traceback (most recent call last):
+  File "/users/jason92/a11-runs/B10/harness/b10d-run.py", line 259, in <module>
+    run(a[1], a[2], int(a[3]), int(a[4]), seconds, per_jvm, '--calib' in a)
+  File "/users/jason92/a11-runs/B10/harness/b10d-run.py", line 167, in run
+    node(f'watch {run_id} {pid}', check=True)
+  File "/users/jason92/a11-runs/B10/harness/b10d-run.py", line 51, in node
+    return ssh(V, f'python3 {BASE}/harness/node.py {args}', **kw)
+  File "/users/jason92/a11-runs/B10/harness/b10d-run.py", line 46, in ssh
+    raise RuntimeError(f'{host}: {cmd} rc={r.returncode}')
+RuntimeError: pc89: python3 /mydata/jingsong-oom/a11-B10/harness/node.py watch IC-1 3840235 rc=1

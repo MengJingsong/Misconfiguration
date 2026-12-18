@@ -1,0 +1,445 @@
+#### D-T-1  (/mydata/jingsong-oom/a11-R13/runs/D-T-1)
+--- DONE
+daemon-exit oom:# java.lang.OutOfMemoryError: Java heap space
+--- driver.txt
+2026-12-17T21:01:19-0700 run D-T-1 heap=default arm=P N=258 hold=1800 last_delay=0 dump=nodump
+2026-12-17T21:01:19-0700 free 649G; MemAvailable 123G
+2026-12-17T21:02:01-0700 daemon pid 3132579 up
+2026-12-17T21:02:02-0700 VM.flags MaxHeapSize=33285996544 MaxDirectMemorySize=16642998272
+ddl ok
+2026-12-17T21:02:05-0700 jvm.py snapshot (baseline, forced GCs) rc=0
+2026-12-17T21:02:25-0700 baseline done; client start N=258
+/mydata/jingsong-oom/a11-R13/harness/run.sh: line 77: 3132579 Killed                  ( ulimit -n 100000; cd $T; exec env -u MAX_HEAP_SIZE -u HEAP_NEWSIZE -u MAX_DIRECT_MEMORY_SIZE -u JVM_EXTRA_OPTS -u JVM_OPTS $HO $XO CASSANDRA_HEAPDUMP_DIR=$R setsid nohup systemd-run --user --scope -p MemorySwapMax=0 --unit=a11r13-$RID -- bin/cassandra -f > $R/stdout.txt 2>&1 < /dev/null )
+2026-12-17T21:04:57-0700 daemon gone while client running
+2026-12-17T21:05:03-0700 END daemon-exit oom:# java.lang.OutOfMemoryError: Java heap space
+2026-12-17T21:05:18-0700 leftovers rc=1
+2026-12-17T21:05:18-0700 DONE daemon-exit oom:# java.lang.OutOfMemoryError: Java heap space
+--- summary.txt
+endpoint: daemon-exit oom:# java.lang.OutOfMemoryError: Java heap space
+stdout: # java.lang.OutOfMemoryError: Java heap space
+stdout: #   Executing /bin/sh -c "kill -9 3132579"...
+driver: 2026-12-17T21:01:19-0700 run D-T-1 heap=default arm=P N=258 hold=1800 last_delay=0 dump=nodump
+driver: 2026-12-17T21:02:25-0700 baseline done; client start N=258
+resolved: NativeTransportMaxConcurrentRequestsInBytes|3328599654
+resolved: NativeTransportMaxConcurrentRequestsInBytesPerIp|832149913
+client processes 33, body 15785009 B, last established at 1797566546036
+responses 0 (VOID 0)
+  status x258: io_error:[Errno_104]_Connection_reset_by_peer
+client outstanding max (sum over procs, per s) 258; sent_first max 258
+admitted by limit 225 (C 3328599654 / charge 14736433); K_client = min(sent_first, admitted) x charge = 3315697425
+Batch-too-large ERROR lines in system.log*: 0
+jmx samples 9 (last at +29.1 s)
+K_server RequestsSize max 3315697425; last 3315697425; median(after baseline) 3315697425; series(MB) 0 0 0 3316 3316 3316 3316 3316 3316
+PausedConnections max 0
+memtable heap max t 0.0 MiB, big 0.0 MiB
+MutationStage pending max 0; completed first 1 last 1
+ClientRequest Write count max 1; timeouts max 0
+NTR active max 90; NTR pending max 9
+direct MemoryUsed max 3376 MiB; netpool size max 3327 MiB, overflow max 3223 MiB
+last jmx row: 1797566575154,3315697425,0,0,0,0,90,6,3540114494,32527710360,1,0,1,3488844408,3379792504
+threads samples 14: max NTR 94, BatchMessage.execute 87, getMutations 0, wait 0, clog 0, memt 0, decode 59, verify 0
+  decode series: 0 0 0 0 0 14 29 59 0 0 0 0 59 0 | execute series: 0 0 0 0 0 36 55 80 0 0 0 0 87 0 | last sample: 0 0 0 0 0 0 0 0
+RssAnon max 36639 MiB
+GCs 70; heap after GC max 31724 MiB; last 5 after-GC: 31710 31697 31700 31697 31697
+  first-10 after-GC (baseline): 24 48 48 28 60 60 63 63 15519 31167
+pauses 70; STW share over last 60 s of GC log: 104%; Pause Full 31
+client cpu last sample: 1797566683 3133773  0.8 399784;3133774  0.8 399104;3133775  0.8 399972;3133776  0.8 400052;3133777  0.9 399820;3133778  0.8 399768;3133779  0.8 399380;3133780  0.8 400072;3133781  0.8 399688;3133782  
+dumps: none
+--- oomtime.txt
+--- verdict.json
+{
+ "run": "D-T-1",
+ "arm": "P",
+ "heap": "default",
+ "N": 258,
+ "notes": [
+  "service-loss window (STW60 0.99) before the OOM"
+ ],
+ "done": "daemon-exit oom:# java.lang.OutOfMemoryError: Java heap space",
+ "MaxHeapSize": 33285996544,
+ "MaxDirectMemorySize": 16642998272,
+ "established": 258,
+ "responses": 0,
+ "write_count_max": 1.0,
+ "K_server_max": 3315697425.0,
+ "t0": 1797566546.036,
+ "t_end_rel": 151.1,
+ "gc_pauses": 70,
+ "full_gcs": 31,
+ "heap_after_full_max_MiB": 31697,
+ "heap_capacity_MiB": 31744,
+ "stw60_max": 0.993,
+ "stw60_max_at_rel": 85.0,
+ "stw_last60": 0.925,
+ "label": "heap_OOM",
+ "t_oom_rel": 147.0,
+ "t_oom_basis": "last gc.log line",
+ "t_exit_rel": 151.1
+}
+--- histsum-near.json
+{
+ "file": "/mydata/jingsong-oom/a11-R13/runs/D-T-1/histo-near.txt",
+ "valid": true,
+ "total_instances": 777646162,
+ "total_bytes": 31291618040,
+ "decoded": {
+  "java.nio.HeapByteBuffer": [
+   364816959,
+   17511214032
+  ],
+  "[B": [
+   371936523,
+   8997374664
+  ],
+  "[Ljava.lang.Object;": [
+   11783146,
+   3932844440
+  ],
+  "java.util.ArrayList": [
+   7019118,
+   168458832
+  ],
+  "org.apache.cassandra.utils.MD5Digest": [
+   7015753,
+   168378072
+  ]
+ },
+ "share_lo": 0.6961,
+ "share_hi": 0.9836,
+ "watch": {
+  "BatchMessage": 96,
+  "Envelope": 155,
+  "Mutation": 0,
+  "PartitionUpdate": 0,
+  "BufferCell": 34,
+  "BTreeRow": 8,
+  "BatchStatement": 86
+ },
+ "top5": [
+  [
+   "java.nio.HeapByteBuffer",
+   364816959,
+   17511214032
+  ],
+  [
+   "[B",
+   371936523,
+   8997374664
+  ],
+  [
+   "[Ljava.lang.Object;",
+   11783146,
+   3932844440
+  ],
+  [
+   "java.util.ArrayList",
+   7019118,
+   168458832
+  ],
+  [
+   "org.apache.cassandra.utils.MD5Digest",
+   7015753,
+   168378072
+  ]
+ ],
+ "holder": "decoded requests"
+}
+--- resolved.txt
+batch_size_fail_threshold=50KiB;
+max_mutation_size=null;
+memtable_allocation_type=heap_buffers;
+memtable_heap_space=null;
+native_transport_max_message_size=null;
+native_transport_max_request_data_in_flight=null;
+native_transport_max_request_data_in_flight_per_ip=null;
+native_transport_max_threads=128;
+native_transport_receive_queue_capacity=1MiB;
+org.apache.cassandra.db:type=StorageService|NativeTransportMaxConcurrentRequestsInBytes|3328599654
+org.apache.cassandra.db:type=StorageService|NativeTransportMaxConcurrentRequestsInBytesPerIp|832149913
+--- conf-md5.txt
+714ee9bf58b3bc1710377ac16bcbba03  /mydata/jingsong-oom/a11-R13/cassandra/conf/cassandra.yaml
+fbad82a853f1b85aea0fa5ea34b6d1bf  /mydata/jingsong-oom/a11-R13/cassandra/conf/jvm11-server.options
+8be0588e87c594a03360751b1dbf4fbf  /mydata/jingsong-oom/a11-R13/cassandra/conf/cassandra-env.sh
+26a957bf004efa3b3d91285fb0975750  /mydata/jingsong-oom/a11-R13/cassandra/conf/jvm-server.options
+--- histo-near.meta
+trigger 1797566576.149 after_full_MiB=28751 threshold_MiB=28569
+end 1797566602.935 rc=0
+--- snapshot-base.json
+{
+ "epoch": 1797566523.284,
+ "heap": {
+  "pid": 3132579,
+  "epoch": 1797566523.284,
+  "seconds": 1.139,
+  "live_bytes": 66433840,
+  "live_instances": 722699,
+  "method": "jcmd GC.class_histogram Total (live, after full GC)"
+ },
+ "direct": {
+  "pid": 3132579,
+  "bufferpool_direct": {
+   "MemoryUsed": 58577112,
+   "TotalCapacity": 58577110,
+   "Count": 183
+  },
+  "bufferpool_mapped": {
+   "MemoryUsed": 67109412,
+   "TotalCapacity": 67109412,
+   "Count": 20
+  },
+  "nmt": null,
+  "note": "NMT off: Unsafe/Netty no-cleaner direct memory is not visible; start the JVM with -XX:NativeMemoryTracking=summary"
+ },
+ "proc": {
+  "pid": 3132579,
+  "VmHWM": 34852610048,
+  "VmRSS": 34846572544,
+  "RssAnon": 34812301312,
+  "RssFile": 34271232,
+  "RssShmem": 0,
+  "VmSwap": 0,
+  "cgroup": {
+   "path": "/user.slice/user-20001.slice/user@20001.service/app.slice/a11r13-D-T-1.scope",
+   "memory.current": 34908442624,
+   "memory.max": "max",
+   "memory.swap.current": 0,
+   "memory.events": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0
+   }
+  }
+ }
+}
+--- histo-near.txt (head 30 + Total)
+3132579:
+ num     #instances         #bytes  class name (module)
+-------------------------------------------------------
+   1:     364816959    17511214032  java.nio.HeapByteBuffer (java.base@11.0.33)
+   2:     371936523     8997374664  [B (java.base@11.0.33)
+   3:      11783146     3932844440  [Ljava.lang.Object; (java.base@11.0.33)
+   4:       7019118      168458832  java.util.ArrayList (java.base@11.0.33)
+   5:       7015753      168378072  org.apache.cassandra.utils.MD5Digest
+   6:       4730000      151360000  org.apache.cassandra.cql3.BatchQueryOptions$WithPerStatementVariables$1
+   7:          7965      125150168  [I (java.base@11.0.33)
+   8:       4730000      113520000  org.apache.cassandra.cql3.QueryOptions$OptionsWithColumnSpecifications
+   9:       4730135       75682160  com.google.common.collect.RegularImmutableList
+  10:          6782        9945280  [J (java.base@11.0.33)
+  11:         97834        6261376  java.nio.DirectByteBuffer (java.base@11.0.33)
+  12:         97745        2345880  java.lang.String (java.base@11.0.33)
+  13:            53        1737552  [Ljava.util.concurrent.ForkJoinTask; (java.base@11.0.33)
+  14:         12465        1484384  java.lang.Class (java.base@11.0.33)
+  15:         18835        1205440  io.netty.buffer.UnpooledUnsafeDirectByteBuf
+  16:         36809        1177888  java.util.concurrent.ConcurrentHashMap$Node (java.base@11.0.33)
+  17:         47742        1145808  javax.management.ObjectName$Property (java.management@11.0.33)
+  18:         26091        1043640  jdk.internal.ref.Cleaner (java.base@11.0.33)
+  19:         30137         964384  java.util.HashMap$Node (java.base@11.0.33)
+  20:         12617         908424  io.netty.buffer.PoolSubpage
+  21:         26071         834272  java.nio.DirectByteBuffer$Deallocator (java.base@11.0.33)
+  22:         25015         792816  [Ljavax.management.ObjectName$Property; (java.management@11.0.33)
+  23:           458         764016  [C (java.base@11.0.33)
+  24:         18755         750200  io.netty.buffer.CompositeByteBuf$Component
+  25:           401         721168  [Lio.netty.buffer.PoolSubpage;
+  26:         28529         684696  org.apache.cassandra.net.ShareableBytes
+  27:          7065         621720  java.lang.reflect.Method (java.base@11.0.33)
+  28:         18717         598944  java.lang.invoke.LambdaForm$Name (java.base@11.0.33)
+  29:         14198         454336  java.util.concurrent.atomic.LongAdder (java.base@11.0.33)
+Total     777646162    31291618040
+--- threads.txt (epoch ntr held getmut wait clog memt decode verify)
+1797566523.198 1 0 0 0 0 0 0 0
+1797566528.474 1 0 0 0 0 0 0 0
+1797566533.759 0 0 0 0 0 0 0 0
+1797566539.043 0 0 0 0 0 0 0 0
+1797566544.325 0 0 0 0 0 0 0 0
+1797566549.608 38 36 0 0 0 0 14 0
+1797566555.341 58 55 0 0 0 0 29 0
+1797566565.313 81 80 0 0 0 0 59 0
+1797566579.809 0 0 0 0 0 0 0 0
+1797566600.142 0 0 0 0 0 0 0 0
+1797566620.476 0 0 0 0 0 0 0 0
+1797566640.809 0 0 0 0 0 0 0 0
+1797566661.154 94 87 0 0 0 0 59 0
+1797566677.316 0 0 0 0 0 0 0 0
+--- jmx.csv
+epoch_ms,requestssize,paused,mem_t,mem_big,mutstage_pending,ntr_active,ntr_pending,direct_used,heap_used,write_count,write_timeouts,mutstage_completed,netpool_size,netpool_overflow
+1797566523533,0,0,0,0,,ERR,0,0,58577112,100108704,,ERR,,ERR,,ERR,8388608,0
+1797566528533,0,0,0,0,,ERR,0,0,58577112,167097136,,ERR,,ERR,,ERR,8388608,0
+1797566533533,0,0,0,0,0,0,0,58577368,183874352,1,0,1,8388608,0
+1797566538534,0,0,0,0,0,0,0,58577368,183874352,1,0,1,8388608,0
+1797566543533,0,0,0,0,0,0,0,58577368,200651568,1,0,1,8388608,0
+1797566548533,3315697425,0,0,0,0,30,4,2650205585,9260348208,1,0,1,2609815222,2500763318
+1797566553533,3315697425,0,0,0,0,52,9,3239807923,16575214384,1,0,1,3191028376,3082762958
+1797566559590,3315697425,0,0,0,0,53,9,3243609272,16659100464,1,0,1,3194698644,3085777821
+1797566563533,3315697425,0,0,0,0,70,5,3481390206,28235379504,1,0,1,3429857958,3320806054
+1797566568533,3315697425,0,0,0,0,88,3,3536706388,31571409048,1,0,1,3486484950,3377564127
+1797566575154,3315697425,0,0,0,0,90,6,3540114494,32527710360,1,0,1,3488844408,3379792504
+1797566578536,3315697425,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR
+1797566696363,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR
+1797566696370,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR
+1797566696376,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR
+1797566696382,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR
+1797566696388,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR
+1797566696393,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR
+1797566696399,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR
+1797566696404,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR
+1797566696409,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR
+1797566696414,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR
+1797566696418,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR
+1797566696423,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR
+1797566696427,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR
+1797566696432,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR
+1797566696436,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR
+1797566696440,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR
+1797566696444,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR
+1797566696448,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR
+1797566696453,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR
+1797566696456,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR
+1797566696459,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR
+1797566696463,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR
+1797566696466,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR
+1797566698533,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR,,ERR
+--- gc pauses (gc.log.pauses + gc.log*: unique, Full and Young; first 5, every Full, last 15)
+[2026-12-17T21:01:25.928-0700][5.943s][3132579][3132740][info ] GC(0) Pause Young (Concurrent Start) (Metadata GC Threshold) 196M->24M(31744M) 46.843ms
+[2026-12-17T21:01:25.956-0700][5.971s][3132579][3132740][info ] GC(1) Pause Remark 48M->48M(31744M) 4.085ms
+[2026-12-17T21:01:25.958-0700][5.973s][3132579][3132740][info ] GC(1) Pause Cleanup 48M->48M(31744M) 0.374ms
+[2026-12-17T21:01:26.976-0700][6.992s][3132579][3132740][info ] GC(2) Pause Young (Concurrent Start) (Metadata GC Threshold) 168M->28M(31744M) 44.706ms
+[2026-12-17T21:01:27.018-0700][7.034s][3132579][3132740][info ] GC(3) Pause Remark 60M->60M(31744M) 13.184ms
+... Full:
+[2026-12-17T21:02:03.668-0700][43.684s][3132579][3132740][info ] GC(4) Pause Full (Diagnostic Command) 1068M->63M(31744M) 126.330ms
+[2026-12-17T21:02:04.306-0700][44.321s][3132579][3132740][info ] GC(5) Pause Full (Heap Inspection Initiated GC) 127M->63M(31744M) 138.884ms
+[2026-12-17T21:02:54.653-0700][94.669s][3132579][3132740][info ] GC(9) Pause Full (G1 Evacuation Pause) 31199M->28751M(31744M) 4019.006ms
+[2026-12-17T21:02:59.638-0700][99.653s][3132579][3132740][info ] GC(14) Pause Full (G1 Humongous Allocation) 31404M->30732M(31744M) 3684.068ms
+[2026-12-17T21:03:02.918-0700][102.933s][3132579][3132740][info ] GC(15) Pause Full (Heap Inspection Initiated GC) 30892M->30802M(31744M) 3273.868ms
+[2026-12-17T21:03:26.711-0700][126.727s][3132579][3132740][info ] GC(19) Pause Full (G1 Evacuation Pause) 31489M->31306M(31744M) 3387.757ms
+[2026-12-17T21:03:30.130-0700][130.146s][3132579][3132740][info ] GC(21) Pause Full (G1 Evacuation Pause) 31514M->31464M(31744M) 3250.763ms
+[2026-12-17T21:03:33.454-0700][133.469s][3132579][3132740][info ] GC(23) Pause Full (G1 Evacuation Pause) 31576M->31513M(31744M) 3222.601ms
+[2026-12-17T21:03:36.637-0700][136.653s][3132579][3132740][info ] GC(25) Pause Full (G1 Evacuation Pause) 31577M->31517M(31744M) 3130.901ms
+[2026-12-17T21:03:39.859-0700][139.874s][3132579][3132740][info ] GC(28) Pause Full (G1 Evacuation Pause) 31531M->31517M(31744M) 3169.704ms
+[2026-12-17T21:03:43.673-0700][143.689s][3132579][3132740][info ] GC(30) Pause Full (G1 Evacuation Pause) 31629M->31559M(31744M) 3694.689ms
+[2026-12-17T21:03:47.050-0700][147.065s][3132579][3132740][info ] GC(32) Pause Full (G1 Evacuation Pause) 31591M->31560M(31744M) 3328.802ms
+[2026-12-17T21:03:50.291-0700][150.306s][3132579][3132740][info ] GC(35) Pause Full (G1 Evacuation Pause) 31574M->31560M(31744M) 3201.312ms
+[2026-12-17T21:03:53.532-0700][153.548s][3132579][3132740][info ] GC(37) Pause Full (G1 Evacuation Pause) 31608M->31562M(31744M) 3196.720ms
+[2026-12-17T21:03:56.728-0700][156.743s][3132579][3132740][info ] GC(39) Pause Full (G1 Evacuation Pause) 31592M->31562M(31744M) 3151.928ms
+[2026-12-17T21:03:59.902-0700][159.918s][3132579][3132740][info ] GC(41) Pause Full (G1 Evacuation Pause) 31593M->31563M(31744M) 3126.673ms
+[2026-12-17T21:04:03.158-0700][163.174s][3132579][3132740][info ] GC(43) Pause Full (G1 Evacuation Pause) 31579M->31563M(31744M) 3215.250ms
+[2026-12-17T21:04:06.680-0700][166.695s][3132579][3132740][info ] GC(46) Pause Full (G1 Evacuation Pause) 31579M->31564M(31744M) 3464.083ms
+[2026-12-17T21:04:10.470-0700][170.485s][3132579][3132740][info ] GC(51) Pause Full (G1 Evacuation Pause) 31716M->31607M(31744M) 3620.610ms
+[2026-12-17T21:04:13.738-0700][173.753s][3132579][3132740][info ] GC(53) Pause Full (G1 Evacuation Pause) 31639M->31608M(31744M) 3222.714ms
+[2026-12-17T21:04:17.317-0700][177.332s][3132579][3132740][info ] GC(55) Pause Full (G1 Evacuation Pause) 31624M->31608M(31744M) 3530.588ms
+[2026-12-17T21:04:21.206-0700][181.222s][3132579][3132740][info ] GC(57) Pause Full (G1 Humongous Allocation) 31720M->31649M(31744M) 3794.133ms
+[2026-12-17T21:04:24.897-0700][184.912s][3132579][3132740][info ] GC(59) Pause Full (G1 Evacuation Pause) 31713M->31692M(31744M) 3593.236ms
+[2026-12-17T21:04:28.637-0700][188.652s][3132579][3132740][info ] GC(61) Pause Full (G1 Evacuation Pause) 31724M->31697M(31744M) 3681.560ms
+[2026-12-17T21:04:32.249-0700][192.264s][3132579][3132740][info ] GC(64) Pause Full (G1 Evacuation Pause) 31713M->31697M(31744M) 3558.092ms
+[2026-12-17T21:04:35.824-0700][195.839s][3132579][3132740][info ] GC(66) Pause Full (G1 Evacuation Pause) 31713M->31697M(31744M) 3530.919ms
+[2026-12-17T21:04:39.405-0700][199.421s][3132579][3132740][info ] GC(68) Pause Full (G1 Evacuation Pause) 31713M->31697M(31744M) 3538.436ms
+[2026-12-17T21:04:42.930-0700][202.946s][3132579][3132740][info ] GC(71) Pause Full (G1 Evacuation Pause) 31713M->31697M(31744M) 3485.747ms
+[2026-12-17T21:04:46.483-0700][206.499s][3132579][3132740][info ] GC(73) Pause Full (G1 Evacuation Pause) 31710M->31697M(31744M) 3504.898ms
+[2026-12-17T21:04:49.956-0700][209.972s][3132579][3132740][info ] GC(75) Pause Full (G1 Humongous Allocation) 31700M->31697M(31744M) 3433.005ms
+[2026-12-17T21:04:53.021-0700][213.037s][3132579][3132740][info ] GC(76) Pause Full (G1 Humongous Allocation) 31697M->31697M(31744M) 3064.325ms
+... last 15:
+[2026-12-17T21:04:24.955-0700][184.970s][3132579][3132740][info ] GC(60) Pause Young (Concurrent Start) (G1 Evacuation Pause) 31724M->31724M(31744M) 30.891ms
+[2026-12-17T21:04:28.637-0700][188.652s][3132579][3132740][info ] GC(61) Pause Full (G1 Evacuation Pause) 31724M->31697M(31744M) 3681.560ms
+[2026-12-17T21:04:28.690-0700][188.706s][3132579][3132740][info ] GC(63) Pause Young (Normal) (G1 Evacuation Pause) 31713M->31713M(31744M) 20.364ms
+[2026-12-17T21:04:32.249-0700][192.264s][3132579][3132740][info ] GC(64) Pause Full (G1 Evacuation Pause) 31713M->31697M(31744M) 3558.092ms
+[2026-12-17T21:04:32.292-0700][192.308s][3132579][3132740][info ] GC(65) Pause Young (Normal) (G1 Evacuation Pause) 31713M->31713M(31744M) 21.279ms
+[2026-12-17T21:04:35.824-0700][195.839s][3132579][3132740][info ] GC(66) Pause Full (G1 Evacuation Pause) 31713M->31697M(31744M) 3530.919ms
+[2026-12-17T21:04:35.866-0700][195.882s][3132579][3132740][info ] GC(67) Pause Young (Concurrent Start) (G1 Evacuation Pause) 31713M->31713M(31744M) 21.608ms
+[2026-12-17T21:04:39.405-0700][199.421s][3132579][3132740][info ] GC(68) Pause Full (G1 Evacuation Pause) 31713M->31697M(31744M) 3538.436ms
+[2026-12-17T21:04:39.444-0700][199.460s][3132579][3132740][info ] GC(70) Pause Young (Normal) (G1 Evacuation Pause) 31713M->31713M(31744M) 19.744ms
+[2026-12-17T21:04:42.930-0700][202.946s][3132579][3132740][info ] GC(71) Pause Full (G1 Evacuation Pause) 31713M->31697M(31744M) 3485.747ms
+[2026-12-17T21:04:42.978-0700][202.994s][3132579][3132740][info ] GC(72) Pause Young (Normal) (G1 Evacuation Pause) 31710M->31710M(31744M) 27.727ms
+[2026-12-17T21:04:46.483-0700][206.499s][3132579][3132740][info ] GC(73) Pause Full (G1 Evacuation Pause) 31710M->31697M(31744M) 3504.898ms
+[2026-12-17T21:04:46.523-0700][206.538s][3132579][3132740][info ] GC(74) Pause Young (Normal) (G1 Humongous Allocation) 31700M->31700M(31744M) 19.660ms
+[2026-12-17T21:04:49.956-0700][209.972s][3132579][3132740][info ] GC(75) Pause Full (G1 Humongous Allocation) 31700M->31697M(31744M) 3433.005ms
+[2026-12-17T21:04:53.021-0700][213.037s][3132579][3132740][info ] GC(76) Pause Full (G1 Humongous Allocation) 31697M->31697M(31744M) 3064.325ms
+--- stdout OOM lines
+CompileCommand: exclude org/apache/cassandra/utils/JVMStabilityInspector.forceHeapSpaceOomMaybe(Ljava/lang/OutOfMemoryError;)V
+INFO  [main] 2026-12-18T04:01:26,382 CassandraDaemon.java:619 - JVM Arguments: [-ea, -da:net.openhft..., -XX:+UseThreadPriorities, -XX:+HeapDumpOnOutOfMemoryError, -Xss256k, -XX:+AlwaysPreTouch, -XX:+UseTLAB, -XX:+ResizeTLAB, -XX:+UseNUMA, -XX:+PerfDisableSharedMem, -Djava.net.preferIPv4Stack=true, -Dchronicle.analytics.disable=true, -XX:-UseBiasedLocking, -XX:+UseG1GC, -XX:+ParallelRefProcEnabled, -XX:MaxTenuringThreshold=2, -XX:G1HeapRegionSize=16m, -XX:+UnlockExperimentalVMOptions, -XX:G1NewSizePercent=50, -XX:G1RSetUpdatingPauseTimePercent=5, -XX:MaxGCPauseMillis=300, -XX:InitiatingHeapOccupancyPercent=70, -Djdk.attach.allowAttachSelf=true, --add-exports=java.base/jdk.internal.misc=ALL-UNNAMED, --add-exports=java.base/jdk.internal.ref=ALL-UNNAMED, --add-exports=java.base/jdk.internal.util=ALL-UNNAMED, --add-exports=java.base/sun.nio.ch=ALL-UNNAMED, --add-exports=java.management.rmi/com.sun.jmx.remote.internal.rmi=ALL-UNNAMED, --add-exports=java.rmi/sun.rmi.registry=ALL-UNNAMED, --add-exports=java.rmi/sun.rmi.server=ALL-UNNAMED, --add-exports=java.sql/java.sql=ALL-UNNAMED, --add-opens=java.base/java.lang.module=ALL-UNNAMED, --add-opens=java.base/jdk.internal.loader=ALL-UNNAMED, --add-opens=java.base/jdk.internal.ref=ALL-UNNAMED, --add-opens=java.base/jdk.internal.reflect=ALL-UNNAMED, --add-opens=java.base/jdk.internal.math=ALL-UNNAMED, --add-opens=java.base/jdk.internal.module=ALL-UNNAMED, --add-opens=java.base/jdk.internal.util.jar=ALL-UNNAMED, --add-opens=jdk.management/com.sun.management.internal=ALL-UNNAMED, -Dio.netty.tryReflectionSetAccessible=true, -Dio.netty.allocator.useCacheForAllThreads=true, -Dio.netty.allocator.maxOrder=11, -Xlog:gc=info,heap*=trace,age*=debug,safepoint=info,promotion*=trace:file=/mydata/jingsong-oom/a11-R13/cassandra/bin/../logs/gc.log:time,uptime,pid,tid,level:filecount=10,filesize=10485760, -Xms31744M, -Xmx31744M, -XX:MaxDirectMemorySize=15872M, -XX:ParallelGCThreads=40, -XX:ConcGCThreads=40, -XX:CompileCommandFile=/mydata/jingsong-oom/a11-R13/cassandra/bin/../conf/hotspot_compiler, -javaagent:/mydata/jingsong-oom/a11-R13/cassandra/bin/../lib/jamm-0.4.0.jar, -XX:HeapDumpPath=/mydata/jingsong-oom/a11-R13/runs/D-T-1/cassandra-1797566479-pid3132579.hprof, -Dcassandra.jmx.local.port=7199, -Dcom.sun.management.jmxremote.authenticate=false, -Dcom.sun.management.jmxremote.password.file=/etc/cassandra/jmxremote.password, -Djava.library.path=/mydata/jingsong-oom/a11-R13/cassandra/bin/../lib/sigar-bin, -XX:-HeapDumpOnOutOfMemoryError, -XX:OnOutOfMemoryError=kill -9 %p, -Dlogback.configurationFile=logback.xml, -Dcassandra.logdir=/mydata/jingsong-oom/a11-R13/cassandra/bin/../logs, -Dcassandra.storagedir=/mydata/jingsong-oom/a11-R13/cassandra/bin/../data, -Dcassandra-foreground=yes]
+# java.lang.OutOfMemoryError: Java heap space
+# -XX:OnOutOfMemoryError="kill -9 %p"
+#   Executing /bin/sh -c "kill -9 3132579"...
+--- system.log ERROR lines (first 10)
+--- vm flags
+-XX:G1HeapRegionSize=16777216
+-XX:-HeapDumpOnOutOfMemoryError
+-XX:InitialHeapSize=33285996544
+-XX:MaxDirectMemorySize=16642998272
+-XX:MaxHeapSize=33285996544
+-XX:ParallelGCThreads=40
+-XX:+UseG1GC
+Max open files            100000               100000               files     
+--- completions: status counts
+    258 io_error:[Errno_104]_Connection_reset_by_peer
+--- client: per-process header lines and the last sample
+# start 2026-12-17T21:02:25-0700 arm=P conns=0..7 last_delay=0.0 pid=3133773 # established=8 body=15785009 offs=27500/27500 at 1797566545945 # all connections ended at 1797566696661 # end 1797566696661 done=0 err=8 
+# end 1797566696661 done=0 err=8
+# start 2026-12-17T21:02:25-0700 arm=P conns=80..87 last_delay=0.0 pid=3133783 # established=8 body=15785009 offs=27500/27500 at 1797566546030 # all connections ended at 1797566696779 # end 1797566696779 done=0 err=8 
+# end 1797566696779 done=0 err=8
+# start 2026-12-17T21:02:25-0700 arm=P conns=88..95 last_delay=0.0 pid=3133784 # established=8 body=15785009 offs=27500/27500 at 1797566546014 # all connections ended at 1797566696711 # end 1797566696711 done=0 err=8 
+# end 1797566696711 done=0 err=8
+# start 2026-12-17T21:02:25-0700 arm=P conns=96..103 last_delay=0.0 pid=3133785 # established=8 body=15785009 offs=27500/27500 at 1797566546000 # all connections ended at 1797566696747 # end 1797566696747 done=0 err=8 
+# end 1797566696747 done=0 err=8
+# start 2026-12-17T21:02:25-0700 arm=P conns=104..111 last_delay=0.0 pid=3133786 # established=8 body=15785009 offs=27500/27500 at 1797566545928 # all connections ended at 1797566696698 # end 1797566696698 done=0 err=8 
+# end 1797566696698 done=0 err=8
+# start 2026-12-17T21:02:25-0700 arm=P conns=112..119 last_delay=0.0 pid=3133787 # established=8 body=15785009 offs=27500/27500 at 1797566545965 # all connections ended at 1797566696672 # end 1797566696672 done=0 err=8 
+# end 1797566696672 done=0 err=8
+# start 2026-12-17T21:02:25-0700 arm=P conns=120..127 last_delay=0.0 pid=3133788 # established=8 body=15785009 offs=27500/27500 at 1797566546005 # all connections ended at 1797566696783 # end 1797566696783 done=0 err=8 
+# end 1797566696783 done=0 err=8
+# start 2026-12-17T21:02:25-0700 arm=P conns=128..135 last_delay=0.0 pid=3133789 # established=8 body=15785009 offs=27500/27500 at 1797566546016 # all connections ended at 1797566696791 # end 1797566696791 done=0 err=8 
+# end 1797566696791 done=0 err=8
+# start 2026-12-17T21:02:25-0700 arm=P conns=136..143 last_delay=0.0 pid=3133790 # established=8 body=15785009 offs=27500/27500 at 1797566546008 # all connections ended at 1797566696791 # end 1797566696791 done=0 err=8 
+# end 1797566696791 done=0 err=8
+# start 2026-12-17T21:02:25-0700 arm=P conns=144..151 last_delay=0.0 pid=3133791 # established=8 body=15785009 offs=27500/27500 at 1797566545967 # all connections ended at 1797566696818 # end 1797566696818 done=0 err=8 
+# end 1797566696818 done=0 err=8
+# start 2026-12-17T21:02:25-0700 arm=P conns=152..159 last_delay=0.0 pid=3133792 # established=8 body=15785009 offs=27500/27500 at 1797566545986 # all connections ended at 1797566696695 # end 1797566696695 done=0 err=8 
+# end 1797566696695 done=0 err=8
+# start 2026-12-17T21:02:25-0700 arm=P conns=8..15 last_delay=0.0 pid=3133774 # established=8 body=15785009 offs=27500/27500 at 1797566545966 # all connections ended at 1797566696672 # end 1797566696672 done=0 err=8 
+# end 1797566696672 done=0 err=8
+# start 2026-12-17T21:02:25-0700 arm=P conns=160..167 last_delay=0.0 pid=3133793 # established=8 body=15785009 offs=27500/27500 at 1797566546020 # all connections ended at 1797566696829 # end 1797566696829 done=0 err=8 
+# end 1797566696829 done=0 err=8
+# start 2026-12-17T21:02:25-0700 arm=P conns=168..175 last_delay=0.0 pid=3133794 # established=8 body=15785009 offs=27500/27500 at 1797566546006 # all connections ended at 1797566696708 # end 1797566696708 done=0 err=8 
+# end 1797566696708 done=0 err=8
+# start 2026-12-17T21:02:25-0700 arm=P conns=176..183 last_delay=0.0 pid=3133795 # established=8 body=15785009 offs=27500/27500 at 1797566545946 # all connections ended at 1797566696650 # end 1797566696650 done=0 err=8 
+# end 1797566696650 done=0 err=8
+# start 2026-12-17T21:02:25-0700 arm=P conns=184..191 last_delay=0.0 pid=3133796 # established=8 body=15785009 offs=27500/27500 at 1797566546014 # all connections ended at 1797566696711 # end 1797566696712 done=0 err=8 
+# end 1797566696712 done=0 err=8
+# start 2026-12-17T21:02:25-0700 arm=P conns=192..199 last_delay=0.0 pid=3133797 # established=8 body=15785009 offs=27500/27500 at 1797566546030 # all connections ended at 1797566696735 # end 1797566696735 done=0 err=8 
+# end 1797566696735 done=0 err=8
+# start 2026-12-17T21:02:25-0700 arm=P conns=200..207 last_delay=0.0 pid=3133798 # established=8 body=15785009 offs=27500/27500 at 1797566546018 # all connections ended at 1797566696746 # end 1797566696746 done=0 err=8 
+# end 1797566696746 done=0 err=8
+# start 2026-12-17T21:02:25-0700 arm=P conns=208..215 last_delay=0.0 pid=3133799 # established=8 body=15785009 offs=27500/27500 at 1797566546020 # all connections ended at 1797566696814 # end 1797566696814 done=0 err=8 
+# end 1797566696814 done=0 err=8
+# start 2026-12-17T21:02:25-0700 arm=P conns=216..223 last_delay=0.0 pid=3133800 # established=8 body=15785009 offs=27500/27500 at 1797566546012 # all connections ended at 1797566696722 # end 1797566696722 done=0 err=8 
+# end 1797566696722 done=0 err=8
+# start 2026-12-17T21:02:25-0700 arm=P conns=224..231 last_delay=0.0 pid=3133801 # established=8 body=15785009 offs=27500/27500 at 1797566546006 # all connections ended at 1797566696741 # end 1797566696741 done=0 err=8 
+# end 1797566696741 done=0 err=8
+# start 2026-12-17T21:02:25-0700 arm=P conns=232..239 last_delay=0.0 pid=3133802 # established=8 body=15785009 offs=27500/27500 at 1797566546033 # all connections ended at 1797566696741 # end 1797566696741 done=0 err=8 
+# end 1797566696741 done=0 err=8
+# start 2026-12-17T21:02:25-0700 arm=P conns=16..23 last_delay=0.0 pid=3133775 # established=8 body=15785009 offs=27500/27500 at 1797566545963 # all connections ended at 1797566696661 # end 1797566696661 done=0 err=8 
+# end 1797566696661 done=0 err=8
+# start 2026-12-17T21:02:25-0700 arm=P conns=240..247 last_delay=0.0 pid=3133803 # established=8 body=15785009 offs=27500/27500 at 1797566546036 # all connections ended at 1797566696746 # end 1797566696746 done=0 err=8 
+# end 1797566696746 done=0 err=8
+# start 2026-12-17T21:02:25-0700 arm=P conns=248..255 last_delay=0.0 pid=3133804 # established=8 body=15785009 offs=27500/27500 at 1797566546018 # all connections ended at 1797566696747 # end 1797566696747 done=0 err=8 
+# end 1797566696747 done=0 err=8
+# start 2026-12-17T21:02:25-0700 arm=P conns=256..257 last_delay=0.0 pid=3133805 # established=2 body=15785009 offs=27500/27500 at 1797566545939 # all connections ended at 1797566696632 # end 1797566696632 done=0 err=2 
+# end 1797566696632 done=0 err=2
+# start 2026-12-17T21:02:25-0700 arm=P conns=24..31 last_delay=0.0 pid=3133776 # established=8 body=15785009 offs=27500/27500 at 1797566545904 # all connections ended at 1797566696632 # end 1797566696632 done=0 err=8 
+# end 1797566696632 done=0 err=8
+# start 2026-12-17T21:02:25-0700 arm=P conns=32..39 last_delay=0.0 pid=3133777 # established=8 body=15785009 offs=27500/27500 at 1797566546029 # all connections ended at 1797566696822 # end 1797566696822 done=0 err=8 
+# end 1797566696822 done=0 err=8
+# start 2026-12-17T21:02:25-0700 arm=P conns=40..47 last_delay=0.0 pid=3133778 # established=8 body=15785009 offs=27500/27500 at 1797566546016 # all connections ended at 1797566696791 # end 1797566696791 done=0 err=8 
+# end 1797566696791 done=0 err=8
+# start 2026-12-17T21:02:25-0700 arm=P conns=48..55 last_delay=0.0 pid=3133779 # established=8 body=15785009 offs=27500/27500 at 1797566546014 # all connections ended at 1797566696760 # end 1797566696760 done=0 err=8 
+# end 1797566696760 done=0 err=8
+# start 2026-12-17T21:02:25-0700 arm=P conns=56..63 last_delay=0.0 pid=3133780 # established=8 body=15785009 offs=27500/27500 at 1797566545966 # all connections ended at 1797566696687 # end 1797566696687 done=0 err=8 
+# end 1797566696687 done=0 err=8
+# start 2026-12-17T21:02:25-0700 arm=P conns=64..71 last_delay=0.0 pid=3133781 # established=8 body=15785009 offs=27500/27500 at 1797566546017 # all connections ended at 1797566696760 # end 1797566696760 done=0 err=8 
+# end 1797566696760 done=0 err=8
+# start 2026-12-17T21:02:25-0700 arm=P conns=72..79 last_delay=0.0 pid=3133782 # established=8 body=15785009 offs=27500/27500 at 1797566546022 # all connections ended at 1797566696722 # end 1797566696722 done=0 err=8 
+# end 1797566696722 done=0 err=8
+--- rss (heapinfo rssanon, every 10th)
+1797566523.198 rssanon_kb=33999908
+1797566562.577 rssanon_kb=37356508
+1797566681.275 rssanon_kb=37504036

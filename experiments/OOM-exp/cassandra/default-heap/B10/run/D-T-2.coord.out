@@ -1,0 +1,268 @@
+[2026-12-17 23:51:14 1797569474704] run D-T-2 arm=D-T heap=default N=310 W=1024 M=125074 R=200000 seconds=1200 per_jvm=10 calib=False
+[2026-12-17 23:51:14 1797569474705] + [pc89] mkdir -p /mydata/jingsong-oom/a11-B10-r2/logs/D-T-2 && md5sum /mydata/jingsong-oom/a11-B10-r2/harness/* > /mydata/jingsong-oom/a11-B10-r2/logs/D-T-2/harness-md5.txt
+[2026-12-17 23:51:14 1797569474896]     [rc=0]
+[2026-12-17 23:51:15 1797569475726] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py start D-T-2 100 /mydata/jingsong-oom/a11-B10-r2/data.pristine-200000
+[2026-12-17 23:51:16 1797569476092]   [2026-12-17 21:51:15 1797569475986] + cp -a /mydata/jingsong-oom/a11-B10-r2/data.pristine-200000 /mydata/jingsong-oom/a11-B10-r2/node/data
+  [2026-12-17 21:51:16 1797569476005] + bash /mydata/jingsong-oom/a11-B10-r2/harness/make-node-yaml.sh
+  [2026-12-17 21:51:16 1797569476083] + setsid nohup systemd-run --user --scope --unit a11-b10r2-D-T-2 -p MemoryMax=107374182400 -p MemorySwapMax=0 bash -c "ulimit -n 100000 && exec bin/cassandra -f" > /mydata/jingsong-oom/a11-B10-r2/logs/D-T-2/stdout.txt 2>&1 < /dev/null &
+  STARTED  [rc=0]
+[2026-12-17 23:51:16 1797569476092] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py ready D-T-2
+[2026-12-17 23:51:29 1797569489065]   OutOfMemoryError", "-XX:+AlwaysPreTouch", "-XX:+UseG1GC", "-XX:G1HeapRegionSize=16m", "-Xms31744M", "-Xmx31744M", "-XX:MaxDirectMemorySize=15872M", "-XX:ParallelGCThreads=32", "-XX:ConcGCThreads=32", "-javaagent:/mydata/jingsong-oom/a11-B10-r2/cassandra/bin/../lib/jamm-0.4.0.jar", "-XX:HeapDumpPath=/mydata/jingsong-oom/a11-B10-r2/dumps/D-T-2/cassandra-1797569476-pid97481.hprof", "-XX:OnOutOfMemoryError=kill -9 %p"], "MaxHeapSize": 33285996544, "MaxDirectMemorySize": 16642998272, "UseG1GC": true, "budget_ok": true, "ParallelGCThreads": "32", "ConcGCThreads": "32", "G1HeapRegionSize": "16777216", "InitialHeapSize": "33285996544", "resolved": {"native_transport_max_message_size": "null", "native_transport_max_request_data_in_flight": "null", "native_transport_max_request_data_in_flight_per_ip": "null", "native_transport_receive_queue_capacity": "1MiB", "native_transport_timeout": "12s", "read_request_timeout": "5000ms", "native_transport_throw_on_overload": "false", "native_transport_max_threads": "128", "native_transport_queue_max_item_age_threshold": "1.7976931348623157E308", "native_transport_max_concurrent_connections": "-1", "native_transport_max_concurrent_connections_per_ip": "-1", "concurrent_reads": "32", "allow_filtering_enabled": "true", "native_transport_rate_limiting_enabled": "false", "rpc_address": "10.10.1.3"}, "yaml_check": "yaml ok: harness adds no \u00a72.3 key; shipped read_request_timeout=5000ms, concurrent_reads=32, slow_query_log_timeout=500ms (defaults)"}  [rc=0]
+[2026-12-17 23:51:29 1797569489065] + [pc85] python3 /mydata/jingsong-oom/a11-B10-r2/harness/clients.py warmup D-T-2
+[2026-12-17 23:51:40 1797569500981]   WARMUP rc 0  [rc=0]
+[2026-12-17 23:52:01 1797569521002] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-idle
+[2026-12-17 23:52:01 1797569521562]   [2026-12-17 21:52:01 1797569521549] histogram histo-idle: 1797569521223-1797569521538 QM=0 [B=27573680 total=79553536 timeout=False
+  {"name": "histo-idle", "h0": 1797569521223, "h1": 1797569521538, "qm": 0, "bb": 27573680, "top": [["[B", 27573680], ["[I", 15402672], ["[J", 9749584], ["[Ljava.lang.Object;", 5485600], ["java.lang.String", 2270040], ["java.lang.Class", 1464528]], "total": 79553536, "timeout": false}  [rc=0]
+[2026-12-17 23:52:01 1797569521562] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py meters D-T-2 /mydata/jingsong-oom/a11-B10-r2/logs/D-T-2/meters-idle.txt
+[2026-12-17 23:52:02 1797569522094]   METERS /mydata/jingsong-oom/a11-B10-r2/logs/D-T-2/meters-idle.txt  [rc=0]
+[2026-12-17 23:52:02 1797569522094] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py watch D-T-2 97481
+[2026-12-17 23:52:02 1797569522330]   WATCHING /sys/fs/cgroup/user.slice/user-20001.slice/user@20001.service/app.slice/a11-b10r2-D-T-2.scope  [rc=0]
+[2026-12-17 23:52:02 1797569522330] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py jmxpoll D-T-2
+[2026-12-17 23:52:02 1797569522554]   [2026-12-17 21:52:02 1797569522546] + setsid nohup java -cp /mydata/jingsong-oom/a11-B10-r2/classes Jmx 7199 poll 2000 100000 /mydata/jingsong-oom/a11-B10-r2/logs/D-T-2/stop-poll 'java.lang:type=Memory' 'HeapMemoryUsage' 'java.nio:type=BufferPool,name=direct' 'MemoryUsed' 'java.nio:type=BufferPool,name=direct' 'Count' 'org.apache.cassandra.metrics:type=BufferPool,scope=networking,name=UsedSize' 'Value' 'org.apache.cassandra.metrics:type=BufferPool,scope=networking,name=OverflowSize' 'Value' 'org.apache.cassandra.metrics:type=Client,name=RequestsSize' 'Value' 'org.apache.cassandra.metrics:type=Client,name=PausedConnections' 'Value' 'org.apache.cassandra.metrics:type=Client,name=RequestDiscarded' 'Count' 'org.apache.cassandra.metrics:type=Client,name=TimedOutBeforeProcessing' 'Count' 'org.apache.cassandra.metrics:type=ThreadPools,path=transport,scope=Native-Transport-Requests,name=PendingTasks' 'Value' 'org.apache.cassandra.metrics:type=ThreadPools,path=transport,scope=Native-Transport-Requests,name=ActiveTasks' 'Value' 'org.apache.cassandra.metrics:type=ThreadPools,path=request,scope=ReadStage,name=PendingTasks' 'Value' > /mydata/jingsong-oom/a11-B10-r2/logs/D-T-2/jmx-poll.csv 2>&1 < /dev/null &
+  POLLING  [rc=0]
+[2026-12-17 23:52:02 1797569522554] + [pc85] python3 /mydata/jingsong-oom/a11-B10-r2/harness/clients.py rss D-T-2
+[2026-12-17 23:52:02 1797569522781]   RSS and host samplers started  [rc=0]
+[2026-12-17 23:52:03 1797569523165] + [pc85] python3 /mydata/jingsong-oom/a11-B10-r2/harness/clients.py start D-T-2 310 10 1200
+[2026-12-17 23:52:03 1797569523426]   STARTED 31 [10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10]  [rc=0]
+[2026-12-17 23:52:08 1797569528860] t0 = 1797569528474 (pc85 clock)
+[2026-12-17 23:52:29 1797569549737] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-1
+[2026-12-17 23:52:31 1797569551813]   [2026-12-17 21:52:31 1797569551684] histogram histo-1: 1797569549993-1797569551675 QM=123216 [B=20806530768 total=22993182384 timeout=False
+  {"name": "histo-1", "h0": 1797569549993, "h1": 1797569551675, "qm": 123216, "bb": 20806530768, "top": [["[B", 20806530768], ["[C", 488163312], ["[I", 207325496], ["java.nio.HeapByteBuffer", 163963440], ["org.apache.cassandra.utils.btree.LeafBTreeSearchIterator", 130625320], ["org.apache.cassandra.db.rows.BTreeRow", 130058320]], "total": 22993182384, "timeout": false}  [rc=0]
+[2026-12-17 23:52:58 1797569578953] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-2
+[2026-12-17 23:53:00 1797569580297]   [2026-12-17 21:53:00 1797569580276] histogram histo-2: 1797569579308-1797569580267 QM=112839 [B=14562885632 total=14948787776 timeout=False
+  {"name": "histo-2", "h0": 1797569579308, "h1": 1797569580267, "qm": 112839, "bb": 14562885632, "top": [["[B", 14562885632], ["[I", 125400480], ["[Ljava.lang.Object;", 30250752], ["[C", 29670840], ["java.nio.DirectByteBuffer", 28935872], ["java.nio.HeapByteBuffer", 14373936]], "total": 14948787776, "timeout": false}  [rc=0]
+[2026-12-17 23:53:28 1797569608946] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-3
+[2026-12-17 23:53:31 1797569611261]   [2026-12-17 21:53:31 1797569611231] histogram histo-3: 1797569609247-1797569611221 QM=126393 [B=17131006712 total=19458310632 timeout=False
+  {"name": "histo-3", "h0": 1797569609247, "h1": 1797569611221, "qm": 126393, "bb": 17131006712, "top": [["[B", 17131006712], ["java.nio.HeapByteBuffer", 250993584], ["org.apache.cassandra.utils.btree.LeafBTreeSearchIterator", 203557560], ["org.apache.cassandra.db.rows.BTreeRow", 203430040], ["org.apache.cassandra.db.rows.ArrayCell", 203405200], ["org.apache.cassandra.db.rows.UnfilteredSerializer$$Lambda$1089/0x000000084064b040", 203405080]], "total": 19458310632, "timeout": false}  [rc=0]
+[2026-12-17 23:53:59 1797569639874] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-4
+[2026-12-17 23:54:04 1797569644132]   [2026-12-17 21:54:04 1797569644118] histogram histo-4: 1797569640209-1797569644110 QM=129609 [B=18344758208 total=22590567848 timeout=False
+  {"name": "histo-4", "h0": 1797569640209, "h1": 1797569644110, "qm": 129609, "bb": 18344758208, "top": [["[B", 18344758208], ["java.nio.HeapByteBuffer", 494104032], ["org.apache.cassandra.utils.btree.LeafBTreeSearchIterator", 405880480], ["org.apache.cassandra.db.rows.BTreeRow", 405686600], ["org.apache.cassandra.db.rows.ArrayCell", 405661640], ["org.apache.cassandra.db.rows.UnfilteredSerializer$$Lambda$1089/0x000000084064b040", 405660600]], "total": 22590567848, "timeout": false}  [rc=0]
+[2026-12-17 23:54:29 1797569669864] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-5
+[2026-12-17 23:54:30 1797569670686]   [2026-12-17 21:54:30 1797569670677] histogram histo-5: 1797569670090-1797569670668 QM=135549 [B=17104168792 total=17308948816 timeout=False
+  {"name": "histo-5", "h0": 1797569670090, "h1": 1797569670668, "qm": 135549, "bb": 17104168792, "top": [["[B", 17104168792], ["[I", 34015656], ["java.nio.DirectByteBuffer", 32749568], ["[Ljava.lang.Object;", 24301640], ["[J", 9906824], ["io.netty.buffer.UnpooledUnsafeDirectByteBuf", 8723968]], "total": 17308948816, "timeout": false}  [rc=0]
+[2026-12-17 23:54:58 1797569698875] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-6
+[2026-12-17 23:55:03 1797569703269]   [2026-12-17 21:55:03 1797569703226] histogram histo-6: 1797569699191-1797569703216 QM=134779 [B=23024101896 total=29134908912 timeout=False
+  {"name": "histo-6", "h0": 1797569699191, "h1": 1797569703216, "qm": 134779, "bb": 23024101896, "top": [["[B", 23024101896], ["java.nio.HeapByteBuffer", 651177984], ["org.apache.cassandra.utils.btree.LeafBTreeSearchIterator", 534683560], ["[C", 533566984], ["org.apache.cassandra.db.rows.BTreeRow", 533558680], ["org.apache.cassandra.db.rows.ArrayCell", 533533720]], "total": 29134908912, "timeout": false}  [rc=0]
+[2026-12-17 23:55:30 1797569730161] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-7
+[2026-12-17 23:55:31 1797569731200]   [2026-12-17 21:55:31 1797569731185] histogram histo-7: 1797569730392-1797569731178 QM=141909 [B=18022317552 total=18279493320 timeout=False
+  {"name": "histo-7", "h0": 1797569730392, "h1": 1797569731178, "qm": 141909, "bb": 18022317552, "top": [["[B", 18022317552], ["[I", 69627672], ["java.nio.DirectByteBuffer", 35142400], ["[Ljava.lang.Object;", 25579424], ["[J", 11109096], ["io.netty.buffer.UnpooledUnsafeDirectByteBuf", 9086272]], "total": 18279493320, "timeout": false}  [rc=0]
+[2026-12-17 23:55:59 1797569759975] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-8
+[2026-12-17 23:56:01 1797569761749]   [2026-12-17 21:56:01 1797569761731] histogram histo-8: 1797569760231-1797569761721 QM=110382 [B=13973616584 total=14196760192 timeout=False
+  {"name": "histo-8", "h0": 1797569760231, "h1": 1797569761721, "qm": 110382, "bb": 13973616584, "top": [["[B", 13973616584], ["[I", 68936360], ["java.nio.DirectByteBuffer", 26615040], ["[Ljava.lang.Object;", 23663768], ["[J", 9964088], ["io.netty.buffer.UnpooledUnsafeDirectByteBuf", 7071360]], "total": 14196760192, "timeout": false}  [rc=0]
+[2026-12-17 23:56:28 1797569788973] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-9
+[2026-12-17 23:56:29 1797569789898]   [2026-12-17 21:56:29 1797569789872] histogram histo-9: 1797569789284-1797569789853 QM=140854 [B=18196929312 total=18556939120 timeout=False
+  {"name": "histo-9", "h0": 1797569789284, "h1": 1797569789853, "qm": 140854, "bb": 18196929312, "top": [["[B", 18196929312], ["[I", 140877280], ["java.nio.DirectByteBuffer", 35681216], ["[Ljava.lang.Object;", 26780792], ["[C", 14241304], ["[J", 11119016]], "total": 18556939120, "timeout": false}  [rc=0]
+[2026-12-17 23:56:59 1797569819985] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-10
+[2026-12-17 23:57:02 1797569822758]   [2026-12-17 21:57:02 1797569822733] histogram histo-10: 1797569820442-1797569822723 QM=123807 [B=16556958120 total=19269560576 timeout=False
+  {"name": "histo-10", "h0": 1797569820442, "h1": 1797569822723, "qm": 123807, "bb": 16556958120, "top": [["[B", 16556958120], ["java.nio.HeapByteBuffer", 310167408], ["org.apache.cassandra.utils.btree.LeafBTreeSearchIterator", 253245360], ["org.apache.cassandra.db.rows.BTreeRow", 253241360], ["org.apache.cassandra.db.rows.ArrayCell", 253216400], ["org.apache.cassandra.db.rows.UnfilteredSerializer$$Lambda$1089/0x000000084064b040", 253216200]], "total": 19269560576, "timeout": false}  [rc=0]
+[2026-12-17 23:57:29 1797569849976] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-11
+[2026-12-17 23:57:31 1797569851318]   [2026-12-17 21:57:31 1797569851300] histogram histo-11: 1797569850302-1797569851290 QM=110747 [B=14020376304 total=14203157920 timeout=False
+  {"name": "histo-11", "h0": 1797569850302, "h1": 1797569851290, "qm": 110747, "bb": 14020376304, "top": [["[B", 14020376304], ["[I", 29390216], ["java.nio.DirectByteBuffer", 26638848], ["[Ljava.lang.Object;", 23720272], ["[J", 9939136], ["io.netty.buffer.UnpooledUnsafeDirectByteBuf", 7091904]], "total": 14203157920, "timeout": false}  [rc=0]
+[2026-12-17 23:57:58 1797569878893] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-12
+[2026-12-17 23:58:00 1797569880503]   [2026-12-17 21:58:00 1797569880492] histogram histo-12: 1797569879111-1797569880484 QM=109669 [B=13811561944 total=14001930176 timeout=False
+  {"name": "histo-12", "h0": 1797569879111, "h1": 1797569880484, "qm": 109669, "bb": 13811561944, "top": [["[B", 13811561944], ["[I", 33390584], ["java.nio.DirectByteBuffer", 26427584], ["[Ljava.lang.Object;", 23657296], ["[J", 9886560], ["io.netty.buffer.UnpooledUnsafeDirectByteBuf", 7023616]], "total": 14001930176, "timeout": false}  [rc=0]
+[2026-12-17 23:58:29 1797569909723] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-13
+[2026-12-17 23:58:31 1797569911436]   [2026-12-17 21:58:31 1797569911408] histogram histo-13: 1797569910007-1797569911399 QM=116637 [B=14627232448 total=14799423480 timeout=False
+  {"name": "histo-13", "h0": 1797569910007, "h1": 1797569911399, "qm": 116637, "bb": 14627232448, "top": [["[B", 14627232448], ["java.nio.DirectByteBuffer", 28138368], ["[Ljava.lang.Object;", 23740056], ["[I", 15499424], ["[J", 9803888], ["io.netty.buffer.UnpooledUnsafeDirectByteBuf", 7468864]], "total": 14799423480, "timeout": false}  [rc=0]
+[2026-12-17 23:59:00 1797569940155] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-14
+[2026-12-17 23:59:03 1797569943654]   [2026-12-17 21:59:03 1797569943636] histogram histo-14: 1797569940451-1797569943627 QM=128714 [B=17656686504 total=21487715520 timeout=False
+  {"name": "histo-14", "h0": 1797569940451, "h1": 1797569943627, "qm": 128714, "bb": 17656686504, "top": [["[B", 17656686504], ["java.nio.HeapByteBuffer", 445505952], ["org.apache.cassandra.utils.btree.LeafBTreeSearchIterator", 365642240], ["org.apache.cassandra.db.rows.BTreeRow", 365578360], ["org.apache.cassandra.db.rows.ArrayCell", 365553480], ["org.apache.cassandra.db.rows.UnfilteredSerializer$$Lambda$1089/0x000000084064b040", 365553400]], "total": 21487715520, "timeout": false}  [rc=0]
+[2026-12-17 23:59:29 1797569969243] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-15
+[2026-12-17 23:59:33 1797569973659]   [2026-12-17 21:59:33 1797569973647] histogram histo-15: 1797569969462-1797569973640 QM=132750 [B=20547947752 total=25947989336 timeout=False
+  {"name": "histo-15", "h0": 1797569969462, "h1": 1797569973640, "qm": 132750, "bb": 20547947752, "top": [["[B", 20547947752], ["java.nio.HeapByteBuffer", 600337392], ["org.apache.cassandra.utils.btree.LeafBTreeSearchIterator", 492508600], ["org.apache.cassandra.db.rows.BTreeRow", 491608000], ["org.apache.cassandra.db.rows.ArrayCell", 491582960], ["org.apache.cassandra.db.rows.UnfilteredSerializer$$Lambda$1089/0x000000084064b040", 491582200]], "total": 25947989336, "timeout": false}  [rc=0]
+[2026-12-17 23:59:59 1797569999083] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-16
+[2026-12-18 00:00:00 1797570000283]   [2026-12-17 22:00:00 1797570000271] histogram histo-16: 1797569999334-1797570000262 QM=121692 [B=17257580264 total=18288743800 timeout=False
+  {"name": "histo-16", "h0": 1797569999334, "h1": 1797570000262, "qm": 121692, "bb": 17257580264, "top": [["[B", 17257580264], ["[C", 191129376], ["[I", 116854320], ["java.nio.HeapByteBuffer", 69359328], ["[Ljava.lang.Object;", 63247888], ["org.apache.cassandra.utils.btree.LeafBTreeSearchIterator", 52066760]], "total": 18288743800, "timeout": false}  [rc=0]
+[2026-12-18 00:00:30 1797570030289] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-17
+[2026-12-18 00:00:34 1797570034666]   [2026-12-17 22:00:34 1797570034652] histogram histo-17: 1797570030503-1797570034644 QM=134439 [B=23743473792 total=30215525376 timeout=False
+  {"name": "histo-17", "h0": 1797570030503, "h1": 1797570034644, "qm": 134439, "bb": 23743473792, "top": [["[B", 23743473792], ["java.nio.HeapByteBuffer", 679643904], ["[C", 616387200], ["org.apache.cassandra.utils.btree.LeafBTreeSearchIterator", 557784960], ["org.apache.cassandra.db.rows.BTreeRow", 556436360], ["org.apache.cassandra.db.rows.ArrayCell", 556411320]], "total": 30215525376, "timeout": false}  [rc=0]
+[2026-12-18 00:00:58 1797570058877] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-18
+[2026-12-18 00:01:00 1797570060348]   [2026-12-17 22:01:00 1797570060335] histogram histo-18: 1797570059108-1797570060327 QM=141999 [B=21101244384 total=22336514280 timeout=False
+  {"name": "histo-18", "h0": 1797570059108, "h1": 1797570060327, "qm": 141999, "bb": 21101244384, "top": [["[B", 21101244384], ["[C", 298569248], ["[I", 130259064], ["java.nio.HeapByteBuffer", 74208384], ["[Ljava.lang.Object;", 65330696], ["org.apache.cassandra.utils.btree.LeafBTreeSearchIterator", 55149640]], "total": 22336514280, "timeout": false}  [rc=0]
+[2026-12-18 00:01:28 1797570088784] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-19
+[2026-12-18 00:01:32 1797570092193]   [2026-12-17 22:01:32 1797570092169] histogram histo-19: 1797570089036-1797570092159 QM=135860 [B=24834113704 total=29958534576 timeout=False
+  {"name": "histo-19", "h0": 1797570089036, "h1": 1797570092159, "qm": 135860, "bb": 24834113704, "top": [["[B", 24834113704], ["[C", 697075424], ["java.nio.HeapByteBuffer", 483263712], ["org.apache.cassandra.utils.btree.LeafBTreeSearchIterator", 393657840], ["org.apache.cassandra.db.rows.BTreeRow", 392152480], ["org.apache.cassandra.db.rows.ArrayCell", 392127440]], "total": 29958534576, "timeout": false}  [rc=0]
+[2026-12-18 00:01:58 1797570118801] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-20
+[2026-12-18 00:02:00 1797570120683]   [2026-12-17 22:02:00 1797570120666] histogram histo-20: 1797570119022-1797570120658 QM=108933 [B=13726841800 total=13897630528 timeout=False
+  {"name": "histo-20", "h0": 1797570119022, "h1": 1797570120658, "qm": 108933, "bb": 13726841800, "top": [["[B", 13726841800], ["java.nio.DirectByteBuffer", 26447808], ["[Ljava.lang.Object;", 23790808], ["[I", 15537424], ["[J", 9875920], ["io.netty.buffer.PooledUnsafeDirectByteBuf", 7887968]], "total": 13897630528, "timeout": false}  [rc=0]
+[2026-12-18 00:02:29 1797570149449] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-21
+[2026-12-18 00:02:30 1797570150243]   [2026-12-17 22:02:30 1797570150230] histogram histo-21: 1797570149856-1797570150222 QM=111152 [B=14068554888 total=14246415912 timeout=False
+  {"name": "histo-21", "h0": 1797570149856, "h1": 1797570150222, "qm": 111152, "bb": 14068554888, "top": [["[B", 14068554888], ["java.nio.DirectByteBuffer", 26850432], ["[Ljava.lang.Object;", 23915296], ["[I", 20459944], ["[J", 9937824], ["io.netty.buffer.PooledUnsafeDirectByteBuf", 7992952]], "total": 14246415912, "timeout": false}  [rc=0]
+[2026-12-18 00:03:00 1797570180293] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-22
+[2026-12-18 00:03:05 1797570185094]   [2026-12-17 22:03:05 1797570185068] histogram histo-22: 1797570180529-1797570185059 QM=135759 [B=22184499760 total=28849974192 timeout=False
+  {"name": "histo-22", "h0": 1797570180529, "h1": 1797570185059, "qm": 135759, "bb": 22184499760, "top": [["[B", 22184499760], ["java.nio.HeapByteBuffer", 739240704], ["org.apache.cassandra.utils.btree.LeafBTreeSearchIterator", 607868560], ["org.apache.cassandra.db.rows.BTreeRow", 606860640], ["org.apache.cassandra.db.rows.ArrayCell", 606835640], ["org.apache.cassandra.db.rows.UnfilteredSerializer$$Lambda$1089/0x000000084064b040", 606834640]], "total": 28849974192, "timeout": false}  [rc=0]
+[2026-12-18 00:03:29 1797570209100] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-23
+[2026-12-18 00:03:29 1797570209934]   [2026-12-17 22:03:29 1797570209926] histogram histo-23: 1797570209351-1797570209921 QM=135104 [B=17144776568 total=17353903976 timeout=False
+  {"name": "histo-23", "h0": 1797570209351, "h1": 1797570209921, "qm": 135104, "bb": 17144776568, "top": [["[B", 17144776568], ["java.nio.DirectByteBuffer", 32651392], ["[I", 30052256], ["[Ljava.lang.Object;", 24856912], ["[J", 9991360], ["io.netty.buffer.UnpooledUnsafeDirectByteBuf", 8701376]], "total": 17353903976, "timeout": false}  [rc=0]
+[2026-12-18 00:04:00 1797570240129] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-24
+[2026-12-18 00:04:00 1797570240954]   [2026-12-17 22:04:00 1797570240938] histogram histo-24: 1797570240514-1797570240929 QM=110633 [B=13991011472 total=14236354288 timeout=False
+  {"name": "histo-24", "h0": 1797570240514, "h1": 1797570240929, "qm": 110633, "bb": 13991011472, "top": [["[B", 13991011472], ["[I", 74632632], ["java.nio.DirectByteBuffer", 26968576], ["[Ljava.lang.Object;", 25476408], ["[J", 12100864], ["io.netty.buffer.PooledUnsafeDirectByteBuf", 8559056]], "total": 14236354288, "timeout": false}  [rc=0]
+[2026-12-18 00:04:29 1797570269547] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-25
+[2026-12-18 00:04:30 1797570270294]   [2026-12-17 22:04:30 1797570270285] histogram histo-25: 1797570269915-1797570270280 QM=111796 [B=14147984832 total=14338566656 timeout=False
+  {"name": "histo-25", "h0": 1797570269915, "h1": 1797570270280, "qm": 111796, "bb": 14147984832, "top": [["[B", 14147984832], ["[I", 31857152], ["java.nio.DirectByteBuffer", 26958336], ["[Ljava.lang.Object;", 23985008], ["[J", 9934704], ["io.netty.buffer.PooledUnsafeDirectByteBuf", 8522008]], "total": 14338566656, "timeout": false}  [rc=0]
+[2026-12-18 00:05:00 1797570300178] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-26
+[2026-12-18 00:05:04 1797570304710]   [2026-12-17 22:05:04 1797570304682] histogram histo-26: 1797570300538-1797570304672 QM=133585 [B=21840672824 total=27346195528 timeout=False
+  {"name": "histo-26", "h0": 1797570300538, "h1": 1797570304672, "qm": 133585, "bb": 21840672824, "top": [["[B", 21840672824], ["java.nio.HeapByteBuffer", 584780112], ["org.apache.cassandra.utils.btree.LeafBTreeSearchIterator", 479033320], ["org.apache.cassandra.db.rows.BTreeRow", 477909000], ["org.apache.cassandra.db.rows.ArrayCell", 477883960], ["org.apache.cassandra.db.rows.UnfilteredSerializer$$Lambda$1089/0x000000084064b040", 477883160]], "total": 27346195528, "timeout": false}  [rc=0]
+[2026-12-18 00:05:30 1797570330194] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-27
+[2026-12-18 00:05:31 1797570331470]   [2026-12-17 22:05:31 1797570331460] histogram histo-27: 1797570330482-1797570331451 QM=124470 [B=16237439864 total=17086348232 timeout=False
+  {"name": "histo-27", "h0": 1797570330482, "h1": 1797570331451, "qm": 124470, "bb": 16237439864, "top": [["[B", 16237439864], ["[I", 157223328], ["java.nio.HeapByteBuffer", 66094992], ["[Ljava.lang.Object;", 57036112], ["org.apache.cassandra.utils.btree.LeafBTreeSearchIterator", 49796840], ["org.apache.cassandra.db.rows.BTreeRow", 49796160]], "total": 17086348232, "timeout": false}  [rc=0]
+[2026-12-18 00:05:59 1797570359999] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-28
+[2026-12-18 00:06:04 1797570364276]   [2026-12-17 22:06:04 1797570364220] histogram histo-28: 1797570360280-1797570364210 QM=130069 [B=18750790080 total=23461490936 timeout=False
+  {"name": "histo-28", "h0": 1797570360280, "h1": 1797570364210, "qm": 130069, "bb": 18750790080, "top": [["[B", 18750790080], ["java.nio.HeapByteBuffer", 539916768], ["org.apache.cassandra.utils.btree.LeafBTreeSearchIterator", 443678280], ["org.apache.cassandra.db.rows.BTreeRow", 443352440], ["org.apache.cassandra.db.rows.ArrayCell", 443327480], ["org.apache.cassandra.db.rows.UnfilteredSerializer$$Lambda$1089/0x000000084064b040", 443327040]], "total": 23461490936, "timeout": false}  [rc=0]
+[2026-12-18 00:06:29 1797570389954] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-29
+[2026-12-18 00:06:32 1797570392752]   [2026-12-17 22:06:32 1797570392724] histogram histo-29: 1797570390221-1797570392714 QM=132833 [B=21961839216 total=24941613376 timeout=False
+  {"name": "histo-29", "h0": 1797570390221, "h1": 1797570392714, "qm": 132833, "bb": 21961839216, "top": [["[B", 21961839216], ["[C", 467392536], ["java.nio.HeapByteBuffer", 255599184], ["[I", 219990008], ["org.apache.cassandra.utils.btree.LeafBTreeSearchIterator", 206152400], ["org.apache.cassandra.db.rows.BTreeRow", 205588720]], "total": 24941613376, "timeout": false}  [rc=0]
+[2026-12-18 00:07:00 1797570420138] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-30
+[2026-12-18 00:07:01 1797570421961]   [2026-12-17 22:07:01 1797570421946] histogram histo-30: 1797570420410-1797570421936 QM=115804 [B=14572654104 total=14750432584 timeout=False
+  {"name": "histo-30", "h0": 1797570420410, "h1": 1797570421936, "qm": 115804, "bb": 14572654104, "top": [["[B", 14572654104], ["java.nio.DirectByteBuffer", 27889408], ["[Ljava.lang.Object;", 24077080], ["[I", 15524928], ["[J", 9854192], ["io.netty.buffer.PooledUnsafeDirectByteBuf", 9429904]], "total": 14750432584, "timeout": false}  [rc=0]
+[2026-12-18 00:07:28 1797570448998] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-31
+[2026-12-18 00:07:32 1797570452847]   [2026-12-17 22:07:32 1797570452833] histogram histo-31: 1797570449342-1797570452823 QM=130797 [B=19012106304 total=23979764912 timeout=False
+  {"name": "histo-31", "h0": 1797570449342, "h1": 1797570452823, "qm": 130797, "bb": 19012106304, "top": [["[B", 19012106304], ["java.nio.HeapByteBuffer", 568860048], ["org.apache.cassandra.utils.btree.LeafBTreeSearchIterator", 467435040], ["org.apache.cassandra.db.rows.BTreeRow", 466988400], ["org.apache.cassandra.db.rows.ArrayCell", 466963360], ["org.apache.cassandra.db.rows.UnfilteredSerializer$$Lambda$1089/0x000000084064b040", 466962920]], "total": 23979764912, "timeout": false}  [rc=0]
+[2026-12-18 00:08:00 1797570480061] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-32
+[2026-12-18 00:08:01 1797570481087]   [2026-12-17 22:08:01 1797570481077] histogram histo-32: 1797570480352-1797570481069 QM=109121 [B=13766045448 total=13941558104 timeout=False
+  {"name": "histo-32", "h0": 1797570480352, "h1": 1797570481069, "qm": 109121, "bb": 13766045448, "top": [["[B", 13766045448], ["java.nio.DirectByteBuffer", 26504576], ["[Ljava.lang.Object;", 23949720], ["[I", 15543760], ["[J", 9889584], ["io.netty.buffer.PooledUnsafeDirectByteBuf", 9712032]], "total": 13941558104, "timeout": false}  [rc=0]
+[2026-12-18 00:08:29 1797570509414] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-33
+[2026-12-18 00:08:32 1797570512675]   [2026-12-17 22:08:32 1797570512659] histogram histo-33: 1797570509624-1797570512647 QM=135142 [B=25960433072 total=30196682664 timeout=False
+  {"name": "histo-33", "h0": 1797570509624, "h1": 1797570512647, "qm": 135142, "bb": 25960433072, "top": [["[B", 25960433072], ["[C", 866703280], ["java.nio.HeapByteBuffer", 335933472], ["org.apache.cassandra.utils.btree.LeafBTreeSearchIterator", 270305880], ["org.apache.cassandra.db.rows.BTreeRow", 268629080], ["org.apache.cassandra.db.rows.ArrayCell", 268604040]], "total": 30196682664, "timeout": false}  [rc=0]
+[2026-12-18 00:08:59 1797570539914] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-34
+[2026-12-18 00:09:01 1797570541379]   [2026-12-17 22:09:01 1797570541367] histogram histo-34: 1797570540165-1797570541357 QM=110757 [B=14072359648 total=14397341688 timeout=False
+  {"name": "histo-34", "h0": 1797570540165, "h1": 1797570541357, "qm": 110757, "bb": 14072359648, "top": [["[B", 14072359648], ["[I", 109142000], ["[Ljava.lang.Object;", 28019408], ["java.nio.DirectByteBuffer", 27909376], ["[J", 12463280], ["io.netty.buffer.PooledUnsafeDirectByteBuf", 10412512]], "total": 14397341688, "timeout": false}  [rc=0]
+[2026-12-18 00:09:30 1797570570197] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-35
+[2026-12-18 00:09:32 1797570572616]   [2026-12-17 22:09:32 1797570572560] histogram histo-35: 1797570570568-1797570572545 QM=123293 [B=16447915512 total=18737826568 timeout=False
+  {"name": "histo-35", "h0": 1797570570568, "h1": 1797570572545, "qm": 123293, "bb": 16447915512, "top": [["[B", 16447915512], ["java.nio.HeapByteBuffer", 250370016], ["org.apache.cassandra.utils.btree.LeafBTreeSearchIterator", 203377040], ["org.apache.cassandra.db.rows.BTreeRow", 203375440], ["org.apache.cassandra.db.rows.ArrayCell", 203350480], ["org.apache.cassandra.db.rows.UnfilteredSerializer$$Lambda$1089/0x000000084064b040", 203350200]], "total": 18737826568, "timeout": false}  [rc=0]
+[2026-12-18 00:09:59 1797570599821] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-36
+[2026-12-18 00:10:00 1797570600875]   [2026-12-17 22:10:00 1797570600865] histogram histo-36: 1797570600033-1797570600858 QM=140433 [B=19665930336 total=20483304648 timeout=False
+  {"name": "histo-36", "h0": 1797570600033, "h1": 1797570600858, "qm": 140433, "bb": 19665930336, "top": [["[B", 19665930336], ["[C", 176017200], ["[I", 101439736], ["[Ljava.lang.Object;", 47817616], ["java.nio.HeapByteBuffer", 43816848], ["java.nio.DirectByteBuffer", 42256512]], "total": 20483304648, "timeout": false}  [rc=0]
+[2026-12-18 00:10:29 1797570629398] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-37
+[2026-12-18 00:10:30 1797570630256]   [2026-12-17 22:10:30 1797570630242] histogram histo-37: 1797570629656-1797570630234 QM=134296 [B=17057071376 total=17270269968 timeout=False
+  {"name": "histo-37", "h0": 1797570629656, "h1": 1797570630234, "qm": 134296, "bb": 17057071376, "top": [["[B", 17057071376], ["java.nio.DirectByteBuffer", 32548096], ["[I", 31213904], ["[Ljava.lang.Object;", 24995432], ["io.netty.buffer.PooledUnsafeDirectByteBuf", 10227712], ["[J", 10037392]], "total": 17270269968, "timeout": false}  [rc=0]
+[2026-12-18 00:10:58 1797570658910] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-38
+[2026-12-18 00:10:59 1797570659850]   [2026-12-17 22:10:59 1797570659835] histogram histo-38: 1797570659259-1797570659827 QM=141015 [B=18586226664 total=19057135400 timeout=False
+  {"name": "histo-38", "h0": 1797570659259, "h1": 1797570659827, "qm": 141015, "bb": 18586226664, "top": [["[B", 18586226664], ["[I", 131678864], ["[C", 51108240], ["java.nio.DirectByteBuffer", 37511680], ["[Ljava.lang.Object;", 31888920], ["java.nio.HeapByteBuffer", 16921536]], "total": 19057135400, "timeout": false}  [rc=0]
+[2026-12-18 00:11:30 1797570690131] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-39
+[2026-12-18 00:11:32 1797570692235]   [2026-12-17 22:11:32 1797570692222] histogram histo-39: 1797570690388-1797570692218 QM=124711 [B=17120562496 total=19485037648 timeout=False
+  {"name": "histo-39", "h0": 1797570690388, "h1": 1797570692218, "qm": 124711, "bb": 17120562496, "top": [["[B", 17120562496], ["java.nio.HeapByteBuffer", 253514160], ["org.apache.cassandra.utils.btree.LeafBTreeSearchIterator", 205700240], ["org.apache.cassandra.db.rows.BTreeRow", 205689440], ["org.apache.cassandra.db.rows.ArrayCell", 205664520], ["org.apache.cassandra.db.rows.UnfilteredSerializer$$Lambda$1089/0x000000084064b040", 205663840]], "total": 19485037648, "timeout": false}  [rc=0]
+[2026-12-18 00:11:59 1797570719421] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py histo D-T-2 97481 histo-40
+[2026-12-18 00:12:00 1797570720210]   [2026-12-17 22:12:00 1797570720202] histogram histo-40: 1797570719620-1797570720198 QM=141385 [B=19440912888 total=20095977560 timeout=False
+  {"name": "histo-40", "h0": 1797570719620, "h1": 1797570720198, "qm": 141385, "bb": 19440912888, "top": [["[B", 19440912888], ["[I", 133959448], ["[C", 114150624], ["java.nio.DirectByteBuffer", 42759040], ["[Ljava.lang.Object;", 38195624], ["java.nio.HeapByteBuffer", 27183552]], "total": 20095977560, "timeout": false}  [rc=0]
+[2026-12-18 00:12:47 1797570767099] + [pc85] python3 /mydata/jingsong-oom/a11-B10-r2/harness/clients.py kill D-T-2
+[2026-12-18 00:12:49 1797570769374]   KILLED leftover_run_jvms 0 any_NativeFlood 0  [rc=0]
+[2026-12-18 00:12:49 1797570769611] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py meters D-T-2 /mydata/jingsong-oom/a11-B10-r2/logs/D-T-2/meters-end.txt
+[2026-12-18 00:12:50 1797570770143]   METERS /mydata/jingsong-oom/a11-B10-r2/logs/D-T-2/meters-end.txt  [rc=0]
+[2026-12-18 00:12:50 1797570770525] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py stop D-T-2
+[2026-12-18 00:13:06 1797570786584]   [2026-12-17 22:12:50 1797570770752] + bin/nodetool -p 7199 stopdaemon
+  [2026-12-17 22:13:06 1797570786569] after stop, leftovers: none
+  STOPPED leftovers=none  [rc=0]
+[2026-12-18 00:13:06 1797570786600] + ssh -o BatchMode=yes pc85 'cd /mydata/jingsong-oom/a11-B10-r2/logs && tar cf - D-T-2' | ssh -o BatchMode=yes pc89 'mkdir -p /mydata/jingsong-oom/a11-B10-r2/logs/client-D-T-2 && cd /mydata/jingsong-oom/a11-B10-r2/logs/client-D-T-2 && tar xf - && rm -rf /mydata/jingsong-oom/a11-B10-r2/logs/D-T-2/client && mv /mydata/jingsong-oom/a11-B10-r2/logs/client-D-T-2/D-T-2/client /mydata/jingsong-oom/a11-B10-r2/logs/D-T-2/client && rmdir /mydata/jingsong-oom/a11-B10-r2/logs/client-D-T-2/D-T-2 && rmdir /mydata/jingsong-oom/a11-B10-r2/logs/client-D-T-2'
+[2026-12-18 00:13:06 1797570786853]   relay rc=0 
+[2026-12-18 00:13:06 1797570786853] + [pc89] python3 /mydata/jingsong-oom/a11-B10-r2/harness/node.py hprof D-T-2
+[2026-12-18 00:13:07 1797570787102]   {"dump_created": false, "files": [], "deleted": true}  [rc=0]
+[2026-12-18 00:13:07 1797570787102] + [pc89] cat > /mydata/jingsong-oom/a11-B10-r2/logs/D-T-2/meta.json << 'EOF'
+{
+ "run_id": "D-T-2",
+ "arm": "D-T",
+ "N": 310,
+ "W": 1024,
+ "M": 125074,
+ "R": 200000,
+ "seconds": 1200,
+ "per_jvm": 10,
+ "calib": false,
+ "clocks_start": {
+  "local_mid_v": 1797569474990.8794,
+  "pc89": 1797569475081,
+  "local_mid_c": 1797569475175.4976,
+  "pc85": 1797569475261,
+  "pc89_minus_local_ms": 90.12060546875,
+  "pc85_minus_local_ms": 85.50244140625
+ },
+ "readback": {
+  "pid": 97481,
+  "ready_s": 12.4,
+  "cgroup": "/sys/fs/cgroup/user.slice/user-20001.slice/user@20001.service/app.slice/a11-b10r2-D-T-2.scope",
+  "memory.max": "107374182400",
+  "memory.swap.max": "0",
+  "cmdline_budget": [
+   "-XX:+HeapDumpOnOutOfMemoryError",
+   "-XX:+AlwaysPreTouch",
+   "-XX:+UseG1GC",
+   "-XX:G1HeapRegionSize=16m",
+   "-Xms31744M",
+   "-Xmx31744M",
+   "-XX:MaxDirectMemorySize=15872M",
+   "-XX:ParallelGCThreads=32",
+   "-XX:ConcGCThreads=32",
+   "-javaagent:/mydata/jingsong-oom/a11-B10-r2/cassandra/bin/../lib/jamm-0.4.0.jar",
+   "-XX:HeapDumpPath=/mydata/jingsong-oom/a11-B10-r2/dumps/D-T-2/cassandra-1797569476-pid97481.hprof",
+   "-XX:OnOutOfMemoryError=kill -9 %p"
+  ],
+  "MaxHeapSize": 33285996544,
+  "MaxDirectMemorySize": 16642998272,
+  "UseG1GC": true,
+  "budget_ok": true,
+  "ParallelGCThreads": "32",
+  "ConcGCThreads": "32",
+  "G1HeapRegionSize": "16777216",
+  "InitialHeapSize": "33285996544",
+  "resolved": {
+   "native_transport_max_message_size": "null",
+   "native_transport_max_request_data_in_flight": "null",
+   "native_transport_max_request_data_in_flight_per_ip": "null",
+   "native_transport_receive_queue_capacity": "1MiB",
+   "native_transport_timeout": "12s",
+   "read_request_timeout": "5000ms",
+   "native_transport_throw_on_overload": "false",
+   "native_transport_max_threads": "128",
+   "native_transport_queue_max_item_age_threshold": "1.7976931348623157E308",
+   "native_transport_max_concurrent_connections": "-1",
+   "native_transport_max_concurrent_connections_per_ip": "-1",
+   "concurrent_reads": "32",
+   "allow_filtering_enabled": "true",
+   "native_transport_rate_limiting_enabled": "false",
+   "rpc_address": "10.10.1.3"
+  },
+  "yaml_check": "yaml ok: harness adds no \u00a72.3 key; shipped read_request_timeout=5000ms, concurrent_reads=32, slow_query_log_timeout=500ms (defaults)"
+ },
+ "clocks_load": {
+  "local_mid_v": 1797569522877.81,
+  "pc89": 1797569522969,
+  "local_mid_c": 1797569523069.5776,
+  "pc85": 1797569523161,
+  "pc89_minus_local_ms": 91.18994140625,
+  "pc85_minus_local_ms": 91.42236328125
+ },
+ "t0": 1797569528474,
+ "histo_marks_skipped": [],
+ "clocks_end": {
+  "local_mid_v": 1797570770238.4355,
+  "pc89": 1797570770329,
+  "local_mid_c": 1797570770429.7222,
+  "pc85": 1797570770521,
+  "pc89_minus_local_ms": 90.564453125,
+  "pc85_minus_local_ms": 91.27783203125
+ }
+}
+EOF
+[2026-12-18 00:13:07 1797570787295]     [rc=0]
+[2026-12-18 00:13:07 1797570787295] + [pc89] echo OK > /mydata/jingsong-oom/a11-B10-r2/logs/D-T-2/DONE
+[2026-12-18 00:13:07 1797570787485]     [rc=0]
+[2026-12-18 00:13:07 1797570787485] + [pc89] cd /mydata/jingsong-oom/a11-B10-r2/harness && python3 analyze.py /mydata/jingsong-oom/a11-B10-r2/logs/D-T-2 > /mydata/jingsong-oom/a11-B10-r2/logs/D-T-2/analyze.out 2>&1; python3 verdict.py run /mydata/jingsong-oom/a11-B10-r2/logs/D-T-2/run.json > /mydata/jingsong-oom/a11-B10-r2/logs/D-T-2/verdict.txt 2>&1; tail -5 /mydata/jingsong-oom/a11-B10-r2/logs/D-T-2/analyze.out; cat /mydata/jingsong-oom/a11-B10-r2/logs/D-T-2/verdict.txt
+[2026-12-18 00:13:11 1797570791790]   run D-T-2: first_oom=None oom_t=None gone_t=None qm_max=141999 U/K_N=15.34760878474833 stw_max60_excl=0.35003449300130207 done=OK
+  D-T-2 D-T none alive at the cap; STW max60 [gc_log] 0.35003449300130207 (GC log excl 0.35003449300130207, all 0.35191046549479166; GCInspector 0.324) | flags link_saturated  [rc=0]
+[2026-12-18 00:13:11 1797570791791] + [pc89] python3 /proj/misconfiguration-PG0/git-repos/Misconfiguration/experiments/measure-lib/jvm.py leftovers --ports 9042,7000,7199 > /mydata/jingsong-oom/a11-B10-r2/logs/D-T-2/leftovers-pc89.txt 2>&1; echo rc=$?; cat /mydata/jingsong-oom/a11-B10-r2/logs/D-T-2/leftovers-pc89.txt | tail -5
+[2026-12-18 00:13:12 1797570792100]   rc=0
+   "user": "jason92",
+   "processes": [],
+   "listening": [],
+   "clean": true
+  }  [rc=0]
+[2026-12-18 00:13:12 1797570792100] + [pc85] python3 /mydata/jingsong-oom/a11-B10-r2/harness/clients.py any
+[2026-12-18 00:13:12 1797570792332]   0  [rc=0]
+[2026-12-18 00:13:12 1797570792332] + [pc85] python3 /proj/misconfiguration-PG0/git-repos/Misconfiguration/experiments/measure-lib/jvm.py leftovers > /tmp/a11-b10r2-leftovers.txt 2>&1; echo rc=$?; cat /tmp/a11-b10r2-leftovers.txt | tail -5; rm -f /tmp/a11-b10r2-leftovers.txt
+[2026-12-18 00:13:12 1797570792638]   rc=0
+   "user": "jason92",
+   "processes": [],
+   "listening": [],
+   "clean": true
+  }  [rc=0]
+[2026-12-18 00:13:13 1797570793231] DONE

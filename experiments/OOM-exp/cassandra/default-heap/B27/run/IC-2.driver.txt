@@ -1,0 +1,112 @@
+[2026-12-17 19:21:31 1797560491967] run IC-2 arm=IC victim=pc75 rpc=10.10.1.4 budget=shipped default N=4000 place={'pc82': 4000} W=7 value=125000 M=125074 R=200000 seconds=60 per_jvm=2000 hist_step=20 connect_threads=64
+[2026-12-17 19:21:32 1797560492170] lock: local: jingsong-a11 B27 (A11 default-heap batch B; victim pc72, cli; pc82: jingsong-a11 B27 (A11 default-heap batch B; victim pc72, cli
+[2026-12-17 19:21:32 1797560492663] TIME-WAIT check: pc82: TW 0 + N 4000 = 4000 vs 28232 - 2232 ok
+[2026-12-17 19:21:32 1797560492663] + sha256sum /mydata/jingsong-oom/a11-B27/harness/*.py /mydata/jingsong-oom/a11-B27/harness/*.sh /mydata/jingsong-oom/a11-B27/harness/*.java /mydata/jingsong-oom/a11-B27/harness/*.xml
+[2026-12-17 19:21:32 1797560492668] harness sha256: 86406a46136bf9410ec199bdd43ab8f2af9e67890f11b987a0eb49366f5a4791  /mydata/jingsong-oom/a11-B27/harness/b27class.py; fb3b4db393a1d3774b2e0325e75a33bbcb73ff6aa243b8e059d97302ccc42bf9  /mydata/jingsong-oom/a11-B27/harness/b27d-run.py; e1674243952f6be34c322244b3ce90da29a5b86d3d45e076c2e48cf5e20bdfaf  /mydata/jingsong-oom/a11-B27/harness/hprof-histo.py; a00a0d1e5835197d96f84025c4b734dbd75fa497587d19dadfc6db1c66d2efbc  /mydata/jingsong-oom/a11-B27/harness/ka_test.py; 817c611485a2d7ec35ceb53df7e904d7398b14c3af142a4f411bbe9de8eb5160  /mydata/jingsong-oom/a11-B27/harness/netdiag.py; 47534ac0b1869df85e025bfe0d070d2c69d8ba7cca6e5763cbdbfc9541965dfe  /mydata/jingsong-oom/a11-B27/harness/verdict.py; 57d784ae5128b38be64272120606f04681aef162616541b853df5241dd803ac8  /mydata/jingsong-oom/a11-B27/harness/clients.sh; f4e2ae53e0fadfb6179538f3986e6db5010487d2bd798263b84b1181cd0af93e  /mydata/jingsong-oom/a11-B27/harness/kill-clients.sh; 0d426ceb20bc3f924ca407decc9d2b1dfab816fef3bea2daa26a60ac4bccd841  /mydata/jingsong-oom/a11-B27/harness/make-node-yaml.sh; b55390bb186419bc8902be80fed8bee701e7eaccf5fce04a60bbc5e1b1ac4124  /mydata/jingsong-oom/a11-B27/harness/ports.sh; b27777985a6d9fe90710aeb3646135700201e03f92026276223a282c8c0eead4  /mydata/jingsong-oom/a11-B27/harness/queue.sh; 6d482a067a4df78a84cb4abcbbdece486fa900bc4f15bb1bc2d7c312b4ac4b38  /mydata/jingsong-oom/a11-B27/harness/Jmx.java; 5db37107ea13598477035d4a6c8f00879a62f942e1a840ede78868f6b3257764  /mydata/jingsong-oom/a11-B27/harness/NativeFlood.java; 2505fa72d313135c2ac65be094efafad163b8c18eb41715ec5885a48db86fc03  /mydata/jingsong-oom/a11-B27/harness/flood-logback.xml; 
+[2026-12-17 19:21:32 1797560492668] + grep -E 'MemTotal|MemAvailable' /proc/meminfo | tr -s ' ' | tr '\n' ' '
+[2026-12-17 19:21:32 1797560492671] host memory before: MemTotal: 131943324 kB MemAvailable: 129839696 kB 
+[2026-12-17 19:21:32 1797560492695] + rm -rf /mydata/jingsong-oom/a11-B27/node/data
+[2026-12-17 19:21:32 1797560492710] + cp -a /mydata/jingsong-oom/a11-B27/data.pristine-200000 /mydata/jingsong-oom/a11-B27/node/data
+[2026-12-17 19:21:32 1797560492737] + bash /mydata/jingsong-oom/a11-B27/harness/make-node-yaml.sh
+[2026-12-17 19:21:32 1797560492836] yaml check: yaml ok: harness adds no §2.3 key; shipped read_request_timeout=5000ms, concurrent_reads=32, slow_query_log_timeout=500ms (defaults)
+[2026-12-17 19:21:32 1797560492836] + diff /mydata/jingsong-oom/a11-B27/node/shipped.yaml /mydata/jingsong-oom/a11-B27/node/conf/cassandra.yaml > /mydata/jingsong-oom/a11-B27/logs/IC-2/V-yaml.diff; for f in cassandra-env.sh jvm-server.options jvm11-server.options; do diff /mydata/s4/cassandra-base/conf/$f /mydata/jingsong-oom/a11-B27/node/conf/$f; done > /mydata/jingsong-oom/a11-B27/logs/IC-2/V-env.diff
+[2026-12-17 19:21:32 1797560492843] + systemd-run --user --scope --unit oom-b27d-IC-2 -p MemoryMax=85899345920 -p MemorySwapMax=0 bash -c ulimit -n 100000 && exec bin/cassandra -f
+[2026-12-17 19:21:34 1797560494903] + bin/nodetool -p 7199 status
+[2026-12-17 19:21:36 1797560496715] + bin/nodetool -p 7199 statusbinary
+[2026-12-17 19:21:39 1797560499911] + bin/nodetool -p 7199 status
+[2026-12-17 19:21:41 1797560501373] + bin/nodetool -p 7199 statusbinary
+[2026-12-17 19:21:44 1797560504830] + bin/nodetool -p 7199 status
+[2026-12-17 19:21:46 1797560506301] + bin/nodetool -p 7199 statusbinary
+[2026-12-17 19:21:47 1797560507695] node UN and native transport running after 15 s
+[2026-12-17 19:21:47 1797560507696] node pid 1362456 scope /sys/fs/cgroup/user.slice/user-20001.slice/user@20001.service/app.slice/oom-b27d-IC-2.scope memory.max 85899345920 (want 85899345920) memory.swap.max 0 nofile 100000
+[2026-12-17 19:21:47 1797560507696] jvm readback: -XX:+HeapDumpOnOutOfMemoryError -XX:+AlwaysPreTouch -XX:+UseG1GC -Xms31744M -Xmx31744M -XX:MaxDirectMemorySize=15872M -javaagent:/mydata/jingsong-oom/a11-B27/cassandra/bin/../lib/jamm-0.4.0.jar -XX:HeapDumpPath=/mydata/jingsong-oom/a11-B27/logs/IC-2/cassandra-1797560492-pid1362456.hprof -XX:OnOutOfMemoryError=kill -9 %p
+[2026-12-17 19:21:47 1797560507696] + jcmd 1362456 VM.flags -all
+[2026-12-17 19:21:48 1797560508097] VM.flags: {'MaxHeapSize': '33285996544', 'MaxDirectMemorySize': '16642998272', 'UseG1GC': 'true', 'AlwaysPreTouch': 'true', 'HeapDumpOnOutOfMemoryError': 'true', 'G1HeapRegionSize': '16777216', 'ParallelGCThreads': '40'}
+[2026-12-17 19:21:48 1797560508098] resolved native_transport_max_message_size: null
+[2026-12-17 19:21:48 1797560508099] resolved native_transport_max_request_data_in_flight: null
+[2026-12-17 19:21:48 1797560508099] resolved native_transport_max_request_data_in_flight_per_ip: null
+[2026-12-17 19:21:48 1797560508100] resolved native_transport_receive_queue_capacity: 1MiB
+[2026-12-17 19:21:48 1797560508100] resolved native_transport_timeout: 12s
+[2026-12-17 19:21:48 1797560508100] resolved read_request_timeout: 5000ms
+[2026-12-17 19:21:48 1797560508101] resolved native_transport_throw_on_overload: false
+[2026-12-17 19:21:48 1797560508101] resolved native_transport_max_threads: 128
+[2026-12-17 19:21:48 1797560508102] resolved native_transport_queue_max_item_age_threshold: 1.7976931348623157E308
+[2026-12-17 19:21:48 1797560508102] resolved native_transport_max_concurrent_connections: -1
+[2026-12-17 19:21:48 1797560508103] resolved native_transport_max_concurrent_connections_per_ip: -1
+[2026-12-17 19:21:48 1797560508103] resolved native_transport_idle_timeout: 0ms
+[2026-12-17 19:21:48 1797560508103] resolved native_transport_rate_limiting_enabled: false
+[2026-12-17 19:21:48 1797560508104] resolved concurrent_reads: 32
+[2026-12-17 19:21:48 1797560508104] resolved allow_filtering_enabled: true
+[2026-12-17 19:21:48 1797560508105] resolved rpc_address: null
+[2026-12-17 19:22:20 1797560540172] + jcmd 1362456 GC.class_histogram > /mydata/jingsong-oom/a11-B27/logs/IC-2/histo-idle.txt
+[2026-12-17 19:22:20 1797560540675] histogram /mydata/jingsong-oom/a11-B27/logs/IC-2/histo-idle.txt: 1797560540172-1797560540657 QueryMessage=0 [B=27567208 total=81028992 server_conns=0 top=[('[B', 27567208), ('[I', 15923008), ('[J', 9748944), ('[Ljava.lang.Object;', 6045016)]
+[2026-12-17 19:22:20 1797560540676] + java -cp /mydata/jingsong-oom/a11-B27/classes Jmx 7199 'get' 'java.lang:type=Memory' 'HeapMemoryUsage' 'java.nio:type=BufferPool,name=direct' 'MemoryUsed' 'java.nio:type=BufferPool,name=direct' 'Count' 'org.apache.cassandra.metrics:type=BufferPool,scope=networking,name=UsedSize' 'Value' 'org.apache.cassandra.metrics:type=BufferPool,scope=networking,name=OverflowSize' 'Value' 'org.apache.cassandra.metrics:type=Client,name=RequestsSize' 'Value' 'org.apache.cassandra.metrics:type=Client,name=PausedConnections' 'Value' 'org.apache.cassandra.metrics:type=Client,name=RequestDiscarded' 'Count' 'org.apache.cassandra.metrics:type=Client,name=TimedOutBeforeProcessing' 'Count' 'org.apache.cassandra.metrics:type=ThreadPools,path=transport,scope=Native-Transport-Requests,name=PendingTasks' 'Value' 'org.apache.cassandra.metrics:type=ThreadPools,path=transport,scope=Native-Transport-Requests,name=ActiveTasks' 'Value' 'org.apache.cassandra.metrics:type=ThreadPools,path=request,scope=ReadStage,name=PendingTasks' 'Value' 'org.apache.cassandra.metrics:type=Client,name=connectedNativeClients' 'Value'
+[2026-12-17 19:22:21 1797560541070] + python3 /proj/misconfiguration-PG0/git-repos/Misconfiguration/experiments/measure-lib/jvm.py snapshot 1362456 --classes org.apache.cassandra.transport.messages.QueryMessage > /mydata/jingsong-oom/a11-B27/logs/IC-2/jvmpy-snapshot-idle.json
+[2026-12-17 19:22:23 1797560543390] + (clients pc82) ssh -o BatchMode=yes -i /proj/misconfiguration-PG0/.ssh/id_ed25519 -o IdentitiesOnly=yes -o UserKnownHostsFile=/mydata/jingsong-oom/a11-B27/known_hosts -o StrictHostKeyChecking=accept-new 10.10.1.2 bash /mydata/jingsong-oom/a11-B27/harness/clients.sh IC-2 4000 7 60 2000 10.10.1.4 64
+[2026-12-17 19:22:27 1797560547308] launch_ms = 1797560543390; t0 = 1797560546574 (first client start line, +3.2 s after launch)
+[2026-12-17 19:22:47 1797560567028] + jcmd 1362456 GC.class_histogram > /mydata/jingsong-oom/a11-B27/logs/IC-2/histo-1.txt
+[2026-12-17 19:22:47 1797560567965] histogram /mydata/jingsong-oom/a11-B27/logs/IC-2/histo-1.txt: 1797560567028-1797560567915 QueryMessage=28000 [B=3542150344 total=3648982720 server_conns=4000 top=[('[B', 3542150344), ('[Ljava.lang.Object;', 23576752), ('[I', 16068840), ('[J', 9795480)]
+[2026-12-17 19:23:06 1797560586670] + jcmd 1362456 GC.class_histogram > /mydata/jingsong-oom/a11-B27/logs/IC-2/histo-2.txt
+[2026-12-17 19:23:09 1797560589804] histogram /mydata/jingsong-oom/a11-B27/logs/IC-2/histo-2.txt: 1797560586670-1797560589719 QueryMessage=72933 [B=19265530112 total=23218993424 server_conns=4000 top=[('[B', 19265530112), ('[C', 984591064), ('java.nio.HeapByteBuffer', 312766992), ('[I', 271743624)]
+[2026-12-17 19:23:46 1797560626230] kill-clients pc82: node1: killed 0; NativeFlood left 0
+[2026-12-17 19:23:49 1797560629276] + java -cp /mydata/jingsong-oom/a11-B27/classes Jmx 7199 'get' 'java.lang:type=Memory' 'HeapMemoryUsage' 'java.nio:type=BufferPool,name=direct' 'MemoryUsed' 'java.nio:type=BufferPool,name=direct' 'Count' 'org.apache.cassandra.metrics:type=BufferPool,scope=networking,name=UsedSize' 'Value' 'org.apache.cassandra.metrics:type=BufferPool,scope=networking,name=OverflowSize' 'Value' 'org.apache.cassandra.metrics:type=Client,name=RequestsSize' 'Value' 'org.apache.cassandra.metrics:type=Client,name=PausedConnections' 'Value' 'org.apache.cassandra.metrics:type=Client,name=RequestDiscarded' 'Count' 'org.apache.cassandra.metrics:type=Client,name=TimedOutBeforeProcessing' 'Count' 'org.apache.cassandra.metrics:type=ThreadPools,path=transport,scope=Native-Transport-Requests,name=PendingTasks' 'Value' 'org.apache.cassandra.metrics:type=ThreadPools,path=transport,scope=Native-Transport-Requests,name=ActiveTasks' 'Value' 'org.apache.cassandra.metrics:type=ThreadPools,path=request,scope=ReadStage,name=PendingTasks' 'Value' 'org.apache.cassandra.metrics:type=Client,name=connectedNativeClients' 'Value'
+[2026-12-17 19:23:49 1797560629718] + jcmd 1362456 GC.class_histogram > /mydata/jingsong-oom/a11-B27/logs/IC-2/histo-end.txt
+[2026-12-17 19:23:50 1797560630259] histogram /mydata/jingsong-oom/a11-B27/logs/IC-2/histo-end.txt: 1797560629718-1797560630245 QueryMessage=0 [B=27786256 total=103514272 server_conns=0 top=[('[B', 27786256), ('[Ljava.lang.Object;', 22714944), ('[I', 16068864), ('[J', 9796984)]
+[2026-12-17 19:23:50 1797560630284] + bin/nodetool -p 7199 stopdaemon
+[2026-12-17 19:24:03 1797560643521] after stop, CassandraDaemon processes on node3: none
+[2026-12-17 19:24:03 1797560643542] NativeFlood left here: none
+[2026-12-17 19:24:03 1797560643758] collected pc82: rc=0 
+[2026-12-17 19:24:03 1797560643758] + sudo dmesg -T | grep -iE "killed process|out of memory" | tail -20 > /mydata/jingsong-oom/a11-B27/logs/IC-2/dmesg-oom.txt
+[2026-12-17 19:24:03 1797560643814] run_id: IC-2
+[2026-12-17 19:24:03 1797560643814] arm: IC
+[2026-12-17 19:24:03 1797560643814] victim: pc75
+[2026-12-17 19:24:03 1797560643814] rpc: 10.10.1.4
+[2026-12-17 19:24:03 1797560643814] pid: 1362456
+[2026-12-17 19:24:03 1797560643814] N: 4000
+[2026-12-17 19:24:03 1797560643814] place: {'pc82': 4000}
+[2026-12-17 19:24:03 1797560643814] W: 7
+[2026-12-17 19:24:03 1797560643814] M: 125074
+[2026-12-17 19:24:03 1797560643814] R: 200000
+[2026-12-17 19:24:03 1797560643814] seconds: 60
+[2026-12-17 19:24:03 1797560643814] per_jvm: 2000
+[2026-12-17 19:24:03 1797560643814] launch_ms: 1797560543390
+[2026-12-17 19:24:03 1797560643814] t0: 1797560546574
+[2026-12-17 19:24:03 1797560643814] end_ms: 1797560606574
+[2026-12-17 19:24:03 1797560643814] death_ms: None
+[2026-12-17 19:24:03 1797560643814] client_start_ms: [1797560546574, 1797560546576]
+[2026-12-17 19:24:03 1797560643814] oom_line: None
+[2026-12-17 19:24:03 1797560643814] oom_watch: {}
+[2026-12-17 19:24:03 1797560643814] dump: None
+[2026-12-17 19:24:03 1797560643815] histos: [{'t': 20.454, 'qm': 28000, 'bb': 3542150344, 'total': 3648982720, 'sc': 4000, 'top': [('[B', 3542150344), ('[Ljava.lang.Object;', 23576752), ('[I', 16068840), ('[J', 9795480)], 'dur_ms': 887}, {'t': 40.096, 'qm': 72933, 'bb': 19265530112, 'total': 23218993424, 'sc': 4000, 'top': [('[B', 19265530112), ('[C', 984591064), ('java.nio.HeapByteBuffer', 312766992), ('[I', 271743624)], 'dur_ms': 3049}]
+[2026-12-17 19:24:03 1797560643815] qm_idle: 0
+[2026-12-17 19:24:03 1797560643815] bb_idle: 27567208
+[2026-12-17 19:24:03 1797560643815] total_idle: 81028992
+[2026-12-17 19:24:03 1797560643815] qm_max: 72933
+[2026-12-17 19:24:03 1797560643815] U_D1_hist: 9122022042
+[2026-12-17 19:24:03 1797560643815] qm_per_server_conn: [7.0, 18.233]
+[2026-12-17 19:24:03 1797560643815] qm_per_conn_max: 18.233
+[2026-12-17 19:24:03 1797560643815] K_max_global_in_use: 0.0
+[2026-12-17 19:24:03 1797560643815] G: 3328599654
+[2026-12-17 19:24:03 1797560643815] E: 832149913
+[2026-12-17 19:24:03 1797560643815] breached_lines: 0
+[2026-12-17 19:24:03 1797560643815] exceeded_conn_limit_lines: 0
+[2026-12-17 19:24:03 1797560643815] server_conns_max: 4000
+[2026-12-17 19:24:03 1797560643815] native_clients_max: 4000.0
+[2026-12-17 19:24:03 1797560643815] ntr_pending_max: 27872.0
+[2026-12-17 19:24:03 1797560643815] read_pending_max: 192.0
+[2026-12-17 19:24:03 1797560643815] heap_used_max: 28660910984.0
+[2026-12-17 19:24:03 1797560643815] direct_used_max: 550784921.0
+[2026-12-17 19:24:03 1797560643815] pool_used_max: 207940402.0
+[2026-12-17 19:24:03 1797560643815] discarded_max: 0.0
+[2026-12-17 19:24:03 1797560643815] timedout_before_max: 72541.0
+[2026-12-17 19:24:03 1797560643815] paused_max: 0.0
+[2026-12-17 19:24:03 1797560643815] client: {'sent': 131158, 'ok': 2941, 'warned': 0, 'ovl_bytes': 0, 'ovl_other': 72541, 'err': 55676, 'outstanding': 0, 'connected': 4000, 'refused': 0}
+[2026-12-17 19:24:03 1797560643815] client_per_host: {'node1': {'sent': 131158, 'ok': 2941, 'warned': 0, 'ovl_bytes': 0, 'ovl_other': 72541, 'err': 55676, 'outstanding': 0, 'connected': 4000, 'refused': 0}}
+[2026-12-17 19:24:03 1797560643815] ok_per_s: 49.016666666666666
+[2026-12-17 19:24:03 1797560643815] load_s: 60.0
+[2026-12-17 19:24:03 1797560643815] scope_mem_max: 36448006144
+[2026-12-17 19:24:03 1797560643816] scope_events: {'low': '0', 'high': '0', 'max': '0', 'oom': '0', 'oom_kill': '0'}
+[2026-12-17 19:24:03 1797560643816] tw_ok: True
+[2026-12-17 19:24:03 1797560643816] + python3 /mydata/jingsong-oom/a11-B27/harness/b27class.py /mydata/jingsong-oom/a11-B27/logs/IC-2 > /mydata/jingsong-oom/a11-B27/logs/IC-2/class.json
+[2026-12-17 19:24:03 1797560644004] class: {  "run": "IC-2",  "flags": {   "MaxHeapSize": "33285996544",   "MaxDirectMemorySize": "16642998272",   "UseG1GC": "true"  },  "budget_ok": true,  "first_oom": null,  "vm_limit_seen": false,  "scope": {   "oom_kill": 0,   "max_events_before_oom": 0,   "max_events_any": 0  },  "class": "NONE",  "t_endpoint_s": null,  "t_node_gone_s": null,  "gc_pauses": 49,  "gc_instrument_pauses": 4,  "max60_all": 0.044,  "max60_excl": 0.039,  "max60_excl_at_s": 0.0,  "last60_all": 0.044,  "longest_pause_ms": 285.5,  "full_gcs_non_instrument": 0,  "service_loss": false,  "post_gc_last5_MB": [   13957,   13789,   13950,   13789,   13800  ],  "hprof_present": false,  "hprof": null,  "connected": 4000,  "N": 4000,  "invalid": [],  "outcome": "NONE" } 
+[2026-12-17 19:24:03 1797560644004] DONE

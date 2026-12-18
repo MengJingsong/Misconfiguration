@@ -1,0 +1,28 @@
+{
+ "case": "R12",
+ "node": "pc34",
+ "budget": "heap 31,744 MiB (MaxHeapSize 33285996544) / direct 15,872 MiB (MaxDirectMemorySize 16642998272), G1, shipped default resolved by cassandra-env.sh",
+ "dt": "3/3 Java heap OOM (ReadStage, QueryCancelledException render as last allocation) at W+165.5, 165.6, 166.8 s; monitor-attributed 3/3 by dump (H_M 96.9-97.1 %, 673-682 kept SlowOperations, 623-632 32 MB names vs the 50+50 cap)",
+ "dc": "0/1 OOM: endpoint none over the full 2,325 s cap, identical values, 43,213 reads ok, 0 errors, 1 merged name, live heap 1.4-5.1 GiB not growing, 0 Full GCs",
+ "category": "yes",
+ "scaling": "load not heap-derived (N=13 connections, S=16,000,000 B distinct values, k_sel=3 by the frozen calibration rule); cap = ceil(150 s x 31,744/2,048) = 2,325 s for D-T and D-C",
+ "index_note": "31,744 MiB (shipped G1 default, pc34): heap OOM 3/3 at 166 s, monitor-attributed 3/3; control 0/1 over 2,325 s",
+ "frozen_sha256": "c8aacebf19e3cd47312628934ae8ba01b538538cdf4437cdfe3d3219813d755f",
+ "owner_calls": [],
+ "findings": [
+  "At the shipped 31,744 MiB default the never-ending slow-query drain kept 673-682 operations (6.8x the 50+50 count cap) and 623-632 uncut 32 MB hex names, 97 % of the heap, and the JVM died with Java heap space at W+166 s in 3/3 runs.",
+  "The OOME-initiating thread was a read aborted at its 5 s deadline rendering QueryCancelledException (holder Q 0.3-0.5 %); attribution rests on the dump shares, as in stage 2's TB-1.",
+  "The matched control with identical values ran the same never-ending drain for 2,325 s but merged to 1 name; no OOM, live heap flat.",
+  "The VM-limit flavour (bare OutOfMemoryError: null in getLogMessage) did not occur in any load window; seen only once after the load stopped in the pre-freeze instcheck IC-T.",
+  "The OOM came 3x sooner than the 490-580 s aarch64 extrapolation because pc34 renders about 5 names/s versus 1.4/s on ms0640; the time was inside the frozen 110-300 s band.",
+  "Launch mistake before any JVM started: the first seq launch aborted at preflight because its ssh command line contained CassandraDaemon; relaunched unchanged from launch.sh, no reading lost or repeated."
+ ],
+ "lessons": [
+  "For a CPU-bound, heap-independent holder the shipped heap only delays the OOM linearly; predict the time from a short instcheck at the target budget on the target node.",
+  "At a 31 GiB G1 heap, humongous-after-GC counts dead 32 MB renders until marking; read the live set after Remark or Full GC.",
+  "Bound the endpoint to the load window: a drain that ends after the load stops produces a shutdown VM-limit OOM that is not a reading.",
+  "Never put the daemon name in the ssh command line of a driver whose preflight greps for it; launch from a script file."
+ ],
+ "left_on_node": "pc34:/mydata/jingsong-oom/a11-R12/ 67 MB (run folders, harness, seed logs; no dumps, no distribution, no GC archives); no JVM, client, sampler, scope or port 7000/7199/9042 of mine; holder sleep stopped; NODE-LOCK untouched",
+ "wall_minutes": 73
+}

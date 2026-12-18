@@ -1,0 +1,96 @@
+PASS A heap OOM: got ('HEAP-OOM', 80.0, [], 250000, 0.9471) want ('HEAP-OOM', 80.0, [], 250000, 0.9471)
+PASS B none, low GC: got ('NONE', False, [], 'NONE') want ('NONE', False, [], 'NONE')
+PASS C service loss: got ('NONE', True, True, 'NONE + service loss') want ('NONE', True, True, 'NONE + service loss')
+PASS C2 instrument pauses excluded: got (False, True, True) want (False, True, True)
+PASS D VM limit: got ('VMLIMIT', True) want ('VMLIMIT', True)
+PASS E direct OOM: got DIRECT-OOM want DIRECT-OOM
+PASS E2 other OOM from system.log: got system.log want system.log
+PASS F 2 GiB flags: got (False, True, 'INVALID') want (False, True, 'INVALID')
+PASS G connected < 0.95 N: got True want True
+PASS H garbled run.json, no flags: got ('INVALID', True, False) want ('INVALID', True, False)
+PASS H2 empty folder: got ('INVALID', 'NONE') want ('INVALID', 'NONE')
+PASS I scope kill: got ('KILL', True) want ('KILL', True)
+PASS J max before OOM: got True want True
+PASS K died, no OOM line: got DIED want DIED
+PASS GB garbled gc.log: got NONE want NONE
+PASS V1 3 OOM + DC none: got yes want yes
+PASS V2 3 none: got no – survives want no – survives
+PASS V3 service loss: got no – service loss only want no – service loss only
+PASS V4 2/3: got mixed / conditional want mixed / conditional
+PASS V5 DC OOM: got mixed / conditional want mixed / conditional
+PASS V6 VM limit not counted: got mixed / conditional want mixed / conditional
+PASS V7 invalid run: got mixed / conditional want mixed / conditional
+PASS V8 DC service loss: got mixed / conditional want mixed / conditional
+PASS V9 missing files: got mixed / conditional want mixed / conditional
+KA PASS 24/24
+---IC-2 real
+{
+ "run": "IC-2",
+ "flags": {
+  "MaxHeapSize": "33285996544",
+  "MaxDirectMemorySize": "16642998272",
+  "UseG1GC": "true"
+ },
+ "budget_ok": true,
+ "first_oom": null,
+ "vm_limit_seen": false,
+ "scope": {
+  "oom_kill": 0,
+  "max_events_before_oom": 0,
+  "max_events_any": 0
+ },
+ "class": "NONE",
+ "t_endpoint_s": null,
+ "t_node_gone_s": null,
+ "gc_pauses": 49,
+ "gc_instrument_pauses": 4,
+ "max60_all": 0.044,
+ "max60_excl": 0.039,
+ "max60_excl_at_s": 0.0,
+ "last60_all": 0.044,
+ "longest_pause_ms": 285.5,
+ "full_gcs_non_instrument": 0,
+ "service_loss": false,
+ "post_gc_last5_MB": [
+  13957,
+  13789,
+{
+ "runs": {
+  "DT-1": {
+   "outcome": "NONE",
+   "cls": "NONE",
+   "sl": false,
+   "why": [],
+   "t": null
+  },
+  "DT-2": {
+   "outcome": "NONE",
+   "cls": "NONE",
+   "sl": false,
+   "why": [],
+   "t": null
+  },
+  "DT-3": {
+   "outcome": "NONE",
+   "cls": "NONE",
+   "sl": false,
+   "why": [],
+   "t": null
+  },
+  "DC-1": {
+   "outcome": "NONE",
+   "cls": "NONE",
+   "sl": false,
+   "why": [],
+   "t": null
+  }
+ },
+ "dt_heap_oom": "0/3",
+ "dt_service_loss": 0,
+ "category": "no – survives"
+}
+{
+ "jvm.py": "7905186297cf042449a9bee60a49bd4584b0bd46621e74e31b4aa9916d2ab287",
+ "JmxAttach.java": "1a1f993cd3661acab4b865c569588f243e97b691c0113da712d74542420978ee",
+ "systems.json": "1c1b295a696340783df41c0eaf161097461df69fc04ed589ff217606dc1af6f5"
+}

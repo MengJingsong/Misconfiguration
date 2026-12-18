@@ -1,0 +1,34 @@
+ok   T_alive_none: expected none {} -> none {}
+ok   T_service_loss: expected service_loss {'stw60_max': 0.98} -> service_loss {'stw60_max': 0.985}
+ok   T_oom_nodump: expected heap_OOM {'t_oom_rel': 420.5, 't_exit_rel': 421.2, 't_oom_basis': 'last gc.log line'} -> heap_OOM {'t_oom_rel': 420.5, 't_exit_rel': 421.2, 't_oom_basis': 'last gc.log line'}
+ok   T_oom_dump2G: expected heap_OOM {'t_oom_rel': 25.0, 't_oom_basis': 'HeapDumper safepoint'} -> heap_OOM {'t_oom_rel': 25.0, 't_oom_basis': 'HeapDumper safepoint'}
+ok   T_sl_then_oom: expected heap_OOM {} -> heap_OOM {}
+ok   T_vmlimit: expected OOM_other:vmlimit {} -> OOM_other:vmlimit {}
+ok   T_direct: expected OOM_other:direct {} -> OOM_other:direct {}
+ok   T_dead_nobanner: expected dead_other {} -> dead_other {}
+ok   T_budget_15872: expected INVALID {} -> INVALID {}
+ok   T_no_DONE: expected INVALID {} -> INVALID {}
+ok   T_DONE_budget: expected INVALID {} -> INVALID {}
+ok   T_conn_short: expected INVALID {} -> INVALID {}
+ok   T_void: expected INVALID {} -> INVALID {}
+ok   T_writecount: expected INVALID {} -> INVALID {}
+ok   T_NA_rows_nogc: expected none {} -> none {}
+ok   T_malformed_gc: expected none {} -> none {}
+ok   T_pauses_file: expected service_loss {} -> service_loss {}
+ok   C_alive: expected none {} -> none {}
+ok   category T_oom_nodump+T_oom_nodump+T_oom_nodump+C_alive -> expected yes, got yes
+ok   category T_alive_none+T_alive_none+T_alive_none+C_alive -> expected no – survives, got no – survives
+ok   category T_service_loss+T_service_loss+T_alive_none+C_alive -> expected no – service loss only, got no – service loss only
+ok   category T_oom_nodump+T_service_loss+T_service_loss+C_alive -> expected mixed / conditional, got mixed / conditional
+ok   category T_oom_nodump+T_oom_nodump+T_oom_nodump+T_oom_nodump -> expected mixed / conditional, got mixed / conditional
+ok   category T_oom_nodump+T_oom_nodump+T_oom_nodump+T_service_loss -> expected mixed / conditional, got mixed / conditional
+ok   category T_oom_nodump+T_oom_nodump+T_oom_nodump -> expected incomplete, got incomplete
+ok   category T_oom_nodump+T_oom_nodump+T_void+C_alive -> expected incomplete, got incomplete
+ok   category T_vmlimit+T_vmlimit+T_vmlimit+C_alive -> expected mixed / conditional, got mixed / conditional
+ok   histsum H_good: expected {'valid': True, 'share_lo': 0.7492, 'share_hi': 0.9615, 'holder': 'decoded requests'} -> {'valid': True, 'share_lo': 0.7492, 'share_hi': 0.9615, 'holder': 'decoded requests'}
+ok   histsum H_truncated: expected {'valid': False, 'holder': 'NA'} -> {'valid': False, 'holder': 'NA'}
+ok   histsum H_empty: expected {'valid': False, 'holder': 'NA'} -> {'valid': False, 'holder': 'NA'}
+ok   histsum H_attach_error: expected {'valid': False, 'holder': 'NA'} -> {'valid': False, 'holder': 'NA'}
+ok   histsum H_other_holder: expected {'valid': True, 'holder': 'other'} -> {'valid': True, 'holder': 'other'}
+ok   histsum H_malformed: expected {'valid': True, 'holder': 'decoded requests'} -> {'valid': True, 'holder': 'decoded requests'}
+KAT 33/33
