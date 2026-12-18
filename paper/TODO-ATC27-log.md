@@ -486,6 +486,8 @@
 
 - 2026-12-18：owner 同意先做开销与误伤测试（DESIGN-v3 §6），再从 HBase、Cassandra 中先接一个（等 Hadoop 结果出来后由 owner 定）。Hadoop 开销测试包开始准备：BASE/OFF/ON 三种配置、案例堆与默认堆、A/A 噪声基线、NNThroughputBenchmark、TeraGen/TeraSort、100 容器作业三种负载、`overhead.py`；只在 pc82 上做不计数冒烟，正式测试等 owner 签字。/ Owner: overhead benchmark first; the Hadoop overhead package is being prepared (smokes on pc82 only; counted runs after sign-off).
 
+- 2026-12-18：Hadoop 开销测试包草稿完成（`paper/fix-patterns/prototype/overhead/hadoop/OH-PACKAGE.md`，未签字；为控制仓库体积，大于 1 MB 的冒烟日志已 gzip）：BASE ×2（A/A）、OFF、ON（方向 1 在 NN 与 NM），2 GiB 与出厂默认堆（不设 -Xmx，pc82 上 MaxHeap 约 32 GB），NNThroughputBenchmark、TeraGen/TeraSort 10 GB、100 容器失败作业三种负载，每轮内交错排序，×5，超过 2.5 % 的格扩到 ×10；预计 pc82 约 9 节点小时（最坏 14.3）。`overhead.py` 测试 45 个通过；pc82 上不计数冒烟 25 次加 6 次 warm-up，全部跑通，0 拒绝、0 淘汰、0 次账本触发的 System.gc()。17 个开放点（P1–P17）附建议，交 owner 定。/ Hadoop overhead package drafted (smokes on pc82 ran; 17 open points); awaiting owner sign-off.
+
 ---
 
 ## A19
