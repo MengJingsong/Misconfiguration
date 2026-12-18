@@ -1,0 +1,113 @@
+2026-12-17 19:50:31,851 WARN org.eclipse.jetty.io.ManagedSelector: java.lang.OutOfMemoryError: Java heap space
+2026-12-17 19:50:29,022 INFO org.eclipse.jetty.io.ManagedSelector: Caught select() failure, trying to recover: java.lang.OutOfMemoryError: Java heap space
+2026-12-17 19:50:31,026 WARN org.eclipse.jetty.io.ManagedSelector: java.lang.OutOfMemoryError: Java heap space
+2026-12-17 19:51:25,077 ERROR org.apache.hadoop.yarn.YarnUncaughtExceptionHandler: Thread Thread[IPC Server handler 6 on default port 10020,5,main] threw an Error.  Shutting down now...
+java.lang.OutOfMemoryError: Java heap space
+2026-12-17 19:51:33,981 INFO http.requests.jobhistory: - - - [17/Dec/2026:19:51:31 +0000] "GET /ws/v1/history/info?user.name=bob HTTP/1.1" 200 244 "-" "curl/7.81.0"
+2026-12-17 19:51:33,981 INFO http.requests.jobhistory: - - - [17/Dec/2026:19:51:25 +0000] "GET /ws/v1/history/info?user.name=bob HTTP/1.1" 200 244 "-" "curl/7.81.0"
+2026-12-17 19:51:33,980 WARN org.eclipse.jetty.server.HttpChannel: /ws/v1/history/info
+javax.servlet.ServletException: javax.servlet.ServletException: java.lang.OutOfMemoryError: Java heap space
+	at org.eclipse.jetty.server.handler.HandlerCollection.handle(HandlerCollection.java:162)
+	at org.eclipse.jetty.server.handler.StatisticsHandler.handle(StatisticsHandler.java:181)
+	at org.eclipse.jetty.server.handler.HandlerWrapper.handle(HandlerWrapper.java:127)
+	at org.eclipse.jetty.server.Server.handle(Server.java:516)
+	at org.eclipse.jetty.server.HttpChannel.lambda$handle$1(HttpChannel.java:487)
+	at org.eclipse.jetty.server.HttpChannel.dispatch(HttpChannel.java:732)
+	at org.eclipse.jetty.server.HttpChannel.handle(HttpChannel.java:479)
+	at org.eclipse.jetty.server.HttpConnection.onFillable(HttpConnection.java:277)
+	at org.eclipse.jetty.io.AbstractConnection$ReadCallback.succeeded(AbstractConnection.java:311)
+	at org.eclipse.jetty.io.FillInterest.fillable(FillInterest.java:105)
+	at org.eclipse.jetty.io.ChannelEndPoint$1.run(ChannelEndPoint.java:104)
+	at org.eclipse.jetty.util.thread.strategy.EatWhatYouKill.runTask(EatWhatYouKill.java:338)
+	at org.eclipse.jetty.util.thread.strategy.EatWhatYouKill.doProduce(EatWhatYouKill.java:315)
+	at org.eclipse.jetty.util.thread.strategy.EatWhatYouKill.tryProduce(EatWhatYouKill.java:173)
+	at org.eclipse.jetty.util.thread.strategy.EatWhatYouKill.run(EatWhatYouKill.java:131)
+	at org.eclipse.jetty.util.thread.ReservedThreadExecutor$ReservedThread.run(ReservedThreadExecutor.java:409)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:883)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1034)
+	at java.lang.Thread.run(Thread.java:750)
+Caused by: javax.servlet.ServletException: java.lang.OutOfMemoryError: Java heap space
+	at com.sun.jersey.spi.container.servlet.WebComponent.service(WebComponent.java:420)
+	at com.sun.jersey.spi.container.servlet.ServletContainer.service(ServletContainer.java:558)
+	at com.sun.jersey.spi.container.servlet.ServletContainer.doFilter(ServletContainer.java:927)
+	at com.sun.jersey.spi.container.servlet.ServletContainer.doFilter(ServletContainer.java:875)
+	at com.sun.jersey.spi.container.servlet.ServletContainer.doFilter(ServletContainer.java:829)
+	at com.google.inject.servlet.ManagedFilterPipeline.dispatch(ManagedFilterPipeline.java:121)
+	at com.google.inject.servlet.GuiceFilter.doFilter(GuiceFilter.java:133)
+	at org.eclipse.jetty.servlet.FilterHolder.doFilter(FilterHolder.java:193)
+	at org.eclipse.jetty.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1626)
+	at org.apache.hadoop.http.lib.StaticUserWebFilter$StaticUserFilter.doFilter(StaticUserWebFilter.java:110)
+	at org.eclipse.jetty.servlet.FilterHolder.doFilter(FilterHolder.java:193)
+	at org.eclipse.jetty.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1626)
+	at org.apache.hadoop.http.HttpServer2$QuotingInputFilter.doFilter(HttpServer2.java:1906)
+	at org.eclipse.jetty.servlet.FilterHolder.doFilter(FilterHolder.java:193)
+	at org.eclipse.jetty.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1626)
+	at org.apache.hadoop.http.NoCacheFilter.doFilter(NoCacheFilter.java:45)
+	at org.eclipse.jetty.servlet.FilterHolder.doFilter(FilterHolder.java:193)
+	at org.eclipse.jetty.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1626)
+	at org.eclipse.jetty.servlet.ServletHandler.doHandle(ServletHandler.java:552)
+	at org.eclipse.jetty.server.handler.ScopedHandler.handle(ScopedHandler.java:143)
+	at org.eclipse.jetty.security.SecurityHandler.handle(SecurityHandler.java:600)
+	at org.eclipse.jetty.server.handler.HandlerWrapper.handle(HandlerWrapper.java:127)
+	at org.eclipse.jetty.server.handler.ScopedHandler.nextHandle(ScopedHandler.java:235)
+	at org.eclipse.jetty.server.session.SessionHandler.doHandle(SessionHandler.java:1624)
+	at org.eclipse.jetty.server.handler.ScopedHandler.nextHandle(ScopedHandler.java:233)
+--
+Caused by: java.lang.OutOfMemoryError: Java heap space
+2026-12-17 19:51:33,980 INFO http.requests.jobhistory: 198.22.255.100 - - [17/Dec/2026:19:51:25 +0000] "GET /ws/v1/history/info?user.name=bob HTTP/1.1" 200 244 "-" "curl/7.81.0"
+2026-12-17 19:51:33,980 INFO http.requests.jobhistory: - - - [17/Dec/2026:19:51:31 +0000] "GET /ws/v1/history/info?user.name=bob HTTP/1.1" 200 244 "-" "curl/7.81.0"
+2026-12-17 19:51:33,980 INFO http.requests.jobhistory: 198.22.255.100 - - [17/Dec/2026:19:51:27 +0000] "GET /ws/v1/history/info?user.name=bob HTTP/1.1" 200 244 "-" "curl/7.81.0"
+2026-12-17 19:51:31,746 WARN org.eclipse.jetty.server.HttpChannel: /ws/v1/history/info
+java.lang.OutOfMemoryError: Java heap space
+2026-12-17 19:51:31,746 WARN org.eclipse.jetty.server.HttpChannel: /ws/v1/history/mapreduce/jobs
+java.lang.OutOfMemoryError: Java heap space
+2026-12-17 19:51:31,746 WARN org.eclipse.jetty.server.HttpChannel: /ws/v1/history/info
+java.lang.OutOfMemoryError: Java heap space
+2026-12-17 19:51:31,746 WARN org.eclipse.jetty.server.HttpChannel: /ws/v1/history/info
+java.lang.OutOfMemoryError: Java heap space
+2026-12-17 19:51:29,333 INFO http.requests.jobhistory: 198.22.255.100 - - [17/Dec/2026:19:46:46 +0000] "GET /ws/v1/history/info?user.name=bob HTTP/1.1" 200 244 "-" "curl/7.81.0"
+2026-12-17 19:51:25,077 WARN org.eclipse.jetty.util.thread.QueuedThreadPool: 
+java.lang.OutOfMemoryError: Java heap space
+2026-12-17 19:51:25,077 WARN org.eclipse.jetty.util.thread.strategy.EatWhatYouKill: 
+java.lang.OutOfMemoryError: Java heap space
+2026-12-17 19:51:25,077 WARN org.eclipse.jetty.server.HttpChannel: /ws/v1/history/info
+java.lang.OutOfMemoryError: Java heap space
+2026-12-17 19:51:25,077 ERROR org.apache.hadoop.yarn.YarnUncaughtExceptionHandler: Thread Thread[IPC Client (1833789138) connection to pc89.cloudlab.umass.edu/198.22.255.100:9000 from jason92,5,main] threw an Error.  Shutting down now...
+java.lang.OutOfMemoryError: Java heap space
+2026-12-17 19:51:25,077 WARN org.eclipse.jetty.util.thread.strategy.EatWhatYouKill: 
+java.lang.OutOfMemoryError: Java heap space
+2026-12-17 19:51:25,077 WARN org.eclipse.jetty.server.HttpChannel: /ws/v1/history/info
+java.lang.OutOfMemoryError: Java heap space
+2026-12-17 19:51:25,077 WARN org.eclipse.jetty.server.CustomRequestLog: 
+java.lang.OutOfMemoryError: Java heap space
+2026-12-17 19:51:25,077 ERROR org.apache.hadoop.yarn.YarnUncaughtExceptionHandler: Thread Thread[IPC Server handler 4 on default port 10020,5,main] threw an Error.  Shutting down now...
+java.lang.OutOfMemoryError: Java heap space
+2026-12-17 19:51:25,077 ERROR org.apache.hadoop.yarn.YarnUncaughtExceptionHandler: Thread Thread[IPC Server handler 0 on default port 10033,5,main] threw an Error.  Shutting down now...
+java.lang.OutOfMemoryError: Java heap space
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.addConditionWaiter(AbstractQueuedSynchronizer.java:1855)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:2068)
+	at java.util.concurrent.LinkedBlockingQueue.poll(LinkedBlockingQueue.java:467)
+	at org.apache.hadoop.ipc.CallQueueManager.take(CallQueueManager.java:370)
+	at org.apache.hadoop.ipc.Server$Handler.run(Server.java:3165)
+2026-12-17 19:51:25,077 WARN org.eclipse.jetty.util.thread.strategy.EatWhatYouKill: 
+java.lang.OutOfMemoryError: Java heap space
+2026-12-17 19:51:25,077 WARN org.eclipse.jetty.server.AbstractConnector: 
+java.lang.OutOfMemoryError: Java heap space
+	at sun.nio.ch.ServerSocketChannelImpl.accept(ServerSocketChannelImpl.java:265)
+	at org.eclipse.jetty.server.ServerConnector.accept(ServerConnector.java:388)
+	at org.eclipse.jetty.server.AbstractConnector$Acceptor.run(AbstractConnector.java:704)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:883)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1034)
+	at java.lang.Thread.run(Thread.java:750)
+2026-12-17 19:51:25,077 WARN org.eclipse.jetty.server.AbstractConnector: 
+java.lang.OutOfMemoryError: Java heap space
+2026-12-17 19:51:25,077 WARN org.eclipse.jetty.util.thread.QueuedThreadPool: 
+java.lang.OutOfMemoryError: Java heap space
+2026-12-17 19:51:35,935 INFO org.apache.hadoop.util.ExitUtil: Halt with status -1: HaltException
+-1: HaltException
+	at org.apache.hadoop.util.ExitUtil.halt(ExitUtil.java:400)
+	at org.apache.hadoop.util.ExitUtil.halt(ExitUtil.java:390)
+	at org.apache.hadoop.yarn.YarnUncaughtExceptionHandler.uncaughtException(YarnUncaughtExceptionHandler.java:69)
+	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1057)
+	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1052)
+	at java.lang.Thread.dispatchUncaughtException(Thread.java:1964)

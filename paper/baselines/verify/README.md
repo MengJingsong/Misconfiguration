@@ -20,7 +20,7 @@ re-checked). Relative links inside the case files are written as if the case sat
 | V1 | C001, C007, C018 | excluded: self-limited (only the bulk writer's own JVM) |
 | V2 | C008 | designed; PILOT passed (the in-memory `cdc` flag on the coordinating node takes the write path at defaults); **stage 2: true positive** (`verified-OOM · bypass · deployment`; heap OOM 3/3 at 2 GiB and 3/3 at 8 GiB; matched control and the rows-per-batch intervention no OOM 3/3; `deployment` rests on the owner accepting deviation D4, else `diagnostic`) |
 | V3 | H006, H028 | designed (call-queue holder, isolated from hadoop:C1); **stage 2: true positive** (`verified-OOM · deployment`; NameNode heap OOM and exit 3/3 at 8 GiB and 3/3 at the shipped 30 GiB default; controls and the queue-size intervention no OOM 3/3 each) |
-| V4 | H023, H037 | designed (JobHistory loaded-job cache) |
+| V4 | H023, H037 | designed (JobHistory loaded-job cache); **stage 2: true positive** (`verified-OOM · deployment`; JobHistory server OOM 3/3 at 2 GiB with halt, and at 4 GiB, 8 GiB and the shipped 30 GiB default; two controls and the claimed-constraint intervention no OOM 3/3; client type corrected to malicious: the verdict rests on scaled history files, the real-job arm was not run, D11) |
 | V5 | H030 | excluded: optional connector, client-side only, needs a third-party Azure account |
 | V6 | H011 | excluded: the REST gateway is out of HBase scope (owner, 2026-12-07) |
 

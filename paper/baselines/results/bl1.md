@@ -58,5 +58,19 @@ Matched R rows (union): cassandra: B10, B13, B16, B19, B21, B23, B27, B9, C6, C7
 | hbase-r1 | 61 | 332,026 | 7,173 | 0.63 |
 | hbase-r2 | 55 | 261,806 | 6,281 | 0.48 |
 | hbase-r3 | 57 | 337,499 | 6,263 | 0.55 |
+## Precision (§3.4, Amendment 9)
 
-Precision: pending the verification sample (§3.4).
+| P claims | true positive | false positive | excluded (out of scope) | pending or not sampled |
+|---|---|---|---|---|
+| 10 | 5 | 0 | 5 | 0 |
+
+k / n (in-scope sampled claims) = 5/5, 95 % Clopper–Pearson [0.48, 1.00].
+
+| Measure | Value |
+|---|---|
+| Lower end (§3.4: M ÷ claims) | 40/108 (37.0%) |
+| Point estimate, excluded claims out of the denominator | 45.0/103 (43.7%) |
+| Bound: excluded claims all false | 45.0/108 (41.7%) |
+| Bound: excluded claims all true | 50.0/108 (46.3%) |
+
+M1 claims are not counted true (an R1 row shows no OOM). When every P claim was sampled, the point estimate is a count, not a sample estimate; the interval on k / n is then reported only for the record.

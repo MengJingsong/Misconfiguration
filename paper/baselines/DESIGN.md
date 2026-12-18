@@ -368,6 +368,12 @@ The owner reviewed Amendments 6–8 on 2026-12-17 and agreed to them as written.
      - V4 on pc89.
 
      Run data is kept in `/mydata/bl1-verify/<case>/`.
+   - **Stage 2 result (2026-12-17).** V2, V3 and V4 are all true positives (`verified-OOM · deployment`).
+     - V2's `deployment` label rests on the owner accepting deviation D4.
+     - V4's client type was corrected to malicious.
+
+     These three cases form R+ (§2). The precision follows §3.4 with this amendment's counting rule. It is coded in
+     `tools/bl1_score.py --verify verify/sample.csv` and written to `results/bl1.md`.
 
 ## 10. Frozen files (sha256, 2026-12-17)
 
@@ -396,3 +402,4 @@ Changed or added by amendment (§9):
 | `prompts/VERIFY-STAGE1-BRIEF.md` | `90ca74cc3e72bdf2c243f5654fc0ee20e38b247e87f71cbe48c975ece5bb536d` | 9 |
 | `prompts/VERIFY-STAGE2-BRIEF.md` | `a632e7849ce6265073f76fecdbeaef428e8e1474711b81ea3d5c181184019e6a` | 9 |
 | `tools/bl1_score.py` | `7419781d66ba9d2639bf34704405150871bf1b8dea99deac601a7d77041b3b63` | 6 |
+| `tools/bl1_score.py` | `01b894736c8265ebeff3b1620e723d02c86f4de1547c5c5f2914cb29d3ac8e43` | 9 (precision) |

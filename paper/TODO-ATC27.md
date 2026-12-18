@@ -394,8 +394,8 @@ This file is the single entry point for progress; other files link to the source
   - [x] 隔离环境和审计脚本，用假源码验证 / Sandbox and audit script, checked on a dummy source tree
   - [x] owner 审 DESIGN §8 三点后冻结 / Owner reviews DESIGN §8, then freeze
   - [x] BL1：3 个系统 × 3 次，审计，盲判匹配 / BL1: 3 systems × 3 replicas, audit, blind matching
-  - [ ] BL1：抽约 10 条未匹配说法走验证流程（12-31 截止）/ BL1: verify ~10 sampled unmatched claims (cut-off 12-31)
+  - [x] BL1：抽约 10 条未匹配说法走验证流程（12-31 截止）/ BL1: verify ~10 sampled unmatched claims (cut-off 12-31)
   - [x] BL2a、BL2b / BL2a and BL2b
   - [ ] 结果表和论文文字 / Results table and paper text
-  - 最新 / Latest: 2026-12-17：BL1 验证 stage 2：V2、V3 判为真阳性（`paper/baselines/verify/`；V2 的 D4 偏差待 owner 认可）；V4 运行中。/ Verification stage 2: V2 and V3 are true positives (V2's deviation D4 for the owner); V4 running.
+  - 最新 / Latest: 2026-12-17：BL1 验证完成（V2、V3、V4 判为真阳性，V1、V5、V6 按范围排除），精度写入 `paper/baselines/results/bl1.md`；剩结果表和论文文字（01-05）。/ BL1 verification done; precision in results/bl1.md; left: results table and paper text.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a21`](TODO-ATC27-log.md#a21)
