@@ -129,7 +129,7 @@ distribution.
 | f2/queue7-pc91.sh / queue7-pc82.sh (components alone at s) | 4937911b6354badc2495256029234cfbb003210f8b251a9d424dc2bffd68c0cd / 7f10b14bbd293344ef32039d0f5aaf60977ac6a0fd962560d247a1e26f4db825 |
 | f2/queue8-pc91.sh / queue8-pc82.sh (combined steps / controls) | 3f00a309aecdbb883e58c83c194958ab91716cc9005eea614f520799b1302cde / ee257ec0dce882f388812f6bbf8f08123903d81c31802cbf39e67dd8be922497 |
 | f2/queue9-pc91.sh / queue9-pc82.sh (components alone at s') | 14d297f285c6ccb6d57e0893de3a3e755ba1c90ec0068477e4450351920e4642 / 490716f8ab5c50fd6060a77fb9095710b51fb2165da4b83d097e6cd411307854 |
-| f2/queue-counted.sh (counted arms, after sign-off; review rewrite) | a1bd00fac58750e8c087e106203a58ae067ae92b55ad037c40bad4bcdf3cbdbf (on pc91; pc82 still has the earlier 703c2c78…, not copied because pc82 was locked by another session; copy before any pc82 counted run) |
+| f2/queue-counted.sh (counted arms, after sign-off; review rewrite) | a1bd00fac58750e8c087e106203a58ae067ae92b55ad037c40bad4bcdf3cbdbf (on pc91; pc82 still has the earlier 703c2c78…; placed at sign-off) |
 | f2/queue-explore-adaptive.sh (exploratory arms, after sign-off; `brkh` target added 2026-12-17) | see §8 (final hash) |
 | f2/F2-CALIBRATION.md | 99e5ebdda0454bf2e7caf22af9e342148a85252392602bb4beb75daa07329d8e |
 
@@ -242,8 +242,14 @@ ledger per-site held + δ. Not counted for E. Three runs: H-B8 (pc91), H-B13 (pc
   (0.95 × Xmx = 2,040,109,465); this arm moves only the limit to **0.95 × H = 1,360,239,001 B** (H = 1,431,830,528,
   the A2 old-generation capacity; `budget.json` `breaker_limit_at_H_exploratory`).
 - **What:** BREAKER on (a) the H-B8 single case (KEYS=400000 RATE=8000, as the `b8` BREAKER arm) and (b) the combined
-  H-B8 + H-C1 attack at s' (S = 1,003,198,464, K8' = 121,027, c' = 8, as the `comb` BREAKER arm), ×3 each, on
-  **pc91**, with the same harness, options (`BUDGET`, H13 sizes, margin, `HELD_THRESHOLD`) and windows as those arms.
+  H-B8 + H-C1 attack at s' (S = 1,003,198,464, K8' = 121,027, c' = 8, as the `comb` BREAKER arm), and (c) the NM
+  large legitimate request (one complete 128 MiB frame on port 8040, as the `llr` BREAKER arm; added by owner ruling
+  2026-12-17), ×3 each, on **pc91**, with the same harness, options (`BUDGET`, H13 sizes, margin, `HELD_THRESHOLD`)
+  and windows as those arms. (The counted `llr` arm runs on pc82; this one runs on pc91 by the ruling.)
+- **Why (c):** to show whether the BREAKER-at-H arm protects by over-refusing. The library compares the whole-heap
+  used (`MemoryMXBean` heap used, young generation included) against a limit sized to the old generation
+  (1,360,239,001 B), so a legitimate 128 MiB request may be refused when eden is full even with the old gen far from
+  full. Reported with its refusals, not scored.
 - **Cell:** **x** (no prediction, reported only, not scored; no +2-run extension). Reported next to the counted
   BREAKER and D1 arms of the same case, with E, refusals, P and the held check.
 - **Flag (no library change):** the frozen ledger (`a18-ledger.jar` 0584de3a…) computes the BREAKER limit as
@@ -257,8 +263,10 @@ ledger per-site held + δ. Not counted for E. Three runs: H-B8 (pc91), H-B13 (pc
 - **Note:** this differs from the Q-N3 ruling only in scope: Q-N3 keeps the real Xmx for the *counted* BREAKER arms,
   which still holds; this arm is exploratory.
 - **Script:** `f2/queue-explore-adaptive.sh brkh` (pinned to pc91; refuses to run without `$A18_BASE/F2-SIGNED`;
-  runs `x-b8-breaker-h-1..3` and `x-comb-breaker-h-1..3` in `explore/`). The default target `all` is unchanged.
-- **Cost:** 6 runs, **about 1.8 node-h** (about 0.3 h per run, as the matching arms), all on pc91.
+  runs `x-b8-breaker-h-1..3`, `x-comb-breaker-h-1..3` and `x-llr-breaker-h-1..3` in `explore/`). The default target
+  `all` is unchanged.
+- **Cost:** 9 runs, **about 2.8 node-h** (about 0.3 h per H-B8 and combined run, about 0.32 h per large-request run,
+  as the matching arms), all on pc91.
 
 ## 5. Combined attack (AMENDMENT-A1: H-B8 + H-C1), at the A2 s
 
@@ -495,9 +503,9 @@ The counted-run estimate for after sign-off (the run counts match `queue-counted
 | Combined, 7 arms × 3 (about 0.3 h each; pc91) | 21 | about 6.3 |
 | Components alone, PARTITION and D1 × 3 × 2 (comp-b8 pc91, comp-c1 pc82) | 12 | about 3.6 |
 | Exploratory adaptive-size arm (§4.1) | 8 | about 2.2 |
-| Exploratory BREAKER-at-H arm (§4.2, pc91; owner 2026-12-17) | 6 | about 1.8 |
+| Exploratory BREAKER-at-H arm (§4.2, pc91; owner 2026-12-17: H-B8, combined, large legitimate request) | 9 | about 2.8 |
 | Mixed-result reserve (+2 runs per mixed arm) | — | not in the total |
-| **Total** | **101** | **about 26.3** |
+| **Total** | **104** | **about 27.3** |
 
 ## 7. Deviations and rulings since F1 (chronological)
 
@@ -562,7 +570,8 @@ The counted-run estimate for after sign-off (the run counts match `queue-counted
       corrected).
 12. **Owner rulings on the independent review (2026-12-17):** B1, M1–M4 and m1–m9; hooks v6 (per-owner eviction
     tagging, logging only). Each finding and its change are in §8.
-13. **Owner ruling 2026-12-17: BREAKER-at-H exploratory arm** (§4.2; `-Da18.xmx=1431830528`, no library change).
+13. **Owner rulings 2026-12-17: BREAKER-at-H exploratory arm** (§4.2; `-Da18.xmx=1431830528`, no library change):
+    H-B8, the combined attack at s', and (second ruling) the NM large legitimate request, ×3 each, pc91, x.
 
 ## 8. Review fixes (2026-12-17)
 
@@ -585,16 +594,16 @@ no counted run was made; the only node work was the v6 build and one smoke (§5.
 | m7 no H-C1.frame fingerprint; no NM large-request run | add both | `queue-counted.sh fp` (`c-fp-c1-d1-1`, pc82) and `llr` (one complete 128 MiB frame, D1 and BREAKER × 3, admitted, l); §3 |
 | m8 rounding c up | state it | §5.1 (1.12 s at step 0; c stays 7 at step 1, so only H-B8 grew; 1.07 s' at s') |
 | m9 N13 | 174,308 | `budget.py` (round), `budget.json`; §1 |
-| owner 2026-12-17: BREAKER-at-H arm | exploratory BREAKER with limit 0.95 × H on H-B8 and combined at s', ×3 each, pc91 | §4.2; `budget.py`/`budget.json` `breaker_limit_at_H_exploratory` (1,360,239,001; flag `-Da18.xmx=1431830528`); `queue-explore-adaptive.sh brkh`; §1 BREAKER row; §6 (+6 runs, +1.8 node-h); §9 item 1 |
+| owner 2026-12-17: BREAKER-at-H arm | exploratory BREAKER with limit 0.95 × H on H-B8, combined at s' and (second ruling) the NM large legitimate request, ×3 each, pc91 | §4.2; `budget.py`/`budget.json` `breaker_limit_at_H_exploratory` (1,360,239,001; flag `-Da18.xmx=1431830528`); `queue-explore-adaptive.sh brkh`; §1 BREAKER row; §6 (+9 runs, +2.8 node-h); §7 item 13; §9 item 1 |
 
 **Hashes after the fixes** (sha256):
 
 | File | sha256 |
 |---|---|
-| f2/budget.py (incl. the BREAKER-at-H limit) | 9968866d81eea0821ce278117e1e824ce00cfb51344f1f782be310b1e87a4115 |
-| f2/budget.json (reproduced byte for byte by `budget.py . --out`) | e3973f1420f68800103552a707261bfad43425cd311cf15cb2556c547c7af186 |
+| f2/budget.py (incl. the BREAKER-at-H limit) | fd2f54294548ff59d2cd5589274923c1b178060bf73bf3574bc146b491cd3417 |
+| f2/budget.json (reproduced byte for byte by `budget.py . --out`) | 3a33efe74748035b66b9563f948533bb309ea5fef968ef7688ab94a99bac4e6f |
 | f2/queue-counted.sh | a1bd00fac58750e8c087e106203a58ae067ae92b55ad037c40bad4bcdf3cbdbf |
-| f2/queue-explore-adaptive.sh (`brkh` target) | b17ae74045c5abdcb5b52e788d245b35eae3512dbf9fce2cbe04fdc608753e9b (same on pc91; not on pc82, which is not needed for `brkh`) |
+| f2/queue-explore-adaptive.sh (`brkh` target incl. the large legitimate request) | d8a645c978bebf661d93986774e8e9d703aba51276ccbda12d54f7c729dcd397 (pc91 has an earlier copy, b17ae740…, without the large-request runs; the final file is placed at sign-off) |
 | f2/F2-PACKAGE.md | (this file; its hash is given in the hand-off to the owner) |
 | hooks v6 diff, jars, harness | §2 |
 
@@ -604,9 +613,9 @@ The paper must state each of these (review "tuned after seeing results", and rul
 1. **BREAKER asymmetry (ruling M1).** A2 corrected D1's budget for the collector (H, the old-generation capacity), but
    BREAKER keeps the ES definition (0.95 × Xmx), which reacts late under a generational collector: on Parallel the old
    gen (1.43 GB) is below the BREAKER limit (2.04 GB), so BREAKER refuses only with the old gen nearly full and eden
-   nearly full at once. This favours D1 on Parallel. The exploratory BREAKER-at-H arm (§4.2: limit 0.95 × H on H-B8
-   and the combined attack, ×3 each) is reported next to it, so the paper can show how BREAKER does with a limit
-   sized from the old generation as well.
+   nearly full at once. This favours D1 on Parallel. The exploratory BREAKER-at-H arm (§4.2: limit 0.95 × H on
+   H-B8, the combined attack and the NM large legitimate request, ×3 each) is reported next to it, so the paper can
+   show how BREAKER does with a limit sized from the old generation, and whether it then over-refuses.
 2. **A2 lowered B after a D1 smoke failed.** The v4 smoke at N = 296,060 (F1 B) ran out of memory; A2 then sized B
    from H, and the A2 smoke at the same N refused at the join step with no OOM. H is a constant the JVM reports;
    nothing was fitted.

@@ -466,6 +466,8 @@
 
 - 2026-12-17：owner 同意在签 F2 前加一个探索组（只报告、不打分）：熔断器上限改为 0.95 × H（H 为 A2 的老年代容量），在 H-B8 单独 case 和组合攻击（s'）上各 ×3，回应"熔断器在 Parallel 下是弱对手"。不改冻结的账本库：库中熔断器上限为 0.95 × `a18.xmx`，探索组用 `A18_XMX=1431830528`（即 `-Da18.xmx`，`-Xmx2g` 不变），上限 1,360,239,001 B；该参数在熔断器模式下别无他用。脚本 `f2/queue-explore-adaptive.sh brkh`（固定 pc91，需 F2-SIGNED），F2 包 §4.2、§6、§7 第 13 项、§8、§9 第 1 项更新；`budget.py` 逐字节复现 `budget.json`。正式计划改为 101 次、约 26.3 节点小时。注意：库的熔断器比较的是整个堆的已用量（含新生代），上限按老年代设，正常负载下可能因新生代垃圾误拒，结果需连同误拒一起报告。违规如实记录：agent 在 pc91 的节点锁由 A11 会话持有时（B10，自 18:26）向本项自己的目录复制了一个脚本；本会话此前也在 pc82 锁由 A11 持有时复制过 `queue-counted.sh`。两次都只复制文件，未启动进程，未碰对方运行。/ BREAKER-at-H exploratory arm added via -Da18.xmx (no library change); plan 101 runs, ~26.3 node-h; two file copies under another session's node lock disclosed.
 
+- 2026-12-17：owner 同意在按 H 设限的熔断器下加"大的合法请求"×3（向 NM 发一个完整 128 MiB 帧，只报告不打分），用来看这个熔断器是不是靠误拒才防住；并入 `queue-explore-adaptive.sh brkh`（pc91，需 F2-SIGNED）。按 H 设限的熔断器探索组共 9 次、约 2.8 节点小时，正式计划共 104 次、约 27.3 节点小时。`budget.py` 逐字节复现 `budget.json`。agent 列出签字要冻结的全部文件哈希，并指出 DESIGN-v3 §7 的分析工具（`fingerprint.py`、`decide.py`、`overhead.py` 等）尚未编写；签字前请 owner 定这些工具何时冻结。/ Large legitimate request added to the BREAKER-at-H arm (plan 104 runs, ~27.3 node-h); analysis tools not yet written, owner to decide when they are frozen.
+
 ---
 
 ## A19
