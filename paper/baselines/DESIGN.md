@@ -439,7 +439,8 @@ The owner reviewed Amendments 6–8 on 2026-12-17 and agreed to them as written.
     - **Before the paper text (owner, 2026-12-18; no new runs):**
       - every extension recall is also given in root-cause groups (§2: recall counts groups);
       - all BL1 costs are priced with `paper/model-cost/model-cost.py`'s table; the CLI's own `total_cost_usd`
-        (quoted in `results/bl1.md`) is about 40% higher and is shown beside it only;
+        (quoted in `results/bl1.md`) is about 40% higher and is shown beside it only [corrected in Amendment 12:
+        the gap was an undercount in how the run transcripts were read; the two agree];
       - `results/bl1-cost.md` adds stages 1+2 per true positive on both sides (pipeline: the phase-2 cases with both
         stages in its transcripts, `results/pipeline-p2-cost-per-case.csv`);
       - `tools/bl1_warned.py` (post-hoc, descriptive) splits BL1 recall by whether the source itself ties the
@@ -484,6 +485,16 @@ The owner reviewed Amendments 6–8 on 2026-12-17 and agreed to them as written.
       draw (r1–r3, E, B, and D if scored), 10 each of final M, P and N. The owner rules each blind (claim text, the
       system's reference rows and case files; no AI ruling shown) on a sheet in `results/human-audit/`. Reported:
       agreement and Cohen κ on the ruling, and agreement on matched rows for M.
+    - **Cost correction (2026-12-18, found during the dummy-tree check, before any BL1-d result).** A `claude -p`
+      stream-json transcript repeats each message's start-of-stream usage (output tokens of the first block only)
+      and leaves out most sub-agent calls, so `bl1_cost.usd_of()` undercounted every sandbox run (dummy tree:
+      $0.08 against $0.47). It now prices the result event's `modelUsage` (the CLI's per-model token totals, with
+      the 5-minute / 1-hour cache-write split, sub-agents included) through `model-cost.py`'s own `price_usage()`;
+      on all 41 runs so far this equals the CLI's `total_cost_usd` to the cent, so the "about 40% higher" of
+      Amendment 11 was this undercount, not a different price table. Session JSONL transcripts (the pipeline,
+      verification and adjudication sub-agents) carry full usage per call and are unchanged. Regenerated:
+      `results/bl1-cost.md`, `results/bl1-ext.md` (saturation USD axis, cost table), `results/bl1-extra.md`. BL1
+      search costs about $0.46 per run (r1–r3), not $0.33; no recall, ruling or pipeline figure changes.
     - **Whatever the outcome**, (a)–(c) are reported; r1–r10, BL1-b and their scores do not change. Results go to
       `results/bl1-deep.md`, `results/scope-screen.md`, `results/human-audit.md`.
 
@@ -528,4 +539,5 @@ Changed or added by amendment (§9):
 | `prompts/BL1D-PROMPT.txt` | `25ed5bf3482cc48b645e3f515926152937abe6bfad0209e2bc165b7582e5ce40` | 12 |
 | `tools/sandbox-run-deep.sh` | `913258d836b89b4cf3b65860bec70e34346bc9f0a318d2100833e67b149721ab` | 12 |
 | `tools/audit_deep.py` | `8e660678f857cd8db4a73bd5ab3dc293cbd044386861b8227d625ebf3bd9bfb1` | 12 (dummy-tree check) |
+| `tools/bl1_cost.py` | `dfe4eae29054c311781c6f799d3265851a2dbd7d9f651ee2a74a2d1147863600` | 12 (cost correction: run transcripts priced from `modelUsage`) |
 | `tools/bl1_extra.py` | `66279b9c3e8730c392e5e279cfcfef8c631cccf29cdfeae3fce2b3b24f0ad785` | 11 (no-run analyses) |

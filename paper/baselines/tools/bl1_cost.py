@@ -39,9 +39,43 @@ GROUPS = [  # (label, regex on the description, user cost?)
 ]
 
 
+def model_usage(path):
+    """The `modelUsage` of a `claude -p` stream-json transcript's result event, or None (a session JSONL)."""
+    mu = None
+    with open(path, encoding='utf-8', errors='replace') as fh:
+        for line in fh:
+            if '"type":"result"' in line:
+                try:
+                    mu = json.loads(line).get('modelUsage') or mu
+                except ValueError:
+                    pass
+    return mu
+
+
 def usd_of(path):
-    acc = mc.read_transcript(path, False)[0]
-    return acc.usd
+    """USD at model-cost.py's price table.
+
+    A stream-json run transcript (sandbox runs) repeats each message's start-of-stream usage (output tokens of the
+    first block only) and leaves out most sub-agent calls, so it is priced from its result event's `modelUsage`, the
+    CLI's own per-model token totals (sub-agents included), through model-cost.py's price_usage(). A session JSONL
+    (pipeline, verification and adjudication sub-agents) has full usage per call and goes through read_transcript().
+    Corrected 2026-12-18 (DESIGN §9, Amendment 12, cost correction)."""
+    mu = model_usage(path)
+    if mu is None:
+        return mc.read_transcript(path, False)[0].usd
+    usd = 0.0
+    for model, v in mu.items():
+        u = dict(input_tokens=v.get('inputTokens', 0), output_tokens=v.get('outputTokens', 0),
+                 cache_read_input_tokens=v.get('cacheReadInputTokens', 0),
+                 cache_creation_input_tokens=v.get('cacheCreationInputTokens', 0),
+                 cache_creation=dict(ephemeral_5m_input_tokens=v.get('cacheCreationEphemeral5mInputTokens', 0),
+                                     ephemeral_1h_input_tokens=v.get('cacheCreationEphemeral1hInputTokens', 0)),
+                 server_tool_use=dict(web_search_requests=v.get('webSearchRequests', 0)))
+        x, _ = mc.price_usage(model, u)
+        if x is None:
+            raise SystemExit(f'{path}: no price for {model}')
+        usd += x
+    return usd
 
 
 def run_usd(path):

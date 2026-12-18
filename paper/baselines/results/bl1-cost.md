@@ -19,7 +19,7 @@ Notional USD at the API list price of `paper/model-cost/model-cost.py` (one pric
 |---|---|---|
 | 1 design | 2.73 (6) | 7.31 (3) / 6.54 (8) / 6.20 (11) |
 | 2 run / verification | 25.28 (3) | 14.09 (3) / 38.39 (15) / 35.74 (12) |
-| Lead finding | 0.33 per run (9 runs; a run covers a whole system) | the pipeline's phase 1 (not comparable per case: it reads every case file; HBase P1 stages 3+4 median 12.02 per phase-1 case) |
+| Lead finding | 0.46 per run (9 runs; a run covers a whole system) | the pipeline's phase 1 (not comparable per case: it reads every case file; HBase P1 stages 3+4 median 12.02 per phase-1 case) |
 
 ## Stages 1+2 per true positive, both sides
 
@@ -34,11 +34,11 @@ The pipeline's cases came through its phase 1, which already ran each constraint
 
 | Item | USD |
 |---|---|
-| Search, r1–r3 (9 runs) | 3.00 |
+| Search, r1–r3 (9 runs) | 4.15 |
 | Verification of the sample (stage 1 for 6 cases, stage 2 for 3) | 92.20 |
-| Total | 95.20 |
+| Total | 96.35 |
 | True positives BL1 verified itself (R+) | 3 |
-| USD per true positive verified this way | 31.73 |
+| USD per true positive verified this way | 32.12 |
 
 The 27 R rows BL1 also matched were verified by the pipeline, not by BL1; a BL1 user would have to verify every claim this way. Adjudication is a cost of measuring BL1, not of using it.
 
@@ -48,9 +48,9 @@ BL1 search is priced from its transcripts with the same table; the CLI's own fig
 
 | Item | Transcripts | USD |
 |---|---|---|
-| BL1 search r1–r3 | 9 runs | 3.00 (the CLI's own `total_cost_usd`: 4.15) |
-| BL1 search r4–r10 | 21 runs | 7.44 (the CLI's own `total_cost_usd`: 10.43) |
-| BL1 search BL1-b | 9 runs | 2.38 (the CLI's own `total_cost_usd`: 3.50) |
+| BL1 search r1–r3 | 9 runs | 4.15 (the CLI's own `total_cost_usd`: 4.15) |
+| BL1 search r4–r10 | 21 runs | 10.43 (the CLI's own `total_cost_usd`: 10.43) |
+| BL1 search BL1-b | 9 runs | 3.50 (the CLI's own `total_cost_usd`: 3.50) |
 | Verification stage 1 (design) | 6 | 16.36 |
 | Verification stage 2 (run) | 3 | 75.84 |
 | Adjudication r1–r3 | 9 | 21.55 |

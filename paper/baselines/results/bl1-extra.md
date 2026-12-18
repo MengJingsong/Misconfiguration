@@ -44,9 +44,9 @@ BL1 runs priced with `paper/model-cost/model-cost.py`'s table, the same table as
 
 | System | BL1: 3 runs, USD | BL1: wall s per run (mean) | BL1: USD per matched R row |
 |---|---|---|---|
-| cassandra | 0.76 | 49 | 0.05 |
-| hadoop | 0.96 | 65 | 0.24 |
-| hbase | 1.28 | 58 | 0.14 |
+| cassandra | 1.08 | 49 | 0.08 |
+| hadoop | 1.41 | 65 | 0.35 |
+| hbase | 1.66 | 58 | 0.18 |
 
 Pipeline (from `paper/model-cost/model-cost.py`, transcripts 2026-12-07 to the cut-off 2026-12-10T07:28:00Z; earlier sessions are not on this node, so this covers the later stages only):
 
