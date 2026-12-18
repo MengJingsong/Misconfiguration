@@ -1,0 +1,15 @@
+{
+ "_comment": "Frozen endpoint definitions (DESIGN 7 names cases.yaml; JSON is used because the scripts are standard-library only). DESIGN 5.1: E = the case's frozen endpoint reached (OOM, ExitUtil.terminate, halt, hprof creation, process exit). The Hadoop NodeManager entries follow f2/queue-counted.sh ep() (OutOfMemoryError in logs/nm.log or nm.out; NM exited before cluster_stop; an hprof in the run directory) plus the ExitUtil terminate/halt lines named in DESIGN 5.1. The ledger's diagnostic dump (DIAG_HPROF) is not an endpoint (QUESTIONS.md Q18).",
+ "hadoop-nm": {
+  "log_files": ["nm.log", "nm.out"],
+  "log_patterns": {
+   "oom": "OutOfMemoryError",
+   "exitutil_terminate": "ExitUtil: Exiting with status",
+   "exitutil_halt": "ExitUtil: Halt with status"
+  },
+  "process_exit": "nm.exit written before the cluster_stop line 'victim NM=', or endpoint.txt 'victim NM=exited'",
+  "hprof_glob": "*.hprof",
+  "hprof_not_endpoint": ["diag-0.9B.hprof"],
+  "nm_log_utc_offset": "+0000"
+ }
+}

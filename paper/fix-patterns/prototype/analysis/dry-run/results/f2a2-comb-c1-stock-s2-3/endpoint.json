@@ -1,0 +1,46 @@
+{
+ "E": true,
+ "evidence": [
+  {
+   "detail": "java.lang.OutOfMemoryError: Java heap space",
+   "kind": "oom",
+   "source": "endpoint.txt nm.log section"
+  },
+  {
+   "detail": "2026-12-17 21:19:07,970 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!",
+   "kind": "exitutil_terminate",
+   "source": "endpoint.txt"
+  },
+  {
+   "detail": "victim NM=exited",
+   "kind": "process_exit",
+   "source": "endpoint.txt"
+  },
+  {
+   "detail": "victim NM=exited exit=1 1797542498502; ledger: ",
+   "kind": "process_exit",
+   "source": "run.log"
+  },
+  {
+   "detail": "exit=1 before cluster_stop",
+   "kind": "process_exit",
+   "source": "nm.exit"
+  }
+ ],
+ "kinds": [
+  "exitutil_terminate",
+  "oom",
+  "process_exit"
+ ],
+ "notes": [],
+ "rule": "DESIGN 5.1 E; cases.json hadoop-nm",
+ "run": "f2a2-comb-c1-stock-s2-3",
+ "script": "endpoint.py",
+ "sources": [
+  "endpoint.txt (fallback: harness summary of nm.log; nm.out section is the first 30 lines)"
+ ],
+ "status": "measured",
+ "t_endpoint": 1797542347.965,
+ "t_endpoint_source": "nm.log log time",
+ "t_endpoint_unknown": false
+}

@@ -1,0 +1,43 @@
+{
+ "_comment": "Frozen holder-fingerprint specs per site family for fingerprint.py (DESIGN 5.1 'Holder fingerprint', F2-PACKAGE 3 'Diagnostic fingerprint runs'). The holder bytes of a family = the union of the objects reached from its roots, following references only into the listed classes (and into primitive arrays), minus the excluded fields; attach entries add the shallow size of objects of a class whose given field points at an object already reached. Classes and fields are those of the Hadoop 3.4.2 sources and the v6 hooks (IMPL-NOTES 2, 11): IndexCache.cache is a ConcurrentHashMap<String, IndexInformation> (ledger modes store IndexCache$A18IndexInformation), IndexCache.queue a LinkedBlockingQueue<String>, SpillRecord holds buf (ByteBuffer) and entries (LongBuffer), Server$Connection holds the frame in field data (ByteBuffer). delta_path: the delta of the pass rule in budget.json (QUESTIONS.md Q19). array_fingerprints: counts of arrays of the given type and length over the whole dump (reported, the case-style array-size fingerprint).",
+ "H-B8": {
+  "roots": [{"class": "java.util.concurrent.ConcurrentHashMap$Node",
+             "field_is": {"val": ["org.apache.hadoop.mapred.IndexCache$A18IndexInformation",
+                                  "org.apache.hadoop.mapred.IndexCache$IndexInformation"]}}],
+  "count_roots": true,
+  "follow_classes": ["java.lang.String",
+                     "org.apache.hadoop.mapred.IndexCache$A18IndexInformation",
+                     "org.apache.hadoop.mapred.IndexCache$IndexInformation",
+                     "org.apache.hadoop.mapred.SpillRecord",
+                     "java.nio.HeapByteBuffer",
+                     "java.nio.ByteBufferAsLongBufferB",
+                     "java.nio.ByteBufferAsLongBufferL",
+                     "java.nio.HeapLongBuffer"],
+  "exclude_fields": ["next"],
+  "attach": [{"class": "java.util.concurrent.LinkedBlockingQueue$Node", "field": "item"}],
+  "array_fingerprints": [{"type": "char[]", "min_len": 1000}],
+  "delta_path": ["cases", "H-B8", "delta"]
+ },
+ "H-B13": {
+  "roots": [{"class": "org.apache.hadoop.fs.RawLocalFileSystem$DeprecatedRawLocalFileStatus"}],
+  "count_roots": true,
+  "follow_classes": ["org.apache.hadoop.fs.Path", "java.net.URI", "java.lang.String",
+                     "org.apache.hadoop.fs.permission.FsPermission",
+                     "org.apache.hadoop.fs.RawLocalFileSystem$DeprecatedRawLocalFileStatus",
+                     "org.apache.hadoop.fs.FileStatus", "org.apache.hadoop.fs.LocatedFileStatus"],
+  "exclude_fields": [],
+  "attach": [],
+  "array_fingerprints": [{"type": "char[]", "min_len": 1000000}],
+  "delta_path": ["cases", "H-B13", "delta"]
+ },
+ "H-C1": {
+  "roots": [{"class": "org.apache.hadoop.ipc.Server$Connection"}],
+  "count_roots": false,
+  "root_fields": ["data"],
+  "follow_classes": ["java.nio.HeapByteBuffer"],
+  "exclude_fields": [],
+  "attach": [],
+  "array_fingerprints": [{"type": "byte[]", "min_len": 134217728}],
+  "delta_path": ["delta_combined_h8_c1"]
+ }
+}

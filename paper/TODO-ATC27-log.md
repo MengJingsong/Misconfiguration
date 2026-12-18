@@ -470,6 +470,8 @@
 
 - 2026-12-17：owner 定分析工具的冻结方式：现在就编写 DESIGN-v3 §7 的分析脚本（`endpoint`、`probe`、`load`、`goodput`、`held`、`drift`、`fingerprint`、`refusals`、`gccost`、`decide`；`overhead` 留到开销测试前）。若工具先完成，则冻结后再签 F2；若节点先空出来，则先签字开跑，运行时只检查运行是否正常，工具在算出任何打分结果之前冻结哈希并提交。偏离如实记录：DESIGN-v3 §7 原定这些脚本在 F1 冻结、并在已存档的 STOCK 日志上试跑，实际 F1 只冻结了账本库和推导工具，分析脚本当时没有编写。脚本按设计文字实现，有歧义的地方列给 owner 定。/ Owner: write the analysis scripts now; freeze them before F2 sign-off, or, if nodes free first, sign and freeze them before any scored result is computed. Deviation: DESIGN-v3 §7 had them frozen at F1; they were not written then.
 
+- 2026-12-17：分析脚本草稿完成（`paper/fix-patterns/prototype/analysis/`，未冻结）：DESIGN-v3 §7 中 Hadoop 需要的 endpoint、probe、load、goodput、held（Parallel）、drift、fingerprint、refusals（含 M2 淘汰拆分，调用已冻结的 `a18-summary.py`）、gccost、decide，以及 pipeline；单元测试 64 个全部通过；在 78 个已存档运行上试跑，格式能读通，但存档副本缺 GC 日志和堆转储，持有量检查和指纹检查没有在真实数据上试过。规则按原文实现，31 处歧义列在 `analysis/QUESTIONS.md`，交 owner 定；试跑未改动任何规则。/ Analysis scripts drafted (64 tests pass; dry run on 78 filed runs; GC logs and dumps missing from the filed copies); 31 readings for the owner in QUESTIONS.md.
+
 ---
 
 ## A19
