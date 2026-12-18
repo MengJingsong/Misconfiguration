@@ -581,6 +581,13 @@ The owner reviewed Amendments 6–8 on 2026-12-17 and agreed to them as written.
       share of M pairs rated no per kit. The pipeline's true positives are not rated (they are verified by runs).
       Kit, key and ratings are copied to `results/mech/`.
     - The human audit (Amendment 12 (c)) is unchanged; its M rulings are not used to tune this rating.
+    - **Outcome (2026-12-18).** Eight raters (two per system, a3 on Cassandra 15 and Hadoop 4 differing pairs; HBase
+      none), USD 12.67. Agreement a1/a2 91 / 91 / 100 %, κ 0.85 / 0.84 / 1.00 (the HBase raters' evidence texts all
+      differ; each read only its own directory). Cassandra a1 and a2 read each case file's title and Summary, not
+      the whole file (the brief says "read the case file first"); the a3 raters read the case files in full.
+      Recall in groups, M / M + yes / M + yes or partly: r1–r3 27 / 1 / 4 of 79; r1–r10 32 / 2 / 7; BL1-b 15 / 6 /
+      14; BL1-d 66 / 4 / 21; all kits 70 / 10 / 33. Share of M pairs rated no: r1–r3 84 %, E 58 %, BL1-b 11 %,
+      BL1-d 79 %. Report `results/bl1-mechanism.md`; kit pairs, key and ratings in `results/mech/`.
 
 ## 10. Frozen files (sha256, 2026-12-17)
 
