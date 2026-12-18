@@ -40,11 +40,13 @@ Each column scores every claim with one adjudicator's own rulings; "final" is th
 
 ## Cost (notional USD at API list price)
 
+BL1 runs priced with `paper/model-cost/model-cost.py`'s table, the same table as the pipeline below and `results/bl1-cost.md` (the CLI's own `total_cost_usd`, quoted in `results/bl1.md`, is about 40% higher).
+
 | System | BL1: 3 runs, USD | BL1: wall s per run (mean) | BL1: USD per matched R row |
 |---|---|---|---|
-| cassandra | 1.08 | 49 | 0.08 |
-| hadoop | 1.41 | 65 | 0.35 |
-| hbase | 1.66 | 58 | 0.18 |
+| cassandra | 0.76 | 49 | 0.05 |
+| hadoop | 0.96 | 65 | 0.24 |
+| hbase | 1.28 | 58 | 0.14 |
 
 Pipeline (from `paper/model-cost/model-cost.py`, transcripts 2026-12-07 to the cut-off 2026-12-10T07:28:00Z; earlier sessions are not on this node, so this covers the later stages only):
 

@@ -15,26 +15,27 @@ E = replicas r4–r10 with the original prompt and brief; B = BL1-b, the "code p
 
 ## Saturation: expected union recall over k of the 10 original-prompt runs
 
-For each k, the mean over all k-subsets of r1–r10 of the union of matched R rows, per system and pooled; USD is k times the mean cost of one run on each of the three systems.
+For each k, the mean over all k-subsets of r1–r10 of the union of matched R rows, per system and pooled, counted in cases and in root-cause groups (DESIGN §2: recall counts groups); USD is k times the mean cost of one run on each of the three systems, priced with `paper/model-cost/model-cost.py`'s table (as `results/bl1-cost.md`).
 
-| k | Cassandra | Hadoop | HBase | All (of 85) | Cumulative USD (3 systems) |
-|---|---|---|---|---|---|
-| 1 | 5.9/55 | 2.4/19 | 6.3/11 | 14.6 (17%) | 1.46 |
-| 2 | 8.2/55 | 3.5/19 | 8.0/11 | 19.6 (23%) | 2.92 |
-| 3 | 9.7/55 | 4.3/19 | 8.6/11 | 22.6 (27%) | 4.37 |
-| 4 | 11.0/55 | 4.9/19 | 8.8/11 | 24.8 (29%) | 5.83 |
-| 5 | 12.3/55 | 5.4/19 | 8.9/11 | 26.6 (31%) | 7.29 |
-| 6 | 13.5/55 | 5.7/19 | 9.0/11 | 28.1 (33%) | 8.75 |
-| 7 | 14.6/55 | 5.8/19 | 9.0/11 | 29.5 (35%) | 10.20 |
-| 8 | 15.8/55 | 6.0/19 | 9.0/11 | 30.7 (36%) | 11.66 |
-| 9 | 16.9/55 | 6.0/19 | 9.0/11 | 31.9 (38%) | 13.12 |
-| 10 | 18.0/55 | 6.0/19 | 9.0/11 | 33.0 (39%) | 14.58 |
+| k | Cassandra | Hadoop | HBase | All cases (of 85) | All groups (of 79) | Cumulative USD (3 systems) |
+|---|---|---|---|---|---|---|
+| 1 | 5.9/55 | 2.4/19 | 6.3/11 | 14.6 (17%) | 14.4 (18%) | 1.04 |
+| 2 | 8.2/55 | 3.5/19 | 8.0/11 | 19.6 (23%) | 19.2 (24%) | 2.09 |
+| 3 | 9.7/55 | 4.3/19 | 8.6/11 | 22.6 (27%) | 22.1 (28%) | 3.13 |
+| 4 | 11.0/55 | 4.9/19 | 8.8/11 | 24.8 (29%) | 24.1 (31%) | 4.18 |
+| 5 | 12.3/55 | 5.4/19 | 8.9/11 | 26.6 (31%) | 25.8 (33%) | 5.22 |
+| 6 | 13.5/55 | 5.7/19 | 9.0/11 | 28.1 (33%) | 27.3 (34%) | 6.26 |
+| 7 | 14.6/55 | 5.8/19 | 9.0/11 | 29.5 (35%) | 28.6 (36%) | 7.31 |
+| 8 | 15.8/55 | 6.0/19 | 9.0/11 | 30.7 (36%) | 29.8 (38%) | 8.35 |
+| 9 | 16.9/55 | 6.0/19 | 9.0/11 | 31.9 (38%) | 30.9 (39%) | 9.40 |
+| 10 | 18.0/55 | 6.0/19 | 9.0/11 | 33.0 (39%) | 32.0 (41%) | 10.44 |
 
-| System | Matched R rows per run, r1…r10 | Union r1–r3 | Union r4–r10 | Union r1–r10 | Rows new in r4–r10 |
-|---|---|---|---|---|---|
-| cassandra | 13, 5, 3, 4, 6, 6, 5, 4, 6, 7 | 14/55 (25%) | 8/55 (15%) | 18/55 (33%) | B29, C8, R24, U9 |
-| hadoop | 3, 2, 3, 3, 1, 2, 1, 6, 2, 1 | 4/19 (21%) | 6/19 (32%) | 6/19 (32%) | B30, S1 |
-| hbase | 9, 7, 9, 9, 6, 6, 5, 7, 5, 0 | 9/11 (82%) | 9/11 (82%) | 9/11 (82%) | — |
+| System | Matched R rows per run, r1…r10 | Union r1–r3 | Union r4–r10 | Union r1–r10 | Groups r1–r3 / r4–r10 / r1–r10 | Rows new in r4–r10 |
+|---|---|---|---|---|---|---|
+| cassandra | 13, 5, 3, 4, 6, 6, 5, 4, 6, 7 | 14/55 (25%) | 8/55 (15%) | 18/55 (33%) | 14 / 8 / 18 of 51 | B29, C8, R24, U9 |
+| hadoop | 3, 2, 3, 3, 1, 2, 1, 6, 2, 1 | 4/19 (21%) | 6/19 (32%) | 6/19 (32%) | 4 / 5 / 5 of 17 | B30, S1 |
+| hbase | 9, 7, 9, 9, 6, 6, 5, 7, 5, 0 | 9/11 (82%) | 9/11 (82%) | 9/11 (82%) | 9 / 9 / 9 of 11 | — |
+| all | | 27/85 (32%) | 23/85 (27%) | 33/85 (39%) | 27 / 22 / 32 of 79 | |
 
 ## BL1-b ("code paths" prompt) vs r1–r3
 
@@ -46,6 +47,7 @@ Holder rule: M by the held memory and a location on the row's path (ADJ-BRIEF-B)
 | hadoop | 4/19 (21%) | 1, 0, 2 | 2/19 (11%) | 1/19 (5%) | 5/19 (26%) |
 | hbase | 9/11 (82%) | 1, 0, 0 | 1/11 (9%) | 1/11 (9%) | 10/11 (91%) |
 | all | 27/85 (32%) | | 16/85 (19%) | 6/85 (7%) | 37/85 (44%) |
+| all, groups | 27/79 (34%) | | 15/79 (19%) | 6/79 (8%) | 36/79 (46%) |
 
 ## Adjudicator sensitivity (recall vs R, all systems)
 
@@ -53,10 +55,20 @@ Each column scores every claim with one adjudicator's own rulings (r1–r3 from 
 
 | Set | final | a1 only | a2 only |
 |---|---|---|---|
-| r4–r10 union | 23/85 (27%) | 30/85 (35%) | 21/85 (25%) |
-| r1–r10 union | 33/85 (39%) | 33/85 (39%) | 29/85 (34%) |
-| BL1-b union (holder) | 16/85 (19%) | 17/85 (20%) | 14/85 (16%) |
-| BL1-b union (original rule) | 6/85 (7%) | 8/85 (9%) | 5/85 (6%) |
+| r4–r10 union | 23/85 · 22/79 groups | 30/85 · 28/79 groups | 21/85 · 20/79 groups |
+| r1–r10 union | 33/85 · 32/79 groups | 33/85 · 31/79 groups | 29/85 · 28/79 groups |
+| BL1-b union (holder) | 16/85 · 15/79 groups | 17/85 · 16/79 groups | 14/85 · 13/79 groups |
+| BL1-b union (original rule) | 6/85 · 6/79 groups | 8/85 · 8/79 groups | 5/85 · 5/79 groups |
+
+## Matched R rows by JIRA label (stage 3-a)
+
+"known" = the 3-a label starts with `known` (known-open, known-fixed, known-wontfix / by design), as in `results/bl1.md`.
+
+| Set | known matched | new matched | R known | R new |
+|---|---|---|---|---|
+| r1–r3 union | 17/48 (35%) | 10/37 (27%) | 48 | 37 |
+| r1–r10 union | 21/48 (44%) | 12/37 (32%) | 48 | 37 |
+| BL1-b union (holder) | 10/48 (21%) | 6/37 (16%) | 48 | 37 |
 
 ## Recall per mechanism class (all systems)
 
@@ -86,11 +98,13 @@ New P claims are not verified (Amendment 11). A P claim with the same constraint
 
 ## Cost
 
-| Runs | Runs counted | USD total | USD per run (mean) | Wall s per run (mean) |
-|---|---|---|---|---|
-| r1–r3 | 9 | 4.15 | 0.46 | 57 |
-| r4–r10 | 21 | 10.43 | 0.50 | 79 |
-| BL1-b | 9 | 3.50 | 0.39 | 68 |
+USD priced with `paper/model-cost/model-cost.py`'s table (as `results/bl1-cost.md`); the CLI's own `total_cost_usd` beside it.
+
+| Runs | Runs counted | USD total | USD per run (mean) | CLI `total_cost_usd` | Wall s per run (mean) |
+|---|---|---|---|---|---|
+| r1–r3 | 9 | 3.00 | 0.33 | 4.15 | 57 |
+| r4–r10 | 21 | 7.44 | 0.35 | 10.43 | 79 |
+| BL1-b | 9 | 2.38 | 0.26 | 3.50 | 68 |
 
 ## Hand exclusions (Amendment 11)
 

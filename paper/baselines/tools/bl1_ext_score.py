@@ -20,7 +20,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from bl1_score import SYSTEMS, kappa, key, pct, run_cost  # noqa: E402
+from bl1_score import SYSTEMS, kappa, key, known, pct, run_cost  # noqa: E402
+from bl1_cost import usd_of  # noqa: E402
 
 E_TAGS = [f'r{k}' for k in range(4, 11)]
 B_TAGS = ['b1', 'b2', 'b3']
@@ -131,6 +132,10 @@ def main(ref_csv, base_rulings, claims_dir, sample_csv, runs_dir, e_claims, e_ad
     ref = list(csv.DictReader(open(ref_csv, encoding='utf-8')))
     R = {(r['system'], r['case']): r for r in ref if r['set'] == 'R'}
     nR = {s: sum(1 for k in R if k[0] == s) for s in SYSTEMS}
+    nG = {s: len({r['group'] for k, r in R.items() if k[0] == s}) for s in SYSTEMS}
+    NG = sum(nG.values())
+    def G(s, cases):
+        return {R[(s, c)]['group'] for c in cases}
     base = list(csv.DictReader(open(base_rulings, encoding='utf-8')))
     erows, eag = adjudicate('E', e_claims, e_adj, ref)
     brows, bag = adjudicate('B', b_claims, b_adj, ref)
@@ -156,30 +161,40 @@ def main(ref_csv, base_rulings, claims_dir, sample_csv, runs_dir, e_claims, e_ad
     for s in SYSTEMS:
         for r in reps:
             name = f'{s}-r{r}' if r.isdigit() else f'{s}-{r}'
-            c = run_cost(os.path.join(runs_dir, name, 'transcript.jsonl'))
-            usd[(s, r)] = c['usd'] if c else 0.0
+            usd[(s, r)] = usd_of(os.path.join(runs_dir, name, 'transcript.jsonl'))
     md += ['', '## Saturation: expected union recall over k of the 10 original-prompt runs', '',
            'For each k, the mean over all k-subsets of r1–r10 of the union of matched R rows, per system and '
-           'pooled; USD is k times the mean cost of one run on each of the three systems.', '',
-           '| k | Cassandra | Hadoop | HBase | All (of 85) | Cumulative USD (3 systems) |', '|---|---|---|---|---|---|']
+           'pooled, counted in cases and in root-cause groups (DESIGN §2: recall counts groups); USD is k times the '
+           'mean cost of one run on each of the three systems, priced with `paper/model-cost/model-cost.py`\'s table '
+           '(as `results/bl1-cost.md`).', '',
+           f'| k | Cassandra | Hadoop | HBase | All cases (of 85) | All groups (of {NG}) | Cumulative USD (3 systems) |',
+           '|---|---|---|---|---|---|---|']
     mean_run = sum(usd.values()) / len(reps)
     for k in range(1, 11):
-        cells, tot = [], 0.0
+        cells, tot, totg = [], 0.0, 0.0
         for s in SYSTEMS:
             e = expected_union([rep_set(s, r) for r in reps], k)
+            totg += expected_union([G(s, rep_set(s, r)) for r in reps], k)
             tot += e
             cells.append(f'{e:.1f}/{nR[s]}')
-        md.append(f'| {k} | ' + ' | '.join(cells) + f' | {tot:.1f} ({100 * tot / 85:.0f}%) | {k * mean_run:.2f} |')
+        md.append(f'| {k} | ' + ' | '.join(cells) + f' | {tot:.1f} ({100 * tot / 85:.0f}%) | '
+                  f'{totg:.1f} ({100 * totg / NG:.0f}%) | {k * mean_run:.2f} |')
     md += ['', '| System | Matched R rows per run, r1…r10 | Union r1–r3 | Union r4–r10 | Union r1–r10 | '
-           'Rows new in r4–r10 |', '|---|---|---|---|---|---|']
+           'Groups r1–r3 / r4–r10 / r1–r10 | Rows new in r4–r10 |', '|---|---|---|---|---|---|---|']
     allnew = []
+    gt = collections.Counter()
     for s in SYSTEMS:
         u3 = set().union(*(rep_set(s, r) for r in reps[:3]))
         u10 = set().union(*(rep_set(s, r) for r in reps))
         allnew += [(s, c) for c in sorted(u10 - u3)]
         u47 = set().union(*(rep_set(s, r) for r in reps[3:]))
+        g3, g47, g10 = len(G(s, u3)), len(G(s, u47)), len(G(s, u10))
+        gt.update(c3=len(u3), c47=len(u47), c10=len(u10), g3=g3, g47=g47, g10=g10)
         md.append(f'| {s} | {", ".join(str(len(rep_set(s, r))) for r in reps)} | {pct(len(u3), nR[s])} | '
-                  f'{pct(len(u47), nR[s])} | {pct(len(u10), nR[s])} | {", ".join(sorted(u10 - u3)) or "—"} |')
+                  f'{pct(len(u47), nR[s])} | {pct(len(u10), nR[s])} | {g3} / {g47} / {g10} of {nG[s]} | '
+                  f'{", ".join(sorted(u10 - u3)) or "—"} |')
+    md.append(f'| all | | {pct(gt["c3"], 85)} | {pct(gt["c47"], 85)} | {pct(gt["c10"], 85)} | '
+              f'{gt["g3"]} / {gt["g47"]} / {gt["g10"]} of {NG} | |')
 
     # (a) BL1-b
     m_b, m_bs = matched(brows), matched(brows, strict=True)
@@ -193,11 +208,14 @@ def main(ref_csv, base_rulings, claims_dir, sample_csv, runs_dir, e_claims, e_ad
         u3 = set().union(*(rep_set(s, r) for r in reps[:3]))
         ub = set().union(*(m_b.get((s, t), set()) for t in B_TAGS))
         ubs = set().union(*(m_bs.get((s, t), set()) for t in B_TAGS))
-        tot.update(R=nR[s], u3=len(u3), ub=len(ub), ubs=len(ubs), both=len(u3 | ub))
+        tot.update(R=nR[s], u3=len(u3), ub=len(ub), ubs=len(ubs), both=len(u3 | ub), G=nG[s], g3=len(G(s, u3)),
+                   gb=len(G(s, ub)), gbs=len(G(s, ubs)), gboth=len(G(s, u3 | ub)))
         md.append(f'| {s} | {pct(len(u3), nR[s])} | {", ".join(str(len(m_b.get((s, t), set()))) for t in B_TAGS)} | '
                   f'{pct(len(ub), nR[s])} | {pct(len(ubs), nR[s])} | {pct(len(u3 | ub), nR[s])} |')
     md.append(f'| all | {pct(tot["u3"], tot["R"])} | | {pct(tot["ub"], tot["R"])} | {pct(tot["ubs"], tot["R"])} | '
               f'{pct(tot["both"], tot["R"])} |')
+    md.append(f'| all, groups | {pct(tot["g3"], tot["G"])} | | {pct(tot["gb"], tot["G"])} | '
+              f'{pct(tot["gbs"], tot["G"])} | {pct(tot["gboth"], tot["G"])} |')
 
     # adjudicator sensitivity: every kit scored with one adjudicator's own rulings
     base_adj = os.path.join(os.path.dirname(base_rulings), 'adj')
@@ -207,7 +225,9 @@ def main(ref_csv, base_rulings, claims_dir, sample_csv, runs_dir, e_claims, e_ad
            'is the rule of Amendment 6.', '',
            '| Set | ' + ' | '.join(variants) + ' |', '|---|' + '---|' * len(variants)]
     def total(sets, tags):
-        return sum(len(set().union(*(sets.get((s, t), set()) for t in tags))) for s in SYSTEMS)
+        c = sum(len(set().union(*(sets.get((s, t), set()) for t in tags))) for s in SYSTEMS)
+        g = sum(len(G(s, set().union(*(sets.get((s, t), set()) for t in tags)))) for s in SYSTEMS)
+        return f'{c}/85 · {g}/{NG} groups'
     base_tags = ['r1', 'r2', 'r3']
     lines = {'r4–r10 union': [], 'r1–r10 union': [], 'BL1-b union (holder)': [], 'BL1-b union (original rule)': []}
     for name, who in variants.items():
@@ -224,11 +244,24 @@ def main(ref_csv, base_rulings, claims_dir, sample_csv, runs_dir, e_claims, e_ad
         for d in (e, b0):
             for k, v in d.items():
                 both[k] |= v
-        lines['r4–r10 union'].append(pct(total(e, E_TAGS), 85))
-        lines['r1–r10 union'].append(pct(total(both, base_tags + E_TAGS), 85))
-        lines['BL1-b union (holder)'].append(pct(total(bh, B_TAGS), 85))
-        lines['BL1-b union (original rule)'].append(pct(total(bs, B_TAGS), 85))
+        lines['r4–r10 union'].append(total(e, E_TAGS))
+        lines['r1–r10 union'].append(total(both, base_tags + E_TAGS))
+        lines['BL1-b union (holder)'].append(total(bh, B_TAGS))
+        lines['BL1-b union (original rule)'].append(total(bs, B_TAGS))
     md += [f'| {k} | ' + ' | '.join(v) + ' |' for k, v in lines.items()]
+
+    u3s = {s: set().union(*(rep_set(s, r) for r in reps[:3])) for s in SYSTEMS}
+    u10s = {s: set().union(*(rep_set(s, r) for r in reps)) for s in SYSTEMS}
+    ubs_ = {s: set().union(*(m_b.get((s, t), set()) for t in B_TAGS)) for s in SYSTEMS}
+    # known (3-a JIRA label) vs new, as results/bl1.md does for r1-r3
+    md += ['', '## Matched R rows by JIRA label (stage 3-a)', '',
+           '"known" = the 3-a label starts with `known` (known-open, known-fixed, known-wontfix / by design), as in '
+           '`results/bl1.md`.', '', '| Set | known matched | new matched | R known | R new |', '|---|---|---|---|---|']
+    Rk = sum(known(r['jira']) for r in R.values()); Rn = len(R) - Rk
+    for name, sets in (('r1–r3 union', {s: u3s[s] for s in SYSTEMS}), ('r1–r10 union', u10s), ('BL1-b union (holder)', ubs_)):
+        hits = [(s, c) for s in SYSTEMS for c in sets[s]]
+        k = sum(known(R[h]['jira']) for h in hits)
+        md.append(f'| {name} | {pct(k, Rk)} | {pct(len(hits) - k, Rn)} | {Rk} | {Rn} |')
 
     # per mechanism
     def by_mech(sets):
@@ -238,9 +271,6 @@ def main(ref_csv, base_rulings, claims_dir, sample_csv, runs_dir, e_claims, e_ad
             n[m] += 1
             c[m] += case in sets.get(s, set())
         return c, n
-    u3s = {s: set().union(*(rep_set(s, r) for r in reps[:3])) for s in SYSTEMS}
-    u10s = {s: set().union(*(rep_set(s, r) for r in reps)) for s in SYSTEMS}
-    ubs_ = {s: set().union(*(m_b.get((s, t), set()) for t in B_TAGS)) for s in SYSTEMS}
     ubss = {s: set().union(*(m_bs.get((s, t), set()) for t in B_TAGS)) for s in SYSTEMS}
     c3, n = by_mech(u3s); c10, _ = by_mech(u10s); cb, _ = by_mech(ubs_); cbs, _ = by_mech(ubss)
     md += ['', '## Recall per mechanism class (all systems)', '',
@@ -286,13 +316,17 @@ def main(ref_csv, base_rulings, claims_dir, sample_csv, runs_dir, e_claims, e_ad
         md += ['', '| Kit | System | Claim | V case | Verdict |', '|---|---|---|---|---|']
         md += [f'| {k} | {s} | {c} | {v} | {x} |' for k, s, c, v, x in inherit]
 
-    md += ['', '## Cost', '', '| Runs | Runs counted | USD total | USD per run (mean) | Wall s per run (mean) |',
-           '|---|---|---|---|---|']
+    md += ['', '## Cost', '', 'USD priced with `paper/model-cost/model-cost.py`\'s table (as `results/bl1-cost.md`); '
+           'the CLI\'s own `total_cost_usd` beside it.', '',
+           '| Runs | Runs counted | USD total | USD per run (mean) | CLI `total_cost_usd` | Wall s per run (mean) |',
+           '|---|---|---|---|---|---|']
     for label, tags in (('r1–r3', ['r1', 'r2', 'r3']), ('r4–r10', E_TAGS), ('BL1-b', B_TAGS)):
-        cs = [run_cost(os.path.join(runs_dir, f'{s}-{t}', 'transcript.jsonl')) for s in SYSTEMS for t in tags]
+        paths = [os.path.join(runs_dir, f'{s}-{t}', 'transcript.jsonl') for s in SYSTEMS for t in tags]
+        cs = [run_cost(x) for x in paths]
         cs = [c for c in cs if c]
-        md.append(f'| {label} | {len(cs)} | {sum(c["usd"] for c in cs):.2f} | '
-                  f'{sum(c["usd"] for c in cs) / len(cs):.2f} | {sum(c["sec"] for c in cs) / len(cs):.0f} |')
+        u = sum(usd_of(x) for x in paths)
+        md.append(f'| {label} | {len(cs)} | {u:.2f} | {u / len(cs):.2f} | {sum(c["usd"] for c in cs):.2f} | '
+                  f'{sum(c["sec"] for c in cs) / len(cs):.0f} |')
     import claims_ext
     md += ['', '## Hand exclusions (Amendment 11)', '',
            'Items left out of the claims because the answer says they are not part of its list (quoted in '

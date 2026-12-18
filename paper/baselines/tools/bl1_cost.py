@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """BL1 cost on the pipeline's basis (owner, 2026-12-17): the same price table and the same stage split.
 
-    bl1_cost.py <subagents-dir> <runs-dir> <verify/sample.csv> <model-cost.json> [--out results/bl1-cost.md]
+    bl1_cost.py <subagents-dir> <runs-dir> <verify/sample.csv> <model-cost.json> <p2-cases.csv> <reference.csv>
+                [--out results/bl1-cost.md]
+
+<p2-cases.csv> is model-cost.py's --cases-csv output, phase-2 rows (results/pipeline-p2-cost-per-case.csv); with
+<reference.csv> (R = the true positives at the freeze) it gives the pipeline's stage 1+2 cost per true positive.
 
 Also writes <out-stem>-transcripts.csv (one row per sub-agent transcript: id, description, USD).
 
@@ -20,6 +24,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+sys.dont_write_bytecode = True
 spec = importlib.util.spec_from_file_location('model_cost', os.path.join(REPO, 'paper', 'model-cost', 'model-cost.py'))
 mc = importlib.util.module_from_spec(spec); spec.loader.exec_module(mc)
 
@@ -50,7 +55,7 @@ def run_usd(path):
     return usd
 
 
-def main(sub_dir, runs_dir, sample_csv, mc_json, out_md):
+def main(sub_dir, runs_dir, sample_csv, mc_json, p2_csv, ref_csv, out_md):
     agents = []
     for f in sorted(os.listdir(sub_dir)):
         if not f.endswith('.meta.json'):
@@ -105,7 +110,22 @@ def main(sub_dir, runs_dir, sample_csv, mc_json, out_md):
            f'(not comparable per case: it reads every case file; HBase P1 stages 3+4 median '
            f'{[x for x in pipe["per_case_pipeline"] if x["phase"] == "P1"][0]["median_all_stages"]:.2f} per phase-1 '
            f'case) |']
+    R = {(r['system'], r['case']) for r in csv.DictReader(open(ref_csv, encoding='utf-8')) if r['set'] == 'R'}
+    pc = collections.defaultdict(dict)
+    for r in csv.DictReader(open(p2_csv, encoding='utf-8')):
+        pc[(r['system'], r['case'])][r['stage']] = float(r['usd'])
+    both = {k: v['1 design'] + v['2 verification'] for k, v in pc.items() if '1 design' in v and '2 verification' in v}
+    p_tp = sum(k in R for k in both)
     tot_v = sum(s1) + sum(s2)
+    md += ['', '## Stages 1+2 per true positive, both sides', '',
+           '| Side | Cases with stages 1 and 2 | True positives | USD, stages 1+2 | USD per true positive |',
+           '|---|---|---|---|---|',
+           f'| Pipeline phase 2 (cases with both stages in the transcripts) | {len(both)} | {p_tp} | '
+           f'{sum(both.values()):.2f} | {sum(both.values()) / p_tp:.2f} |',
+           f'| BL1 verification sample (stage 1 for all {len(s1)}, stage 2 for the {len(s2)} kept) | {len(s1)} | {tp} | '
+           f'{tot_v:.2f} | {tot_v / tp:.2f} |', '',
+           'The pipeline\'s cases came through its phase 1, which already ran each constraint (stage 4); the BL1 '
+           'sample came straight from claims, and 3 of 6 stopped at stage 1 (out of scope).']
     md += ['', '## What BL1 cost to reach its own verified results', '',
            '| Item | USD |', '|---|---|',
            f'| Search, r1–r3 (9 runs) | {search["r1–r3"]:.2f} |',

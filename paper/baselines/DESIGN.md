@@ -436,6 +436,16 @@ The owner reviewed Amendments 6–8 on 2026-12-17 and agreed to them as written.
       table, the verification sample's stage 1 and 2 beside the pipeline's phase-2 stages, and USD per true positive
       BL1 verified itself. A budget-matched agent baseline with run tools is **not** done (owner); the paper states
       it as a limit.
+    - **Before the paper text (owner, 2026-12-18; no new runs):**
+      - every extension recall is also given in root-cause groups (§2: recall counts groups);
+      - all BL1 costs are priced with `paper/model-cost/model-cost.py`'s table; the CLI's own `total_cost_usd`
+        (quoted in `results/bl1.md`) is about 40% higher and is shown beside it only;
+      - `results/bl1-cost.md` adds stages 1+2 per true positive on both sides (pipeline: the phase-2 cases with both
+        stages in its transcripts, `results/pipeline-p2-cost-per-case.csv`);
+      - `tools/bl1_warned.py` (post-hoc, descriptive) splits BL1 recall by whether the source itself ties the
+        constraint to OOM (fixed strict vocabulary; a broad one is kept for the record, not used), and quotes the
+        answers that describe their search as following OOM mentions;
+      - the known / new (3-a JIRA) split is extended to r1–r10 and BL1-b.
 
 ## 10. Frozen files (sha256, 2026-12-17)
 
@@ -471,4 +481,8 @@ Changed or added by amendment (§9):
 | `tools/bl1_ext_score.py` | `a3e485ecb05a5443a01e315785dfaaa6abd0347dcb46fd082a1c2aecc1b94fb9` | 11 |
 | `tools/bl1_ext_score.py` | `6524d6b7cd4a451945088d2e02ecda862e66ffc6def7e16c3c5bc428bfc5bb3f` | 11 (adjudicator sensitivity added) |
 | `tools/bl1_cost.py` | `66084e7af1bc2c430f8f0717afcb54be3f35057dc9ded4675b728916171f738a` | 11 (cost on the pipeline's basis) |
+| `tools/bl1_ext_score.py` | `87aef792f9b817b6c5e522c71fbe49c29398b2c7b5bdf576ef04aa719128f13f` | 11 (groups, shared price table, JIRA split; 2026-12-18) |
+| `tools/bl1_cost.py` | `006b96571d83993f53a7b431847beff3ad3186fd808f57ee48045b576e87fb79` | 11 (stages 1+2 per true positive; 2026-12-18) |
+| `tools/bl1_extra.py` | `4c946cb42b852c119c94d2127911a12929ed97d160e0f5d01b1b7ae147ba861c` | 11 (shared price table; 2026-12-18) |
+| `tools/bl1_warned.py` | `b9c6f20024cb857ece027b93eb44d95d01b9cb5a43f07fc1517e7ec56802a62c` | 11 (post-hoc: warned constraints; 2026-12-18) |
 | `tools/bl1_extra.py` | `66279b9c3e8730c392e5e279cfcfef8c631cccf29cdfeae3fce2b3b24f0ad785` | 11 (no-run analyses) |

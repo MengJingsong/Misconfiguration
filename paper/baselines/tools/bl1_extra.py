@@ -14,6 +14,8 @@ import json
 import os
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 SYSTEMS = ('cassandra', 'hadoop', 'hbase')
 # R+ (DESIGN §3.4, Amendment 9): BL1 claims verified as true positives, with the phase-1 candidate rows that already
 # named the same holder before BL1 ran (checked 2026-12-17 against the candidate lists).
@@ -100,10 +102,14 @@ def main(ref_csv, rulings_csv, adj_dir, runs_dir, sample_csv, mc_json, out_md):
 
     # D. cost
     md += ['', '## Cost (notional USD at API list price)', '',
-           '| System | BL1: 3 runs, USD | BL1: wall s per run (mean) | BL1: USD per matched R row |', '|---|---|---|---|']
+           'BL1 runs priced with `paper/model-cost/model-cost.py`\'s table, the same table as the pipeline below and '
+           '`results/bl1-cost.md` (the CLI\'s own `total_cost_usd`, quoted in `results/bl1.md`, is about 40% higher).',
+           '', '| System | BL1: 3 runs, USD | BL1: wall s per run (mean) | BL1: USD per matched R row |', '|---|---|---|---|']
+    from bl1_cost import usd_of
     for s in SYSTEMS:
-        u = [run_usd(os.path.join(runs_dir, f'{s}-r{k}', 'transcript.jsonl')) for k in (1, 2, 3)]
-        usd = sum(x[0] for x in u); nb = sum(1 for k in hit if k[0] == s)
+        paths = [os.path.join(runs_dir, f'{s}-r{k}', 'transcript.jsonl') for k in (1, 2, 3)]
+        u = [run_usd(x) for x in paths]
+        usd = sum(usd_of(x) for x in paths); nb = sum(1 for k in hit if k[0] == s)
         md.append(f'| {s} | {usd:.2f} | {sum(x[1] for x in u) / 3:.0f} | {usd / nb:.2f} |' if nb else
                   f'| {s} | {usd:.2f} | {sum(x[1] for x in u) / 3:.0f} | — |')
     mc = json.load(open(mc_json, encoding='utf-8'))

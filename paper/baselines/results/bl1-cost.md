@@ -21,6 +21,15 @@ Notional USD at the API list price of `paper/model-cost/model-cost.py` (one pric
 | 2 run / verification | 25.28 (3) | 14.09 (3) / 38.39 (15) / 35.74 (12) |
 | Lead finding | 0.33 per run (9 runs; a run covers a whole system) | the pipeline's phase 1 (not comparable per case: it reads every case file; HBase P1 stages 3+4 median 12.02 per phase-1 case) |
 
+## Stages 1+2 per true positive, both sides
+
+| Side | Cases with stages 1 and 2 | True positives | USD, stages 1+2 | USD per true positive |
+|---|---|---|---|---|
+| Pipeline phase 2 (cases with both stages in the transcripts) | 22 | 21 | 927.65 | 44.17 |
+| BL1 verification sample (stage 1 for all 6, stage 2 for the 3 kept) | 6 | 3 | 92.20 | 30.73 |
+
+The pipeline's cases came through its phase 1, which already ran each constraint (stage 4); the BL1 sample came straight from claims, and 3 of 6 stopped at stage 1 (out of scope).
+
 ## What BL1 cost to reach its own verified results
 
 | Item | USD |
