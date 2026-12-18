@@ -8,12 +8,12 @@
 | System / pinned source | Cassandra 5.0.9 (`/mydata/baselines/src/cassandra`, `build.xml` `base.version` 5.0.9; not a git checkout) |
 | Stage 1 (design) | phase-2 OOM agent, stage 1 only (BL1 verification brief), 2026-12-17 ≈ 13:00–13:40 EST; nothing run |
 | Stage 2 (verify) | phase-2 OOM agent, stage 2 (fresh session), 2026-12-17 ≈ 13:50–16:15 EST, V = `pc72`, P = `pc75`; 21 V lifetimes (PREP and PILOT included) |
-| Verdict | `true positive` — `verified-OOM` · bypass · `deployment` (2G 3/3, 8G 3/3; `diagnostic` if the owner does not accept D4's hint-window equivalence) |
+| Verdict | `true positive` — `verified-OOM` · bypass · `diagnostic` (2G 3/3, 8G 3/3; owner 2026-12-17: D4's hint-window equivalence not accepted, so `diagnostic`, not `deployment`) |
 | Client type | careless — ordinary writes of 12 MiB blob values (each write legal, under `max_mutation_size` and the 16 MiB native frame), a table owner's `ALTER TABLE … WITH cdc = true` that 5.0.9 accepts silently with `cdc_enabled: false`, and a routine operator `nodetool repair -full`; no crafted input (owner rule 2026-12-08). Checked against the runs 2026-12-17: unchanged |
 
 ## Summary
 
-- **Conclusion:** true positive, `verified-OOM` · bypass · `deployment` (stage 2, 2026-12-17): at shipped defaults a
+- **Conclusion:** true positive, `verified-OOM` · bypass · `diagnostic` (stage 2, 2026-12-17; `diagnostic` by owner ruling 2026-12-17 on D4): at shipped defaults a
   routine full repair of one partition of 100 legal 24 MiB rows, after a silently accepted `ALTER … WITH cdc = true`
   through the victim, ends in `OutOfMemoryError: Java heap space` on the receiver 3/3 at a 2 GiB heap and 3/3 at 8 GiB
   (8 × 12 MiB per row); the same data on the normal receive path survives 3/3, a 2-row batch removes the OOM 3/3.
@@ -533,7 +533,7 @@ user scope, 16:13 EST). Loaded data deleted at the end: V `node/` (2.4 GiB) and 
 ## 4. Conclusion (stage 2)
 
 **Verdict: `true positive`.** Protocol status: **`verified-OOM` · bypass (U > C, K ≤ C: accounting mismatch, the
-batch counts rows, with late byte enforcement) · `deployment`**, condition A (shipped defaults, `cdc_enabled: false`,
+batch counts rows, with late byte enforcement) · `diagnostic`** (owner ruling 2026-12-17: D4 not accepted; stage 2 had written `deployment`), condition A (shipped defaults, `cdc_enabled: false`,
 table property `cdc = true` set by an ALTER through V, 2 GiB heap); the label becomes `diagnostic` only if the owner does
 not accept `truncatehints` as the state after an outage longer than `max_hint_window` (D4). Largest budget tested that
 still fails: **8 GiB heap, 3/3** (`r8`; the search stopped at 8G per the stopping budget), with GC service loss

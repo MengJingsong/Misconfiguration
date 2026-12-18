@@ -375,6 +375,17 @@ The owner reviewed Amendments 6–8 on 2026-12-17 and agreed to them as written.
      These three cases form R+ (§2). The precision follows §3.4 with this amendment's counting rule. It is coded in
      `tools/bl1_score.py --verify verify/sample.csv` and written to `results/bl1.md`.
 
+10. **2026-12-17, owner rulings after the verification (overrides §3.4's "phase-2 lists untouched" for these rows).**
+    1. **V2, deviation D4 not accepted.** The protocol label is `diagnostic`. The verdict stays true positive.
+    2. **H OC-126 corrected.** C1 covers only its reader buffers. The call-queue half is a true positive (V3).
+    3. **H OC-202 written back.** It is a true positive (V4). OC-204 and OC-218 stay duplicates of it.
+    4. **C OC-741 added.** It is the commit-log scratch buffer after the int overflow seen in V2's runs, Agent
+       `phase-2 (BL1 V2)`, open.
+    5. **26 C `CQLSSTableWriter` rows skipped.** OC-597–612, 637–641 and 644–648 are skipped as self-limited (V1's
+       exclusion).
+
+    FLOWCHART counts were refreshed in the same commit.
+
 ## 10. Frozen files (sha256, 2026-12-17)
 
 | File | sha256 |
