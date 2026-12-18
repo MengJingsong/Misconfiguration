@@ -29,3 +29,10 @@ re-checked). Relative links inside the case files are written as if the case sat
 **Stage 2:** after A11's default-heap runs, one fresh agent per designed case; run data under
 `/mydata/bl1-verify/<case>/` on the node (this replaces the paths the designs propose; a path is not part of the
 design). Verdicts are written here only; the phase-2 candidate lists and indexes are not touched (§3.4).
+
+## Scope screen (DESIGN Amendment 12 (b), 2026-12-18)
+
+`S01`–`S10` are the ten P claims of the scope screen ([`../results/scope-screen/draw.csv`](../results/scope-screen/draw.csv)),
+stage 1 only, same brief and layout as the V cases (freeze hashes re-checked after the copy). They have no stage 2 and
+are not part of §3.4's k / n. Outcomes and the owner calls each design flags: [`../results/scope-screen.md`](../results/scope-screen.md).
+

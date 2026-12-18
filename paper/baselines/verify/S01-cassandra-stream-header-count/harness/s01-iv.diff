@@ -1,0 +1,23 @@
+--- a/src/java/org/apache/cassandra/db/streaming/CassandraStreamHeader.java
++++ b/src/java/org/apache/cassandra/db/streaming/CassandraStreamHeader.java
+@@ -157,6 +157,10 @@
+ 
+     public static class CassandraStreamHeaderSerializer implements IVersionedSerializer<CassandraStreamHeader>
+     {
++        // S01 diagnostic (intervention I, BL1 claim B022): do not pre-size the sections list from the peer-declared count
++        private static final boolean S01_CAP = Boolean.getBoolean("cassandra.s01.cap_sections_capacity");
++        private static final int S01_MAX_INITIAL = 1024;
++
+         public void serialize(CassandraStreamHeader header, DataOutputPlus out, int version) throws IOException
+         {
+             out.writeUTF(header.version.toString());
+@@ -206,7 +210,8 @@
+ 
+             long estimatedKeys = in.readLong();
+             int count = in.readInt();
+-            List<SSTableReader.PartitionPositionBounds> sections = new ArrayList<>(count);
++            int initialCapacity = (S01_CAP && count > S01_MAX_INITIAL) ? S01_MAX_INITIAL : count;
++            List<SSTableReader.PartitionPositionBounds> sections = new ArrayList<>(initialCapacity);
+             for (int k = 0; k < count; k++)
+                 sections.add(new SSTableReader.PartitionPositionBounds(in.readLong(), in.readLong()));
+             CompressionInfo compressionInfo = CompressionInfo.serializer.deserialize(in, version);
