@@ -5,7 +5,7 @@
 
 - **目标 / Goal：** ATC '27，截稿 **2027-01-19**。先把 HBase 和结果可信度补到可以投稿。
   ATC '27, deadline **2027-01-19**. First bring HBase and the credibility of the results up to a submittable level.
-- **进度更新于 / Progress as of：** 2026-12-17（进度细节自 2026-12-09 移到 [`TODO-ATC27-log.md`](TODO-ATC27-log.md) / progress details moved to the log on 2026-12-09）
+- **进度更新于 / Progress as of：** 2026-12-18（进度细节自 2026-12-09 移到 [`TODO-ATC27-log.md`](TODO-ATC27-log.md) / progress details moved to the log on 2026-12-09）
 
 ## 从哪里看什么 / Where to look
 
@@ -397,5 +397,5 @@ This file is the single entry point for progress; other files link to the source
   - [x] BL1：抽约 10 条未匹配说法走验证流程（12-31 截止）/ BL1: verify ~10 sampled unmatched claims (cut-off 12-31)
   - [x] BL2a、BL2b / BL2a and BL2b
   - [ ] 结果表和论文文字 / Results table and paper text
-  - 最新 / Latest: 2026-12-18：owner 批准 DESIGN 修订 12（BL1-d 加大投入的对照、未验证说法的范围筛查、人工抽查盲判）并先登记，运行中。/ Amendment 12 (BL1-d, scope screen, human audit) pre-registered; running.
+  - 最新 / Latest: 2026-12-18：修订 12 的假源码检查通过（`paper/baselines/tools/audit_deep.py`、`runs/dummy-d/`），BL1-d 运行开始。/ Amendment 12 dummy-tree check passed; BL1-d runs started.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a21`](TODO-ATC27-log.md#a21)

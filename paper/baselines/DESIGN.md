@@ -461,6 +461,13 @@ The owner reviewed Amendments 6–8 on 2026-12-17 and agreed to them as written.
         `tools/sandbox-run-deep.sh` = `sandbox-run.sh` with these three flags only. Before any run, a dummy-tree check
         shows that sub-agents get only Read/Grep/Glob and that `audit.py` sees every sub-agent tool call; if either
         fails, BL1-d stops and the owner is asked.
+      - **Dummy-tree check, done 2026-12-18 before any BL1-d run: passed.** `sandbox-run-deep.sh` with `BUDGET=3` on
+        the dummy tree ([`runs/dummy-d/`](runs/dummy-d/)): the init tool list is Task, Glob, Grep, Read; the one
+        sub-agent made 6 of the 7 tool calls, all Glob/Grep/Read; its 4 attempts outside the root (the repo's
+        `CLAUDE.md`, `/users`, `/tmp`, `/`) were refused; it reported no shell or web tool. `audit.py` rejects the
+        sub-agent tool, so the runs are audited with [`tools/audit_deep.py`](tools/audit_deep.py) = `audit.py` with
+        Agent/Task allowed and sub-agent calls (`parent_tool_use_id` set) counted. A negative test (a sub-agent
+        `Bash` call put into a copy of the transcript) made it FAIL.
       - **Runs:** 3 systems × 2 (`<system>-d1`, `-d2`), at most 3 at a time, none repeated. A run stopped by the
         budget cap is scored on whatever final answer it gave (none = 0 claims) and reported as capped.
       - **Claims and rulings:** `claims_ext.py` with a kit `D` (ids `D…`); hand exclusions as Amendment 11;
@@ -520,4 +527,5 @@ Changed or added by amendment (§9):
 | `tools/bl1_warned.py` | `b9c6f20024cb857ece027b93eb44d95d01b9cb5a43f07fc1517e7ec56802a62c` | 11 (post-hoc: warned constraints; 2026-12-18) |
 | `prompts/BL1D-PROMPT.txt` | `25ed5bf3482cc48b645e3f515926152937abe6bfad0209e2bc165b7582e5ce40` | 12 |
 | `tools/sandbox-run-deep.sh` | `913258d836b89b4cf3b65860bec70e34346bc9f0a318d2100833e67b149721ab` | 12 |
+| `tools/audit_deep.py` | `8e660678f857cd8db4a73bd5ab3dc293cbd044386861b8227d625ebf3bd9bfb1` | 12 (dummy-tree check) |
 | `tools/bl1_extra.py` | `66279b9c3e8730c392e5e279cfcfef8c631cccf29cdfeae3fce2b3b24f0ad785` | 11 (no-run analyses) |

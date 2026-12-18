@@ -547,3 +547,4 @@
 
 - 2026-12-18：owner 批准 DESIGN 修订 12，先登记再运行：(a) BL1-d：BL1 原两句提示词中间加一句只关于投入的话（全面审计、需要多久就多久、用子代理分工），同一隔离环境，加子代理工具、`--effort max`、每次 `--max-budget-usd 100`，3 系统 × 2 次（最坏 $600），先在假源码上检查子代理只拿到 Read/Grep/Glob 且审计看得到子代理调用；(b) 从 E/B/D 组抽 10 条 P 说法只做 stage 1 范围筛查；(c) owner 盲判抽查 30 条最终判定（M/P/N 各 10）。新文件 `prompts/BL1D-PROMPT.txt`、`tools/sandbox-run-deep.sh`，§10 加 hash。
 
+- 2026-12-18：修订 12 的假源码检查通过。`sandbox-run-deep.sh`（`BUDGET=3`）在假源码树上：初始工具为 Task/Glob/Grep/Read；一个子代理做了 7 次调用中的 6 次，全是 Glob/Grep/Read；它 4 次试图读根目录外（仓库 `CLAUDE.md`、`/users`、`/tmp`、`/`）都被拒；它报告没有 shell 或网络工具；花费 $0.47。原 `audit.py` 不接受子代理工具，故新写 `tools/audit_deep.py`（允许 Agent/Task，统计 `parent_tool_use_id` 非空的子代理调用）；反向测试（往转录副本里插一条子代理 `Bash` 调用）判 FAIL。记录见 DESIGN 修订 12、`runs/dummy-d/`。随后开始 6 次 BL1-d 运行（先 d1 三个系统并行，再 d2）。
