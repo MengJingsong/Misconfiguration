@@ -490,6 +490,8 @@
 
 - 2026-12-18：owner 签署 Hadoop 开销测试包（P1–P17 全按建议：P5 NM 48 GiB / 40 核、关虚拟内存检查并声明；P7 NN 压测按现规模，mkdirs 连同置信区间报告；P14 按设计的 ×5 → ×10 规则）。签字前会话修了一处：`queue-oh.sh` 用 `hostname -s` 认节点，而 pc82 的短主机名是 `node1`，正式队列会拒绝启动，改为 `hostname -f`（与 `f2/queue-counted.sh` 一致），重新部署并在 pc82 上核对；`OH-SIGNED` 引用修改后的三个哈希。正式开销测试 12:48 MST 在 pc82 开始（约 9–14 节点小时，队列自持节点锁）。/ Owner signed the Hadoop overhead package (one pre-sign fix: the node check); counted overhead rounds started on pc82.
 
+- 2026-12-18：Hadoop F2 正式运行全部完成（pc91 15:06 MST 结束，0 个异常退出，无需加跑），用冻结的分析脚本（MANIFEST 核对一致）合算两台节点的数据，结果在 `paper/fix-patterns/prototype/results/hadoop-F2/`（`verdicts.md`、`checks.md`）。要点：打分格 14 个中 13 个命中、0 个落空、1 个不完整（H-B8 SIMPLE：NM 在 OOM 前严重变慢，攻击端落后，按冻结的负载规则 3 次都不计数）；K1 后半成立（组合攻击下 PARTITION 防住，但两个组件单独时它都误拒，方向 1 不误拒）；K1 前半"未定"（组合方向 1 E 0/3、探针正常、靠淘汰 108,533 个攻击者条目使 R > 0，但第 3 次运行里一个 H-B13 计费点被顺带触发，没有释放标记，漂移判"未测"；D1_NOGC 三项全过）。如实记录的不利结果：熔断器（0.95 × Xmx）在组合攻击下也 3/3 防住（每次拒 1–3 帧），按 H 设限的熔断器防住但每次拒约 2 万次请求；H-B8 单独 case 方向 1 让 NM 3/3 存活，但持有量检查失败（老年代 1,244 MB 对阈值 1,217 MB），与指纹检查的少记 2.6 % 一致；H-B8 的熔断器、THROWER 及按 H 设限的熔断器探索组也因攻击端落后而不计数。分析在全部运行结束后进行，未改任何文件。/ Hadoop F2 done: 13 of 14 scored cells hit, 0 miss, 1 incomplete; K1 second half holds, first half undetermined on a drift technicality; BREAKER also protects the combined attack; H-B8 D1 fails the held check by ~2 %.
+
 ---
 
 ## A19
