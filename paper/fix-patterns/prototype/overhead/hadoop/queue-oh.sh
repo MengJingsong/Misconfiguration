@@ -13,7 +13,7 @@ set -u
 A18_BASE=/mydata/jingsong-oom/a18-proto; OH=$A18_BASE/overhead; OHH=$OH/harness
 export OH OHH A18_BASE RUNS_DIR=$OH/counted
 [ -e $OH/OH-SIGNED ] || { echo "OH not signed (no $OH/OH-SIGNED): refusing to run counted rounds"; exit 2; }
-[ "$(hostname -s)" = pc82 ] || { echo "the overhead queue runs on pc82 only"; exit 2; }
+[ "$(hostname -f | cut -d. -f1)" = pc82 ] || { echo "the overhead queue runs on pc82 only"; exit 2; }
 ( cd $OHH && sha256sum -c --quiet NODE-MANIFEST.sha256 ) || { echo "harness files differ from NODE-MANIFEST.sha256: refusing"; exit 2; }
 grep -q "$(sha256sum $OHH/NODE-MANIFEST.sha256 | cut -c1-64)" $OH/OH-SIGNED || { echo "OH-SIGNED does not quote the sha256 of NODE-MANIFEST.sha256: refusing"; exit 2; }
 mkdir /mydata/s4/NODE-LOCK 2>/dev/null || { echo "node lock held: $(cat /mydata/s4/NODE-LOCK/owner 2>/dev/null)"; exit 2; }

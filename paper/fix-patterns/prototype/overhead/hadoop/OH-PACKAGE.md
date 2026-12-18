@@ -300,9 +300,11 @@ Deployed and checked 2026-12-18 (§11 smokes ran with the same `oh-lib.sh`, `oh-
 
 **Hashes (2026-12-18)**
 
-- `MANIFEST.sha256`: `acbe219ed0d81c596f1eb11441d7b715adbfd815eca3f105eae69661cf7d7f97`
-- `NODE-MANIFEST.sha256` on pc82: `35442afc0a93338079c23dcf30a1dc9b820b17fc995e03b3c16ef84c1306c879`
+- `MANIFEST.sha256`: `5eea62b9a46f5e43fc3f8ae92c1302dc7e58b8a893187d71265e4fa405667aa5`
+- `NODE-MANIFEST.sha256` on pc82: `f95df8e2dbedaaad48c01c11bc7a6025a7995b071d5421eff34bd1009fc5bd95`
 - `OH-PACKAGE.md`: quoted by the session in its report (a file cannot contain its own hash)
+
+**Pre-sign fix (2026-12-18, session).** `queue-oh.sh` checked the node with `hostname -s`, which is `node1` on pc82 (CloudLab), so the counted queue would have refused to start; it now uses `hostname -f | cut -d. -f1` (as `f2/queue-counted.sh`). No other change; `MANIFEST.sha256` and `NODE-MANIFEST.sha256` above are after the fix (before: `acbe219e…`, `35442afc…`), redeployed and checked on pc82.
 
 **Sign-off.** The owner rules on P1–P17 (§10). If every recommendation is accepted, the owner writes `OH-SIGNED` next
 to this file, quoting the sha256 of `OH-PACKAGE.md`, of `MANIFEST.sha256` and of `NODE-MANIFEST.sha256`, with the date

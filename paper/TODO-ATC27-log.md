@@ -488,6 +488,8 @@
 
 - 2026-12-18：Hadoop 开销测试包草稿完成（`paper/fix-patterns/prototype/overhead/hadoop/OH-PACKAGE.md`，未签字；为控制仓库体积，大于 1 MB 的冒烟日志已 gzip）：BASE ×2（A/A）、OFF、ON（方向 1 在 NN 与 NM），2 GiB 与出厂默认堆（不设 -Xmx，pc82 上 MaxHeap 约 32 GB），NNThroughputBenchmark、TeraGen/TeraSort 10 GB、100 容器失败作业三种负载，每轮内交错排序，×5，超过 2.5 % 的格扩到 ×10；预计 pc82 约 9 节点小时（最坏 14.3）。`overhead.py` 测试 45 个通过；pc82 上不计数冒烟 25 次加 6 次 warm-up，全部跑通，0 拒绝、0 淘汰、0 次账本触发的 System.gc()。17 个开放点（P1–P17）附建议，交 owner 定。/ Hadoop overhead package drafted (smokes on pc82 ran; 17 open points); awaiting owner sign-off.
 
+- 2026-12-18：owner 签署 Hadoop 开销测试包（P1–P17 全按建议：P5 NM 48 GiB / 40 核、关虚拟内存检查并声明；P7 NN 压测按现规模，mkdirs 连同置信区间报告；P14 按设计的 ×5 → ×10 规则）。签字前会话修了一处：`queue-oh.sh` 用 `hostname -s` 认节点，而 pc82 的短主机名是 `node1`，正式队列会拒绝启动，改为 `hostname -f`（与 `f2/queue-counted.sh` 一致），重新部署并在 pc82 上核对；`OH-SIGNED` 引用修改后的三个哈希。正式开销测试 12:48 MST 在 pc82 开始（约 9–14 节点小时，队列自持节点锁）。/ Owner signed the Hadoop overhead package (one pre-sign fix: the node check); counted overhead rounds started on pc82.
+
 ---
 
 ## A19
