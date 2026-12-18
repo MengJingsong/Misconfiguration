@@ -397,5 +397,5 @@ This file is the single entry point for progress; other files link to the source
   - [x] BL1：抽约 10 条未匹配说法走验证流程（12-31 截止）/ BL1: verify ~10 sampled unmatched claims (cut-off 12-31)
   - [x] BL2a、BL2b / BL2a and BL2b
   - [ ] 结果表和论文文字 / Results table and paper text
-  - 最新 / Latest: 2026-12-18：修订 12 (b) 范围筛查第 1 阶段完成（`paper/baselines/results/scope-screen.md`）；人工抽查表等 owner 盲判（`results/human-audit/`）。/ Scope screen stage 1 done; human-audit sheet awaits owner.
+  - 最新 / Latest: 2026-12-18：登记修订 14（M 说法的成因盲评，事后分析），评审提示词和脚本已冻结（`paper/baselines/DESIGN.md` §9–10）；人工抽查表等 owner 盲判。/ Amendment 14 registered, brief and scripts frozen; human-audit sheet awaits owner.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a21`](TODO-ATC27-log.md#a21)

@@ -556,6 +556,32 @@ The owner reviewed Amendments 6–8 on 2026-12-17 and agreed to them as written.
       stating the mechanism. Recall and precision are reported under the unchanged rule; the human audit (c) drew
       14 of its 30 rulings from D.
 
+14. **2026-12-18, mechanism rating of every final M (owner approved 2026-12-18), written after BL1-d was scored and
+    before any rating.** POST-HOC: proposed because the d2 answers list most memory-related settings in one line
+    each, which meets the M test without stating why memory grows. Every number reported so far stays as it is; this
+    adds a second, stricter count beside it.
+    - **Unit:** each (claim, matched R row) pair of a final M, in every kit: r1–r3, E, B, D (207 claims, 307 pairs:
+      Cassandra 175, Hadoop 44, HBase 88).
+    - **Question, for the pair:** does the claim's own text state the mechanism that the row's case file shows?
+      - **yes:** it names the memory the row shows is held (or how it grows), and why the constraint does not bound
+        it (bypassed, counts the wrong unit, unbounded or off at defaults, applied too late);
+      - **partly:** it names one of the two;
+      - **no:** it names only the setting, its default and a location, or a risk that needs a non-default value.
+      For B pairs (holder rule) the same question applies.
+    - **Blind:** claims of all kits are pooled per system, shuffled (seed 20261218) and relabelled; raters do not see
+      the kit, run, earlier rulings or each other's ratings. Each sees the claim text, the matched row and its case
+      file, and the source tree. Two raters per system, a third on pairs where they differ (only those pairs, no
+      rating shown); final as Amendment 6. Scratch files stay in the rater's own output directory.
+    - **Written before any rating:** [`prompts/MECH-BRIEF.md`](prompts/MECH-BRIEF.md),
+      [`tools/mech_kit.py`](tools/mech_kit.py), [`tools/mech_score.py`](tools/mech_score.py) (hashes in §10). The
+      scorer was smoke-tested on random stand-in ratings outside the repository; its unchanged-M rows reproduce
+      `bl1.md`, `bl1-ext.md` and `bl1-deep.md` (r1–r3 27/79, r1–r10 32/79, BL1-b 16/85 cases, BL1-d 66/79).
+    - **Reported** in `results/bl1-mechanism.md`: per kit and union, recall in cases and groups counting only pairs
+      rated yes (primary) and yes or partly (secondary), beside the unchanged M recall; rater agreement (κ); the
+      share of M pairs rated no per kit. The pipeline's true positives are not rated (they are verified by runs).
+      Kit, key and ratings are copied to `results/mech/`.
+    - The human audit (Amendment 12 (c)) is unchanged; its M rulings are not used to tune this rating.
+
 ## 10. Frozen files (sha256, 2026-12-17)
 
 | File | sha256 |
@@ -608,3 +634,6 @@ Changed or added by amendment (§9):
 | `tools/bl1_deep_score.py` | `5f6e66235843a6e30566e2397e697e2a815c5b4c7b91742e077ce7073d4db092` | 13 (D tags generic; d1 noted) |
 | `tools/claims_ext.py` | `78920bd4faee3d84d2397db6a29d1a6594dead17f39dcaf718e606f116a4f6f2` | 13 (d2 hand exclusions) |
 | `tools/bl1_cost.py` | `9fdf579c8c5881a7db117ade7ad2cd9624e07127004ea0cf8cf6c9d1b3be23a6` | 13 (Sonnet 5.5 price row for hadoop-d2) |
+| `prompts/MECH-BRIEF.md` | `64e1aaafc1e68abeb0419345502d219b59a6d52aabd7fd474ff588be779662b8` | 14 (before any rating) |
+| `tools/mech_kit.py` | `f03460978ae6bd77574c4375fc54d87c2b67fb6940cf5b43d767d1993767774f` | 14 (before any rating) |
+| `tools/mech_score.py` | `f6e792f35d1ecdf47c6b52948c439c0f441e3bc79b5ad341eb8036fb19b135ad` | 14 (smoke-tested on stand-in ratings) |
