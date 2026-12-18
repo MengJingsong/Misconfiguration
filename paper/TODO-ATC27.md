@@ -397,5 +397,5 @@ This file is the single entry point for progress; other files link to the source
   - [x] BL1：抽约 10 条未匹配说法走验证流程（12-31 截止）/ BL1: verify ~10 sampled unmatched claims (cut-off 12-31)
   - [x] BL2a、BL2b / BL2a and BL2b
   - [ ] 结果表和论文文字 / Results table and paper text
-  - 最新 / Latest: 2026-12-17：BL1 敏感性运行（DESIGN 修订 11）全部跑完并盲判、评分，结果在 `paper/baselines/results/bl1-ext.md`；V2 已回写 Cassandra 候选表（owner 同意）；下一步是结果表和论文文字。/ Sensitivity runs scored (`results/bl1-ext.md`); V2 written back to the Cassandra list; next: results table and paper text.
+  - 最新 / Latest: 2026-12-18：owner 批准 DESIGN 修订 12（BL1-d 加大投入的对照、未验证说法的范围筛查、人工抽查盲判）并先登记，运行中。/ Amendment 12 (BL1-d, scope screen, human audit) pre-registered; running.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a21`](TODO-ATC27-log.md#a21)

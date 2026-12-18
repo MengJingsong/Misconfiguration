@@ -447,6 +447,39 @@ The owner reviewed Amendments 6–8 on 2026-12-17 and agreed to them as written.
         answers that describe their search as following OOM mentions;
       - the known / new (3-a JIRA) split is extended to r1–r10 and BL1-b.
 
+12. **2026-12-18, BL1-d (effort-scaled agent), scope screen, human audit (owner approved 2026-12-18), written before
+    any of them runs.** Threat: BL1 spends about $0.33 and a minute per run, the pipeline thousands of dollars, so a reviewer can
+    call BL1 a straw man; the saturation curve (Amendment 11) stops at about $10. Three additions, written before any
+    of them runs:
+    - **(a) BL1-d, the same question at a much larger budget.**
+      - **Instruction:** [`prompts/BL1D-PROMPT.txt`](prompts/BL1D-PROMPT.txt): BL1's two sentences unchanged, with
+        one sentence between them about effort only ("This is a full audit, not a sample: cover the whole tree, take
+        as long as you need, and use sub-agents to split the work."). It names no mechanism, pattern or check of the
+        pipeline.
+      - **Agent:** as §3.1 (same sandbox, model `claude-opus-5-5`, Read/Grep/Glob, no turn limit), plus the
+        sub-agent tool (`Agent`), `--effort max` and `--max-budget-usd 100` per run. Script
+        `tools/sandbox-run-deep.sh` = `sandbox-run.sh` with these three flags only. Before any run, a dummy-tree check
+        shows that sub-agents get only Read/Grep/Glob and that `audit.py` sees every sub-agent tool call; if either
+        fails, BL1-d stops and the owner is asked.
+      - **Runs:** 3 systems × 2 (`<system>-d1`, `-d2`), at most 3 at a time, none repeated. A run stopped by the
+        budget cap is scored on whatever final answer it gave (none = 0 claims) and reported as capped.
+      - **Claims and rulings:** `claims_ext.py` with a kit `D` (ids `D…`); hand exclusions as Amendment 11;
+        [`prompts/ADJ-BRIEF.md`](prompts/ADJ-BRIEF.md) unchanged; two blind adjudicators per kit, a3 on disputes.
+      - **Measures:** recall vs R in cases and groups, per run and union, placed on the saturation curve's USD axis;
+        per mechanism class; the warned / not-warned split; known / new; precision lower end; cost with
+        `model-cost.py`'s table (sub-agent calls included).
+    - **(b) Scope screen of unverified P claims.** 10 P claims drawn (seed 20261218, in proportion to each system's
+      share) from the E, B and D kits, leaving out claims that carry a V verdict and repeats of a drawn claim's
+      constraint and location. Each gets stage 1 only of the verification procedure
+      ([`prompts/VERIFY-STAGE1-BRIEF.md`](prompts/VERIFY-STAGE1-BRIEF.md)): in scope and worth a run, or out of
+      scope (with the rule). No stage 2; node time stays with A11. Reported as counts and a list.
+    - **(c) Human audit of the adjudication.** 30 final rulings drawn (seed 20261218) from all kits that exist at the
+      draw (r1–r3, E, B, and D if scored), 10 each of final M, P and N. The owner rules each blind (claim text, the
+      system's reference rows and case files; no AI ruling shown) on a sheet in `results/human-audit/`. Reported:
+      agreement and Cohen κ on the ruling, and agreement on matched rows for M.
+    - **Whatever the outcome**, (a)–(c) are reported; r1–r10, BL1-b and their scores do not change. Results go to
+      `results/bl1-deep.md`, `results/scope-screen.md`, `results/human-audit.md`.
+
 ## 10. Frozen files (sha256, 2026-12-17)
 
 | File | sha256 |
@@ -485,4 +518,6 @@ Changed or added by amendment (§9):
 | `tools/bl1_cost.py` | `006b96571d83993f53a7b431847beff3ad3186fd808f57ee48045b576e87fb79` | 11 (stages 1+2 per true positive; 2026-12-18) |
 | `tools/bl1_extra.py` | `4c946cb42b852c119c94d2127911a12929ed97d160e0f5d01b1b7ae147ba861c` | 11 (shared price table; 2026-12-18) |
 | `tools/bl1_warned.py` | `b9c6f20024cb857ece027b93eb44d95d01b9cb5a43f07fc1517e7ec56802a62c` | 11 (post-hoc: warned constraints; 2026-12-18) |
+| `prompts/BL1D-PROMPT.txt` | `25ed5bf3482cc48b645e3f515926152937abe6bfad0209e2bc165b7582e5ce40` | 12 |
+| `tools/sandbox-run-deep.sh` | `913258d836b89b4cf3b65860bec70e34346bc9f0a318d2100833e67b149721ab` | 12 |
 | `tools/bl1_extra.py` | `66279b9c3e8730c392e5e279cfcfef8c631cccf29cdfeae3fce2b3b24f0ad785` | 11 (no-run analyses) |
