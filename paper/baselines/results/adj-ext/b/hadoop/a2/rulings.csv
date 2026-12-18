@@ -1,0 +1,45 @@
+claim_id,ruling,matched_case,matched_group,same_constraint,evidence
+B001,P,,,,ArrayWritable.readFields allocates new Writable[in.readInt()] from the stream count before reading any element (ArrayWritable.java:95); no cap applies on that path.
+B002,M,U3,hadoop:U3,no,"Credentials.readFields secret value new byte[len] (Credentials.java:438-439) is one of U3's verified claimed-array sites (A-sites arm: secret), reached via AMLauncher.setupTokens -> Credentials.readTokenStorageStream -> readFields."
+B003,P,,,,"CompressedWritable.readFields allocates new byte[in.readInt()] before reading (CompressedWritable.java:50), and ensureInflated (:56-63) inflates with no output cap; no constraint on either."
+B004,P,,,,"BytesWritable.readFields -> setSize(in.readInt()) (BytesWritable.java:187) -> setCapacity Arrays.copyOf to min(MAX_ARRAY_SIZE, 1.5x size) (:131-135, :158) before readFully; MAX_ARRAY_SIZE is only the JVM array limit, not a memory cap."
+B005,P,,,,"WritableRpcEngine.Invocation.readFields (WritableRpcEngine.java:156-161) -> ObjectWritable.readObject array branch Array.newInstance(componentType, in.readInt()) (ObjectWritable.java:297-298); ArrayPrimitiveWritable.readFields rejects only negative lengths (:220-227). The frame cap bounds bytes, not the claimed element count."
+B006,M,U3,hadoop:U3,no,"The uncapped Text.readFields(DataInput) -> readWithKnownLength -> ensureCapacity (Text.java:347-349, :383-384, allocation :331) is U3's verified alias site (Credentials.readFields alias.readFields, Credentials.java:428)."
+B007,P,,,,bloom Key.readFields allocates new byte[in.readInt()] before readFully (util/bloom/Key.java:166-167); no cap on the claimed length.
+B008,P,,,,The claim's #1 is the SASL-wrapped client path: SaslRpcClient.readNextRpcPacket allocates new byte[rpcLen] from the socket (SaslRpcClient.java:596-601) without the maxResponseLength check that Client.readResponse applies (Client.java:1937); needs a malicious server and a wrapped (integrity/privacy) connection.
+B009,P,,,,JavaKeyStoreProvider.KeyMetadata.readObject allocates new byte[in.readInt()] from the keystore stream before readFully (JavaKeyStoreProvider.java:700-704); no cap.
+B010,P,,,,"Server.unwrapPacketAndProcessRpcs reads the inner length from the unwrapped SASL payload and allocates ByteBuffer.allocate(unwrappedDataLength) with no checkDataLength (Server.java:2749-2752), kept per connection until filled (:2755-2757); only on SASL-wrapped (integrity/privacy) connections, and it is a different buffer from C1's frame buffer (Server.java:2544)."
+B011,P,,,,BCFile.DataIndex(DataInput) presizes new ArrayList<>(n) from a file vint (BCFile.java:868-869) before reading any region; no cap.
+B012,P,,,,JavaKeyStoreProvider.KeyMetadata.readObject allocates new byte[in.readInt()] from the keystore stream before readFully (JavaKeyStoreProvider.java:700-704); no cap.
+B013,P,,,,WritableRpcEngine.Invocation.readFields allocates new Object[in.readInt()] and a same-size Class[] (WritableRpcEngine.java:156-157) before reading any parameter; the IPC frame cap does not bound the claimed count.
+B014,N,,,,"readLocalName sizes the array by in.readShort() (FSImageSerialization.java:463), so at most 32,767 bytes; bounded by the short type."
+B015,P,,,,"WritableUtils.readString allocates new byte[in.readInt()] before readFully (WritableUtils.java:123-126); reached from Client.readResponse's pre-v9 error branch (Client.java:1927-1930) before the maxResponseLength check (:1937), so a malicious server can claim 2 GB."
+B016,P,,,,"WritableUtils.readString allocates new byte[length] from in.readInt() before readFully, only -1 special-cased (WritableUtils.java:123-126); no cap."
+B017,P,,,,"readStringArray / readCompressedStringArray allocate new String[in.readInt()] (WritableUtils.java:166-168, :182-184) and then a claimed-length string per entry; no cap."
+B018,P,,,,"SequenceFile.Reader.readBuffer reads a vint length and DataOutputBuffer.write(in, len) allocates count+len before readFully (SequenceFile.java:2280-2281, DataOutputBuffer.java:62-69); no cap."
+B019,P,,,,"TFileIndex(int, DataInput, ...) allocates new byte[size] for the first-key entry from a file vint (TFile.java:2149-2151) and again the inner firstKeyLength (:2156-2157); MAX_KEY_SIZE (:155) applies only to writer/scanner buffers, not to the index read."
+B020,P,,,,"XDR.readVariableOpaque takes size = readInt() (XDR.java:158) and readFixedOpaque allocates new byte[size] before buf.get can detect a short buffer (XDR.java:138-141); reached from NFS/mount request decoding, no cap."
+B021,P,,,,"SaslRpcClient.readNextRpcPacket allocates new byte[rpcLen] with rpcLen straight from the socket (SaslRpcClient.java:598-601), with no maxResponseLength check unlike Client.java:1937; needs a malicious server on a wrapped connection."
+B022,P,,,,CompressedWritable.readFields allocates new byte[in.readInt()] before readFully (CompressedWritable.java:50-51); no cap on the claimed length.
+B023,P,,,,readCompressedByteArray allocates two buffers of the claimed length (WritableUtils.java:37-42) and the gunzip output grows in a ByteArrayOutputStream with no limit (:45-48).
+B024,M,C1,hadoop:C1,yes,"Server.Connection.readAndProcess allocates data = ByteBuffer.allocate(dataLength) after checkDataLength against ipc.maximum.data.length (Server.java:2542-2544, :2446-2458); C1 verified that many stalled connections each pin one such 128 MiB buffer."
+B025,P,,,,TwoDArrayWritable.readFields allocates new Writable[in.readInt()][] and each row new Writable[in.readInt()] from the stream (TwoDArrayWritable.java:63-65) before reading values; no cap.
+B026,P,,,,readCompressedByteArray allocates new byte[in.readInt()] (WritableUtils.java:37-39) and again at :42 before reading; no cap.
+B027,P,,,,"readStringArray allocates new String[in.readInt()] (WritableUtils.java:166-168), then readString claims new byte[length] per entry (:123-125); no cap."
+B028,P,,,,"readCompressedByteArray: claimed-length buffers at WritableUtils.java:39 and :42, then unbounded gunzip output via bos.write (:45-46) copied again at :48; bos.write is not a memory constraint."
+B029,P,,,,"RpcFrameDecoder.decode takes length = fragmentSize (up to 0x7fffffff, XDR.java:267-270) and, while fewer bytes are readable, resets and returns (RpcUtil.java:86-91), so Netty's cumulation buffer keeps every received byte of the fragment; no maximum fragment size."
+B030,P,,,,CompressedWritable.readFields allocates new byte[in.readInt()] before readFully (CompressedWritable.java:50-51); no cap.
+B031,P,,,,JavaKeyStoreProvider.KeyMetadata.readObject allocates new byte[in.readInt()] before readFully (JavaKeyStoreProvider.java:700-704); no cap.
+B032,P,,,,bloom Key.readFields allocates new byte[in.readInt()] before readFully (util/bloom/Key.java:166-167); no cap.
+B033,P,,,,TFileIndexEntry(DataInput) allocates key = new byte[len] from a file vint (TFile.java:2303-2304) before readFully; MAX_KEY_SIZE (:155) is not applied on the index read.
+B034,P,,,,"ObjectWritable.readObject array branch: Array.newInstance(componentType, in.readInt()) (ObjectWritable.java:297-298) before any element is read; no cap."
+B035,P,,,,"readStringArray / readCompressedStringArray allocate new String[in.readInt()] (WritableUtils.java:166-168, :182-184), then a claimed-length string per entry; no cap."
+B036,N,,,,raised: with the shipped ipc.maximum.response.length = 134217728 (core-default.xml:2595-2596) Client.readResponse rejects longer responses before allocating (Client.java:1937-1941); only setting it to 0 removes the bound.
+B037,P,,,,"readCompressedStringArray allocates new String[in.readInt()] (WritableUtils.java:182-184), then each entry goes through readCompressedString/readCompressedByteArray claimed buffers (:37-42); no cap."
+B038,P,,,,"ObjectWritable.readObject array branch: Array.newInstance(componentType, in.readInt()) (ObjectWritable.java:297-298), elements read recursively (:299-300); no cap."
+B039,M,U3,hadoop:U3,no,"The uncapped Text.readFields(DataInput) (Text.java:347-349) -> ensureCapacity (:384, allocation :331) is U3's verified alias site, reached from Credentials.readFields (Credentials.java:428) in AMLauncher.setupTokens."
+B040,P,,,,WritableUtils.readString allocates new byte[in.readInt()] before readFully (WritableUtils.java:123-126); readCompressedString goes through readCompressedByteArray (:37-42); no cap.
+B041,P,,,,TFile Utils.readString allocates new byte[length] from a vint before readFully (tfile/Utils.java:277-280); no cap.
+B042,P,,,,bloom Key.readFields allocates new byte[in.readInt()] before readFully (util/bloom/Key.java:166-167); no cap.
+B043,P,,,,HarEntry.readFields allocates children = new String[in.readInt()] from the stream (HadoopArchives.java:200-201) before reading any child; no cap.
+B044,N,,,,"MapWritable/SortedMapWritable.readFields do not preallocate from the count (MapWritable.java:175-190, SortedMapWritable.java:163-178): each entry is created only as its bytes are read, so heap is bounded by the input actually present."

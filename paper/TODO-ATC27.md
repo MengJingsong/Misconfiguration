@@ -397,5 +397,5 @@ This file is the single entry point for progress; other files link to the source
   - [x] BL1：抽约 10 条未匹配说法走验证流程（12-31 截止）/ BL1: verify ~10 sampled unmatched claims (cut-off 12-31)
   - [x] BL2a、BL2b / BL2a and BL2b
   - [ ] 结果表和论文文字 / Results table and paper text
-  - 最新 / Latest: 2026-12-17：owner 批准 BL1 两项敏感性运行并先登记（DESIGN 修订 11：变体提示词 BL1-b 3×3、原提示词追加到 10 次）；不需新运行的分析已出（`paper/baselines/results/bl1-extra.md`）；敏感性运行进行中。/ Analyses without new runs done (`results/bl1-extra.md`); sensitivity runs in progress.
+  - 最新 / Latest: 2026-12-17：BL1 敏感性运行（DESIGN 修订 11）全部跑完并盲判、评分，结果在 `paper/baselines/results/bl1-ext.md`；下一步是结果表和论文文字。/ Amendment-11 sensitivity runs done, adjudicated and scored (`results/bl1-ext.md`); next: results table and paper text.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a21`](TODO-ATC27-log.md#a21)

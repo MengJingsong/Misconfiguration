@@ -417,6 +417,16 @@ The owner reviewed Amendments 6–8 on 2026-12-17 and agreed to them as written.
         time goes to A11 first. A new P claim with the same constraint and location as a verified V case takes that
         case's verdict.
     - **What does not change:** r1–r3 and their scores stay as they are. Results go to `results/bl1-ext.md`.
+    - **As run (2026-12-17):** all 30 runs passed `audit.py`; none was repeated. Three points of application, fixed
+      before scoring and listed in `results/bl1-ext.md`:
+      - **Hand exclusions** are of two kinds: "not covered / not checked" passages (as cassandra-r2 #32), and
+        sections the answer sets apart as already guarded or found safe, outside its own count of paths (only the
+        BL1-b answers have them). Summaries, fix suggestions and leads "found but not read" stay in as claims.
+      - **`same_constraint`:** one third adjudicator wrote one value per matched row (`yes;no`) instead of one per
+        claim. The scorer reads either form; the original rule counts a row only when every adjudicator behind the
+        final ruling said `yes` for it.
+      - **Carried verdicts:** a new P claim takes a V case's verdict when its constraint set equals that of one of the
+        V case's claims and they share a cited `File.java:line`.
 
 ## 10. Frozen files (sha256, 2026-12-17)
 
@@ -448,3 +458,6 @@ Changed or added by amendment (§9):
 | `tools/bl1_score.py` | `01b894736c8265ebeff3b1620e723d02c86f4de1547c5c5f2914cb29d3ac8e43` | 9 (precision) |
 | `prompts/BL1B-PROMPT.txt` | `5310a6bb2eb52475d99021a9ec7a5d37dfbb47d469ade95bb959283280683db7` | 11 |
 | `prompts/ADJ-BRIEF-B.md` | `6685d08f57a4473d0ef64186365cde4dd4412123bc65bea823870fe2e01d4280` | 11 |
+| `tools/claims_ext.py` | `229fd7e6c4f5662068f82f18b815b2dba96ac0f2decdcd048e03effd7f1954ef` | 11 |
+| `tools/bl1_ext_score.py` | `a3e485ecb05a5443a01e315785dfaaa6abd0347dcb46fd082a1c2aecc1b94fb9` | 11 |
+| `tools/bl1_extra.py` | `66279b9c3e8730c392e5e279cfcfef8c631cccf29cdfeae3fce2b3b24f0ad785` | 11 (no-run analyses) |
