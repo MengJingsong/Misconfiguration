@@ -542,4 +542,5 @@ Changed or added by amendment (§9):
 | `tools/bl1_cost.py` | `dfe4eae29054c311781c6f799d3265851a2dbd7d9f651ee2a74a2d1147863600` | 12 (cost correction: run transcripts priced from `modelUsage`) |
 | `tools/claims_ext.py` | `2ca458425298e7f863919cc75ffb3531679147fa437f8816aca62df3867f15f9` | 12 (kit D, before any BL1-d answer) |
 | `tools/bl1_deep_score.py` | `c7b877cc3a4d481585ec7211e0f7e65b56b02d53114093b1e27dbc7e98478b8b` | 12 (written and smoke-tested on stand-in data before any BL1-d answer) |
+| `tools/draw12.py` | `a13419778d63d4e744597c18963c662d8e301565f50f5732726b66461a49421e` | 12 (draws for (b) and (c), written before any BL1-d answer) |
 | `tools/bl1_extra.py` | `66279b9c3e8730c392e5e279cfcfef8c631cccf29cdfeae3fce2b3b24f0ad785` | 11 (no-run analyses) |
