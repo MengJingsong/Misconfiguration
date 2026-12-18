@@ -476,6 +476,8 @@
 
 - 2026-12-17：owner 定 Q32（`run-b13.sh` 在 `histo end` 前加一次清点，作为 H-B13 的平静时刻）、Q33（`ProcfsBasedProcessTree:486` 的 THROWER 计费点不做一致性检查，它不是攻击者持有的数据）、账本自身记账对象不计入指纹持有量而在开销部分单独报告（冒烟中约为持有量的 1.7%）。随后 owner 签署 Hadoop F2：`paper/fix-patterns/prototype/hooks/hadoop/f2/F2-SIGNED` 列出冻结的 F2 包、预算、运行脚本、钩子 diff、构建脚本、账本库和节点 jar 的哈希，以及同时冻结的分析脚本清单（测试 83 个全部通过）。节点 jar 已在 pc91 核对；pc82 在其第一次正式运行前核对，并在那里查找 H-B13 原版重跑的 `B13 MADE` 行。正式计划 104 次、约 27.3 节点小时；pc82 目前由 A11 会话占用。/ Owner ruled Q32-Q33 and the ledger-overhead reporting, then signed the Hadoop F2; analysis scripts frozen (83 tests); counted runs start on pc91.
 
+- 2026-12-18：Hadoop 正式运行在 pc91 开始（2026-12-17 21:58 MST 开跑；节点锁由本项持有，预计约 15 小时）。开跑前在 pc91 上用 `sha256sum -c` 核对了 F2-SIGNED 中 25 个 f2/harness 文件和 5 个 jar，全部一致；`F2-SIGNED` 已放到节点。顺序由 `f2/counted-driver-pc91.sh` 执行（只负责按序调用冻结的队列目标，跑完释放锁）：组合攻击、H-B8 组件单独、H-B8 单独 case、H-B8 CA 对照、H-B8 指纹运行、按 H 设限的熔断器探索组。pc82 部分（H-B13、H-C1 组件、大的合法请求、H-B13/H-C1 指纹）等 A11 释放 pc82。/ Counted runs started on pc91 (files and jars verified on the node); pc82 part waits for the node.
+
 ---
 
 ## A19
