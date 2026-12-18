@@ -478,6 +478,8 @@
 
 - 2026-12-18：Hadoop 正式运行在 pc91 开始（2026-12-17 21:58 MST 开跑；节点锁由本项持有，预计约 15 小时）。开跑前在 pc91 上用 `sha256sum -c` 核对了 F2-SIGNED 中 25 个 f2/harness 文件和 5 个 jar，全部一致；`F2-SIGNED` 已放到节点。顺序由 `f2/counted-driver-pc91.sh` 执行（只负责按序调用冻结的队列目标，跑完释放锁）：组合攻击、H-B8 组件单独、H-B8 单独 case、H-B8 CA 对照、H-B8 指纹运行、按 H 设限的熔断器探索组。pc82 部分（H-B13、H-C1 组件、大的合法请求、H-B13/H-C1 指纹）等 A11 释放 pc82。/ Counted runs started on pc91 (files and jars verified on the node); pc82 part waits for the node.
 
+- 2026-12-18：A11 释放 pc82 后，Hadoop 正式运行的 pc82 部分开始（2026-12-17 22:25 MST）。开跑前在 pc82 上核对 25 个 f2/harness 文件和 5 个 jar，全部与 F2-SIGNED 一致。H-B13 原版 3 次重跑的 `B13 MADE 800000` 行在节点原始目录的容器输出里都找到了，故不需要"按 owner 认可计入"。`f2/counted-driver-pc82.sh` 依次跑 H-B13 各组、H-B13 CA1、大的合法请求、H-C1 组件单独、H-B13 与 H-C1 指纹运行、H-B13 自适应规模探索组，跑完释放锁。/ pc82 part started; files and jars verified; the MADE lines of the H-B13 STOCK reruns were found on the node.
+
 ---
 
 ## A19
