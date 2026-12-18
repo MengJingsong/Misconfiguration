@@ -47,6 +47,17 @@ Holder rule: M by the held memory and a location on the row's path (ADJ-BRIEF-B)
 | hbase | 9/11 (82%) | 1, 0, 0 | 1/11 (9%) | 1/11 (9%) | 10/11 (91%) |
 | all | 27/85 (32%) | | 16/85 (19%) | 6/85 (7%) | 37/85 (44%) |
 
+## Adjudicator sensitivity (recall vs R, all systems)
+
+Each column scores every claim with one adjudicator's own rulings (r1–r3 from `results/adj/`); "final" is the rule of Amendment 6.
+
+| Set | final | a1 only | a2 only |
+|---|---|---|---|
+| r4–r10 union | 23/85 (27%) | 30/85 (35%) | 21/85 (25%) |
+| r1–r10 union | 33/85 (39%) | 33/85 (39%) | 29/85 (34%) |
+| BL1-b union (holder) | 16/85 (19%) | 17/85 (20%) | 14/85 (16%) |
+| BL1-b union (original rule) | 6/85 (7%) | 8/85 (9%) | 5/85 (6%) |
+
 ## Recall per mechanism class (all systems)
 
 | Mechanism class | r1–r3 union | r1–r10 union | BL1-b union (holder) | BL1-b union (original rule) |

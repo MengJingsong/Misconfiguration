@@ -107,6 +107,26 @@ def expected_union(sets, k):
     return sum(len(set().union(*c)) for c in combos) / len(combos)
 
 
+def one_adjudicator(claims_dir, adj_dir, ref, who, strict=False):
+    """(system, run tag) -> R cases ruled M by one adjudicator alone (strict: only rows with same_constraint yes)."""
+    out = collections.defaultdict(set)
+    for s in SYSTEMS:
+        R = {r['case'] for r in ref if r['system'] == s and r['set'] == 'R'}
+        cid = {r['adj_id']: r['claim_id'] for r in csv.DictReader(open(os.path.join(claims_dir, s, 'claim-key.csv'),
+                                                                        encoding='utf-8'))}
+        a = read(os.path.join(adj_dir, s, who, 'rulings.csv'))
+        for c, claim in cid.items():
+            x = a.get(c)
+            if not x or x['ruling'] != 'M':
+                continue
+            tag = claim[len(s) + 1:].rsplit('-', 1)[0]
+            rows = x['cases'] & R
+            if strict:
+                rows = {r for r in rows if x['same'].get(r)}
+            out[(s, tag)] |= rows
+    return out
+
+
 def main(ref_csv, base_rulings, claims_dir, sample_csv, runs_dir, e_claims, e_adj, b_claims, b_adj, out_md):
     ref = list(csv.DictReader(open(ref_csv, encoding='utf-8')))
     R = {(r['system'], r['case']): r for r in ref if r['set'] == 'R'}
@@ -178,6 +198,37 @@ def main(ref_csv, base_rulings, claims_dir, sample_csv, runs_dir, e_claims, e_ad
                   f'{pct(len(ub), nR[s])} | {pct(len(ubs), nR[s])} | {pct(len(u3 | ub), nR[s])} |')
     md.append(f'| all | {pct(tot["u3"], tot["R"])} | | {pct(tot["ub"], tot["R"])} | {pct(tot["ubs"], tot["R"])} | '
               f'{pct(tot["both"], tot["R"])} |')
+
+    # adjudicator sensitivity: every kit scored with one adjudicator's own rulings
+    base_adj = os.path.join(os.path.dirname(base_rulings), 'adj')
+    variants = {'final': None, 'a1 only': 'a1', 'a2 only': 'a2'}
+    md += ['', '## Adjudicator sensitivity (recall vs R, all systems)', '',
+           'Each column scores every claim with one adjudicator\'s own rulings (r1–r3 from `results/adj/`); "final" '
+           'is the rule of Amendment 6.', '',
+           '| Set | ' + ' | '.join(variants) + ' |', '|---|' + '---|' * len(variants)]
+    def total(sets, tags):
+        return sum(len(set().union(*(sets.get((s, t), set()) for t in tags))) for s in SYSTEMS)
+    base_tags = ['r1', 'r2', 'r3']
+    lines = {'r4–r10 union': [], 'r1–r10 union': [], 'BL1-b union (holder)': [], 'BL1-b union (original rule)': []}
+    for name, who in variants.items():
+        if who is None:
+            e = {k: v for k, v in m_e.items()}
+            b0 = {(s, f'r{r}'): v for (s, r), v in m_base.items()}
+            bh, bs = m_b, m_bs
+        else:
+            e = one_adjudicator(e_claims, e_adj, ref, who)
+            b0 = one_adjudicator(claims_dir, base_adj, ref, who)
+            bh = one_adjudicator(b_claims, b_adj, ref, who)
+            bs = one_adjudicator(b_claims, b_adj, ref, who, strict=True)
+        both = collections.defaultdict(set)
+        for d in (e, b0):
+            for k, v in d.items():
+                both[k] |= v
+        lines['r4–r10 union'].append(pct(total(e, E_TAGS), 85))
+        lines['r1–r10 union'].append(pct(total(both, base_tags + E_TAGS), 85))
+        lines['BL1-b union (holder)'].append(pct(total(bh, B_TAGS), 85))
+        lines['BL1-b union (original rule)'].append(pct(total(bs, B_TAGS), 85))
+    md += [f'| {k} | ' + ' | '.join(v) + ' |' for k, v in lines.items()]
 
     # per mechanism
     def by_mech(sets):

@@ -64,6 +64,9 @@ What each baseline is expected to show, stated before any run so that the result
   - R contains only what our pipeline found. A defect that only a baseline finds is missing from R unless it is
     verified (§3.4); a verified one is added to a pooled set R+ and reported.
   - R is therefore an *upper bound* on our pipeline's recall and a *lower bound* on a baseline's precision.
+  - In the other direction, a BL1 claim counts as M on a match of text (constraint and location on the row's path,
+    §3.3); it is not run. A matched claim is credited with an OOM it never showed, which favours BL1 (added
+    2026-12-17, after scoring; no measure changes).
 
 ## 3. BL1 — AI alone, one sentence
 
@@ -427,6 +430,12 @@ The owner reviewed Amendments 6–8 on 2026-12-17 and agreed to them as written.
         final ruling said `yes` for it.
       - **Carried verdicts:** a new P claim takes a V case's verdict when its constraint set equals that of one of the
         V case's claims and they share a cited `File.java:line`.
+    - **Added after scoring (owner, 2026-12-17; no new runs):** adjudicator sensitivity for every kit (each
+      adjudicator's own rulings, in `results/bl1-ext.md`), and BL1 cost on the pipeline's basis
+      (`tools/bl1_cost.py` → `results/bl1-cost.md`): every transcript priced with `paper/model-cost/model-cost.py`'s
+      table, the verification sample's stage 1 and 2 beside the pipeline's phase-2 stages, and USD per true positive
+      BL1 verified itself. A budget-matched agent baseline with run tools is **not** done (owner); the paper states
+      it as a limit.
 
 ## 10. Frozen files (sha256, 2026-12-17)
 
@@ -460,4 +469,6 @@ Changed or added by amendment (§9):
 | `prompts/ADJ-BRIEF-B.md` | `6685d08f57a4473d0ef64186365cde4dd4412123bc65bea823870fe2e01d4280` | 11 |
 | `tools/claims_ext.py` | `229fd7e6c4f5662068f82f18b815b2dba96ac0f2decdcd048e03effd7f1954ef` | 11 |
 | `tools/bl1_ext_score.py` | `a3e485ecb05a5443a01e315785dfaaa6abd0347dcb46fd082a1c2aecc1b94fb9` | 11 |
+| `tools/bl1_ext_score.py` | `6524d6b7cd4a451945088d2e02ecda862e66ffc6def7e16c3c5bc428bfc5bb3f` | 11 (adjudicator sensitivity added) |
+| `tools/bl1_cost.py` | `66084e7af1bc2c430f8f0717afcb54be3f35057dc9ded4675b728916171f738a` | 11 (cost on the pipeline's basis) |
 | `tools/bl1_extra.py` | `66279b9c3e8730c392e5e279cfcfef8c631cccf29cdfeae3fce2b3b24f0ad785` | 11 (no-run analyses) |
