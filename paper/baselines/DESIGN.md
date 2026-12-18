@@ -495,6 +495,21 @@ The owner reviewed Amendments 6–8 on 2026-12-17 and agreed to them as written.
       verification and adjudication sub-agents) carry full usage per call and are unchanged. Regenerated:
       `results/bl1-cost.md`, `results/bl1-ext.md` (saturation USD axis, cost table), `results/bl1-extra.md`. BL1
       search costs about $0.46 per run (r1–r3), not $0.33; no recall, ruling or pipeline figure changes.
+    - **d1 outcome (2026-12-18): the three d1 runs did not produce an audit.** In this CLI (2.1.337) the `Agent`
+      tool starts sub-agents asynchronously even without `run_in_background`; each main agent started its sub-agents
+      (Cassandra 11, Hadoop 9, HBase 12, nested ones besides), said they were running, and ended its turn; `claude -p`
+      then stopped the sub-agents still running (Cassandra 15 of 17, Hadoop 9 of 15, HBase 12 of 12) and exited with
+      `success`. Final answers: Cassandra and Hadoop list only the work split (no constraint); HBase lists launcher,
+      build and CI heap settings from the part its main agent read itself. USD 82.94 / 67.26 / 79.28 (229.48 in all),
+      12 / 13 / 9 minutes, none capped. Audit: Cassandra and Hadoop PASS; HBase FAIL on one problem, a `Grep` of the
+      run's own spilled tool output under `/home/agent/.claude/.../tool-results/` (`audit.py` allows a `Read` of that
+      file, not a `Grep`). The dummy-tree check did not show this, because its one sub-agent finished before the main
+      turn ended. Kept in `runs/<system>-d1/` (transcript gzipped). Nothing is scored yet.
+    - **Check of a fix (2026-12-18, not a counted run):** the same script with `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1`
+      added to the cleared environment, on a 117-file tree of three HBase modules with a prompt asking for three
+      sub-agents ([`runs/sync-test/`](runs/sync-test/)): the sub-agents ran in the foreground (their reports came
+      back as the tool results), the main agent merged them into a 9 KB answer, audit PASS, USD 3.83. How to go on
+      is the owner's decision.
     - **Whatever the outcome**, (a)–(c) are reported; r1–r10, BL1-b and their scores do not change. Results go to
       `results/bl1-deep.md`, `results/scope-screen.md`, `results/human-audit.md`.
 

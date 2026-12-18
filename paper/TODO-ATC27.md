@@ -397,5 +397,5 @@ This file is the single entry point for progress; other files link to the source
   - [x] BL1：抽约 10 条未匹配说法走验证流程（12-31 截止）/ BL1: verify ~10 sampled unmatched claims (cut-off 12-31)
   - [x] BL2a、BL2b / BL2a and BL2b
   - [ ] 结果表和论文文字 / Results table and paper text
-  - 最新 / Latest: 2026-12-18：修订 12 的假源码检查通过（`paper/baselines/tools/audit_deep.py`、`runs/dummy-d/`），BL1-d 运行开始。/ Amendment 12 dummy-tree check passed; BL1-d runs started.
+  - 最新 / Latest: 2026-12-18：BL1-d 的 d1 因子代理被异步停掉而没有产出审计结果，修复已试通，等 owner 决定（`paper/baselines/runs/<system>-d1/`、`runs/sync-test/`）。/ BL1-d d1 runs lost their sub-agents; fix tested; awaiting owner.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a21`](TODO-ATC27-log.md#a21)

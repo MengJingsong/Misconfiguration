@@ -1,0 +1,3 @@
+The first wave of 9 sub-agents is running. It covers hadoop-common (ipc/net/ha, io/crypto/util, fs, security/http/metrics/auth/kms), hdfs-client/httpfs/nfs, the NameNode and block management, the DataNode/JournalNode/tools, RBF and fedbalance, and all native C/C++ code.
+
+When these finish I'll check how much they cost, then launch the second wave. That wave covers YARN (API/common/client, ResourceManager, NodeManager, timeline, router, applications), MapReduce, the cloud connectors, the remaining tools, and the launcher scripts and build settings. After that I'll merge everything into one report.
