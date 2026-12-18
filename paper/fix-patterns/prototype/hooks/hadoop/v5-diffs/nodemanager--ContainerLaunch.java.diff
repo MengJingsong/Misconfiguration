@@ -1,0 +1,64 @@
+diff --git a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java
+index 5466182b..4328d739 100644
+--- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java
++++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java
+@@ -72,6 +72,7 @@
+ import org.apache.hadoop.yarn.exceptions.ConfigurationException;
+ import org.apache.hadoop.yarn.exceptions.YarnException;
+ import org.apache.hadoop.yarn.ipc.RPCUtil;
++import org.apache.hadoop.yarn.server.nodemanager.A18NmHooks;
+ import org.apache.hadoop.yarn.server.nodemanager.ContainerExecutor;
+ import org.apache.hadoop.yarn.server.nodemanager.ContainerExecutor.ExitCode;
+ import org.apache.hadoop.yarn.server.nodemanager.ContainerExecutor.Signal;
+@@ -102,6 +103,9 @@
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
++import a18.ledger.Ledger;
++import a18.ledger.Scope;
++
+ public class ContainerLaunch implements Callable<Integer> {
+ 
+   private static final Logger LOG =
+@@ -718,6 +722,25 @@ protected void handleContainerExitCode(int exitCode, Path containerLogDir) {
+    */
+   protected void handleContainerExitWithFailure(ContainerId containerID,
+       int ret, Path containerLogDir, StringBuilder diagnosticInfo) {
++    if (!A18NmHooks.FAILURE_SCOPE_ON) {
++      a18HandleContainerExitWithFailure(containerID, ret, containerLogDir,
++          diagnosticInfo);
++      return;
++    }
++    // A18 H-B13: CONTAINER scope around the failure handling; its finally releases the listing, join and joincopy
++    // charges (H-B13.final.yaml release: "finally of ContainerLaunch.handleContainerExitWithFailure")
++    Scope a18Scope = A18NmHooks.openFailureScope(containerID, container.getUser());
++    try {
++      a18HandleContainerExitWithFailure(containerID, ret, containerLogDir,
++          diagnosticInfo);
++    } finally {
++      A18NmHooks.closeFailureScope(a18Scope);
++    }
++  }
++
++  /** The stock body of handleContainerExitWithFailure (A18: unchanged except the join hooks). */
++  private void a18HandleContainerExitWithFailure(ContainerId containerID,
++      int ret, Path containerLogDir, StringBuilder diagnosticInfo) {
+     LOG.warn("Container launch failed : " + diagnosticInfo.toString());
+ 
+     FileSystem fileSystem = null;
+@@ -776,6 +799,15 @@ protected void handleContainerExitWithFailure(ContainerId containerID,
+               fileSize = errorFileStatuses[i].getLen();
+             }
+           }
++          if (Ledger.on(A18NmHooks.B13_JOIN)) {
++            // A18 H-B13 D1 row :767-780 (refusal -> IOException, caught at :791)
++            A18NmHooks.chargeJoin(errorFileNames);
++          }
++          if (Ledger.on(A18NmHooks.B13_JOINCOPY)) {
++            // A18 H-B13 D1 row 3 (v4) :767-797: the join's transient copies (join growth, the copy into
++            // diagnosticInfo, diagnosticInfo.toString() for ContainerExitEvent); refusal -> IOException, caught at :791
++            A18NmHooks.chargeJoinCopy(errorFileNames, diagnosticInfo, tailSizeInBytes);
++          }
+           diagnosticInfo.append("Error files: ")
+               .append(StringUtils.join(", ", errorFileNames)).append(".\n");
+         }

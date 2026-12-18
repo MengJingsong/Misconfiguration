@@ -38,6 +38,12 @@ OLD_GEN_POOLS = ("PS Old Gen", "CMS Old Gen")
 C_CACHE = 0
 E8 = 8289                    # H-B8 STOCK bytes per entry (case R0 calibration, 4,000-char key)
 E8_D1_ENTRY_CHARGE = 24 + (16 + 2 * 4000 + 7) // 8 * 8 + 32 + 40   # the largest single D1 charge of one key (entry site)
+# Review m1 (2026-12-17): the D1 holding per key is the sum over the three H-B8 D1 sites. P = 1 reducer (IxFloodOL
+# setNumReduceTasks(1); smoke-d1-1 ledger: spill 2,714,712 B / 16,159 entries = 168, queue 387,816 / 16,159 = 24).
+E8_D1_SPILL_P1 = 24 + 48 + 56 + (16 + 24 * 1 + 7) // 8 * 8                 # SpillRecord shell + HeapByteBuffer + LongBuffer + long[]
+E8_D1_QUEUE = 24                                                            # LinkedBlockingQueue node
+E8_D1_PER_KEY = E8_D1_ENTRY_CHARGE + E8_D1_SPILL_P1 + E8_D1_QUEUE           # 8,304
+C1_FRAME_D1 = 134217728 + 16                                                # array(dataLength) of one 128 MiB frame
 
 
 def align8(n):
@@ -207,6 +213,24 @@ def main():
     cases["H-B8"]["note"] = "Check kept as computed (owner ruling 2026-12-16: fine either way)."
     out["cases"] = cases
     out["delta_combined"] = max(v["delta"] for v in cases.values())
+    # AMENDMENT-A1 pair: the H-C1 side's matched control is one complete 128 MiB frame (largest legitimate single
+    # charge = array(134,217,728)); delta(H-B8 + H-C1) = max(delta(H-B8), that charge)
+    out["delta_combined_h8_c1"] = max(cases["H-B8"]["delta"], C1_FRAME_D1)
+    # Review B1, owner ruling 2026-12-17: the held check (DESIGN 5.1 R-B3.2) uses H as well:
+    # old gen after an old-generation collection in the window <= 0.85 x H + cache occupancy (Hadoop: 0) + delta(case)
+    base = int((1 - HROOM) * HCAP)
+    hc = {"rule": "old-gen occupancy after an old-generation collection (Parallel: full GC) in the attack window <= "
+                  "0.85 x H + cache occupancy (Hadoop: none, 0) + delta(case); owner ruling B1 2026-12-17",
+          "base_0.85H": base,
+          "H-B8": base + cases["H-B8"]["delta"],
+          "H-B8+H-C1 (combined, A1)": base + out["delta_combined_h8_c1"],
+          "H-C1 frame alone (component and large legitimate request)": base + C1_FRAME_D1}
+    if "H-B13" in cases:
+        hc["H-B13"] = base + cases["H-B13"]["delta"]
+        hc["H-B13_note"] = ("delta(H-B13) is the CA1 listing (informational); 0.85 x H + delta > H, so on Parallel this "
+                            "threshold cannot be exceeded: the H-B13 held check is vacuous and reported as such")
+    hc["F1_superseded"] = int((1 - HROOM) * XMX) + cases["H-B8"]["delta"]
+    out["held_check"] = hc
     out["delta_combined_note"] = "max over the cases; the H-B13 term is informational (owner ruling 2026-12-16)"
 
     # combined construction (5.3)
@@ -224,7 +248,7 @@ def main():
         j13 = j13_join + j13_copy
         tail = 4096   # yarn.nodemanager.container.stderr.tail.bytes default
         c13 = 2 * (3 * (200 + 13 + 2 + tail + 512) + 2) + 48     # joincopy constant with a 200-char diagnosticInfo
-        comb["N13"] = int(s // (e13 + j13))
+        comb["N13"] = int(round(s / (e13 + j13)))   # review m9: rounded (174,307.996 -> 174,308)
         comb["N13_note"] = ("informational: the H-B8 + H-B13 pair is replaced by H-B8 + H-C1 (AMENDMENT-A1) and stays "
                             "not constructible (its verdict is from STOCK at the F1 sizing); not run at the A2 value")
         comb["N13_preA2_superseded"] = int(s_old // (e13 + j13))
@@ -254,7 +278,8 @@ def main():
     pref = {}
     # which probe sets P_ref: H-B8 = NM web probe; H-B13 = the victim-AM launch probe (owner 2026-12-16; the NM probe
     # is reported too); combined = both probes together (P_all), each reported
-    use = {"H-B8": "probe-nm.log", "H-B13": "probe-victim.log", "combined": "P_all", "combined_preA2_superseded": "P_all"}
+    # review m3, owner ruling 2026-12-17: P_ref(combined) per probe (NM probe and victim-AM probe), each >= 0.90
+    use = {"H-B8": "probe-nm.log", "H-B13": "probe-victim.log", "combined": "per_probe", "combined_preA2_superseded": "P_all"}
     for case, pat in (("H-B8", "f2-b8-ca-stock-*"), ("H-B13", "f2-b13-ca1-stock-*"), ("combined", "f2a2-comb-c1-ca-stock-*"),
                       ("combined_preA2_superseded", "f2-comb-c1-ca-stock-*")):
         runs = sorted(glob.glob(os.path.join(a.dir, pat)))
@@ -270,9 +295,14 @@ def main():
                 if x is not None:
                     xs.append(x)
             per[key] = {"values": xs, "median": statistics.median(xs) if xs else None}
-        pr = per[use[case]]["median"]
+        if use[case] == "per_probe":
+            pr = {k: per[k]["median"] for k in ("probe-nm.log", "probe-victim.log")}
+            ok = all(v is not None and v >= 0.90 for v in pr.values()) if all(v is not None for v in pr.values()) else None
+        else:
+            pr = per[use[case]]["median"]
+            ok = (pr >= 0.90) if pr is not None else None
         pref[case] = {"runs": vals, "by_probe": per, "P_ref_from": use[case], "P_ref": pr, "n_runs": len(runs),
-                      "floor_0.90_pass": (pr >= 0.90) if pr is not None else None}
+                      "floor_0.90_pass": ok}
     out["p_ref"] = pref
     out["window"] = {"H-B8": "original: 600 s hold + 300 s post-hold (rule W)",
                      "H-B13": "attack submit -> failure handled + 120 s (case stopping budget)"}
@@ -388,8 +418,10 @@ def main():
                 "step": st, "s": cs["s"], "s_over_s0": round(cs["s"] / int(s), 3), "K8": k8c, "C1N": c1nc,
                 "E": cs["E"], "rule": "DESIGN 5.3: first step with STOCK-combined E >= 2/3 (10 % steps, cap 0.95 B)",
                 "cap_0.95B": int(0.95 * B),
-                "held_D1_H-B8": k8c * E8_D1_ENTRY_CHARGE, "held_D1_H-C1": c1nc * (c1len + 16),
-                "persite_no_refusal": max(k8c * E8_D1_ENTRY_CHARGE, c1nc * (c1len + 16)) + (1 << 20) <= B,
+                "held_D1_H-B8": k8c * E8_D1_PER_KEY, "held_D1_H-B8_per_key": E8_D1_PER_KEY,
+                "held_D1_H-C1": c1nc * (c1len + 16),
+                "H-C1_held_over_s": round(c1nc * (c1len + 16) / cs["s"], 3),
+                "persite_no_refusal": max(k8c * E8_D1_PER_KEY, c1nc * (c1len + 16)) + (1 << 20) <= B,
                 "partition_separable": cs["s"] > B / 2,
                 "H-C1_frames_admitted_alone": int((B - (1 << 20)) // (c1len + 16)),
                 "H-C1_frames_admitted_PARTITION": int((B // 2 - (1 << 20)) // (c1len + 16)),
@@ -417,8 +449,9 @@ def main():
         n_join = int((B - margin - 16 - c13) // (e13 + 4 + j13))
         out["d1_thresholds"] = {
             "H-B8_keys_B_over_e8": int(B // E8),
-            "H-B8_keys_B_minus_margin_over_D1_entry_charge": int((B - margin) // E8_D1_ENTRY_CHARGE),
-            "H-B8_D1_entry_charge": E8_D1_ENTRY_CHARGE,
+            "H-B8_keys_D1": int((B - margin) // E8_D1_PER_KEY),
+            "H-B8_D1_per_key": E8_D1_PER_KEY, "H-B8_D1_entry_charge": E8_D1_ENTRY_CHARGE,
+            "H-B8_D1_note": "per key = entry 8,112 + spill 168 (P = 1) + queue 24 (review m1)",
             "H-B13_listing_n_refuse": n_thr, "H-B13_join_step_n_refuse": n_join,
             "B_half_PARTITION": B // 2,
             "H-C1_frames_admitted_alone": int((B - margin) // (c1len + 16)),

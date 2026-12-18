@@ -133,6 +133,9 @@ ssh pc91 'jps | grep -v Jps; pgrep -u $USER -f "a18-proto" ; rm -f /mydata/s4/NO
 
 - **v4:** adds the H-B13 joincopy site.
 - **v5:** adds the H-C1 frame and breaker sites in `Server.java`.
+- **v6** (review M2, 2026-12-17): the IndexCache reclaimer tags every eviction with the evicted entry's owner (`EVICT` lines
+  in `ledger/hook-events.log`). `harness/a18-summary.py` writes `summary.json` per run, with refusals and evictions by owner
+  class, R(attacker) and the held check (`HELD_THRESHOLD`). Build: hadoop-common + mr-core (IMPL-NOTES §13).
 - Build with `MODULES=<common>,<mr-core>,<nm>`. hadoop-common must be in the reactor whenever the NM changes.
 - Details: IMPL-NOTES §10–§11.
 
@@ -140,6 +143,7 @@ ssh pc91 'jps | grep -v Jps; pgrep -u $USER -f "a18-proto" ; rm -f /mydata/s4/NO
 RUN=smoke4-d1-20k MODE=D1 BUDGET=1786861772 H13_SHELL=197 H13_PERCHAR=7.9612 N=20000 VICTIM=1 DUMP=0 bash harness/run-b13.sh   # NM log: "A18 charge H-B13.join|joincopy ..."
 RUN=smoke5-d1-c1 MODE=D1 BUDGET=1786861772 C1N=3 bash harness/run-c1-reach.sh       # 3 stalled 128 MiB frames: charged, then released at close
 RUN=smoke6-a2-d1-296k MODE=D1 BUDGET=1178556620 H13_SHELL=197 H13_PERCHAR=7.9612 A18_CSV_MS=100 N=296060 VICTIM=1 DUMP=0 bash harness/run-b13.sh   # A2 B: listing admitted, join refused, no OOM (smoke only)
+RUN=smoke7-v6-d1-evict MODE=D1 BUDGET=128m SKIP13=1 VJOBS_FIRST=1 VICTIM_GAP=5 K8=30000 RATE=2000 DUMP=0 bash harness/smoke.sh   # v6: EVICT lines per owner; summary.json attacker vs victim evictions
 RUNS_DIR=$A18_BASE/f2 RUN=f2-c1-reach-stock-1 MODE=STOCK C1N=3 bash harness/run-c1-reach.sh   # reachability (live [B grows by c x frame)
 # combined (AMENDMENT-A1): component 1 = H-B8 keys, component 2 = C1N stalled frames of C1LEN bytes on port C1PORT (8040)
 # AMENDMENT-A2 values: sizing S_BYTES=835998720 K8=100856 C1N=7; calibrated (step 2) S_BYTES=1003198464 K8=121027 C1N=8; BUDGET=1178556620 (the F1 values below are superseded)

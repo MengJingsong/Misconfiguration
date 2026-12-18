@@ -10,19 +10,24 @@
 #  4c. optional N3 > 0 (v3 guard test): one more H-B13 attacker with N3 files while the cache is full (above B):
 #      the listing must be refused at once by the hook's over-budget guard, with no cache eviction;
 #  5. recount (drift (a)) and the last ledger.csv row; stop everything.
-# Env: RUN MODE [BUDGET] [N1=20000] [N2=80000] [K8=30000] [RATE=2000] [HEAP=2g] [VHOLD=0] [VFILES=0] [N3=0] [A18_XMX] (lib.sh env)
+#  v6 options (review M2, 2026-12-17): SKIP13=1 skips steps 1-3; VJOBS_FIRST=1 runs the case's two victim jobs
+#      (60 s apart unless VICTIM_GAP) before step 4, so victim-owned IndexCache entries are the oldest in the FIFO and a
+#      full budget evicts them first (EVICT lines per owner in ledger/hook-events.log; summary.json classes them).
+# Env: RUN MODE [BUDGET] [N1=20000] [N2=80000] [K8=30000] [RATE=2000] [HEAP=2g] [VHOLD=0] [VFILES=0] [N3=0] [A18_XMX]
+#      [SKIP13=0] [VJOBS_FIRST=0] (lib.sh env)
 set -u
 RUN=${RUN:?}; MODE=${MODE:?}; N1=${N1:-20000}; N2=${N2:-80000}; K8=${K8:-30000}; RATE=${RATE:-2000}
 DUMP=${DUMP:-0}; VHOLD=${VHOLD:-0}; N3=${N3:-0}
 . ${HN:-/mydata/jingsong-oom/a18-proto/harness}/lib.sh
 cluster_setup
-log "SMOKE RUN=$RUN MODE=$MODE BUDGET=${BUDGET:-} A18_XMX=${A18_XMX:-} N1=$N1 N2=$N2 K8=$K8 RATE=$RATE VHOLD=$VHOLD VFILES=${VFILES:-0} AMPCT=$AMPCT"
+log "SMOKE RUN=$RUN MODE=$MODE BUDGET=${BUDGET:-} A18_XMX=${A18_XMX:-} N1=$N1 N2=$N2 K8=$K8 RATE=$RATE VHOLD=$VHOLD VFILES=${VFILES:-0} AMPCT=$AMPCT SKIP13=${SKIP13:-0} VJOBS_FIRST=${VJOBS_FIRST:-0}"
 cluster_start
 instruments_start
 sleep 5
 log "ledger after start: $(ledger_row)"
-b13_victim_start
+[ "${SKIP13:-0}" = 1 ] || b13_victim_start
 for step in A B; do
+  [ "${SKIP13:-0}" = 1 ] && break
   [ $step = A ] && N=$N1 || N=$N2
   b13_attack_submit $N
   b13_wait_handled 300
@@ -33,6 +38,7 @@ for step in A B; do
   log "H-B13 $step final app state=$(app_state $B13APP)"
   kill ${B13SUB:-} 2>/dev/null
 done
+if [ "${VJOBS_FIRST:-0}" = 1 ]; then b8_victim_jobs; log "after victim jobs: ledger: $(ledger_row)"; fi
 b8_submit
 b8_fetch $K8 $RATE
 sleep 5
@@ -53,7 +59,7 @@ if [ "$N3" -gt 0 ]; then
 fi
 recount
 b8_stop_job
-b13_victim_stop
+[ "${SKIP13:-0}" = 1 ] || b13_victim_stop
 sleep 5
 log "end: ledger: $(ledger_row)"
 log "probe-nm: $(awk '{print $3}' $R/probe-nm.log | sort | uniq -c | tr '\n' ' '); probe-victim: $(awk '{print $3}' $R/probe-victim.log | sort | uniq -c | tr '\n' ' ')"

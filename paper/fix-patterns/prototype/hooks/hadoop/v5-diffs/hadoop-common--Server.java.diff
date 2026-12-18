@@ -1,0 +1,92 @@
+diff --git a/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java b/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java
+index 8025f53c..71a42fa6 100644
+--- a/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java
++++ b/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java
+@@ -119,6 +119,7 @@
+ import org.apache.hadoop.security.token.SecretManager;
+ import org.apache.hadoop.security.token.SecretManager.InvalidToken;
+ import org.apache.hadoop.security.token.TokenIdentifier;
++import org.apache.hadoop.util.A18Hooks;
+ import org.apache.hadoop.util.ExitUtil;
+ import org.apache.hadoop.util.ProtoUtil;
+ import org.apache.hadoop.util.StringUtils;
+@@ -2005,6 +2006,9 @@ public String toString() {
+   }
+ 
+   /** Reads calls from a connection and queues them for handling. */
++  /** A18 H-C1: sequence of CONN owners (one per connection). */
++  private static final AtomicLong A18_CONN_SEQ = new AtomicLong();
++
+   public class Connection {
+     private boolean connectionHeaderRead = false; // connection  header is read?
+     private boolean connectionContextRead = false; //if connection context that
+@@ -2012,6 +2016,9 @@ public class Connection {
+ 
+     private SocketChannel channel;
+     private ByteBuffer data;
++    // A18 H-C1 (AMENDMENT-A1): the connection's owner and its live frame charge (D1 / BREAKER only)
++    private a18.ledger.Owner a18Conn;
++    private a18.ledger.Charge a18Frame;
+     private final ByteBuffer dataLengthBuffer;
+     private LinkedList<RpcCall> responseQueue;
+     // number of outstanding rpcs
+@@ -2540,6 +2547,14 @@ public int readAndProcess() throws IOException, InterruptedException {
+           dataLengthBuffer.flip();
+           dataLength = dataLengthBuffer.getInt();
+           checkDataLength(dataLength);
++          if (A18Hooks.C1_BREAKER_ON) {
++            // A18 H-C1 BREAKER at the existing per-item check :2542
++            A18Hooks.breakerFrame(a18Conn(), dataLength, toString());
++          }
++          if (A18Hooks.C1_ON) {
++            // A18 H-C1 D1 row :2544: charge the declared frame before the allocate (refusal -> IOException)
++            a18Frame = A18Hooks.chargeFrame(a18Conn(), dataLength, this, toString());
++          }
+           // Set buffer for reading EXACTLY the RPC-packet length and no more.
+           data = ByteBuffer.allocate(dataLength);
+         }
+@@ -2552,7 +2567,17 @@ public int readAndProcess() throws IOException, InterruptedException {
+           ByteBuffer requestData = data;
+           data = null; // null out in case processOneRpc throws.
+           boolean isHeaderRead = connectionContextRead;
+-          processOneRpc(requestData);
++          if (a18Frame != null) {
++            // A18 H-C1: the frame completes; released after processOneRpc (or by close() if it throws)
++            try {
++              processOneRpc(requestData);
++            } finally {
++              A18Hooks.releaseFrame(a18Frame);
++              a18Frame = null;
++            }
++          } else {
++            processOneRpc(requestData);
++          }
+           // the last rpc-request we processed could have simply been the
+           // connectionContext; if so continue to read the first RPC.
+           if (!isHeaderRead) {
+@@ -3079,9 +3104,25 @@ public void setServiceClass(int serviceClass) {
+       this.serviceClass = serviceClass;
+     }
+ 
++    /** A18 H-C1: the CONN owner of this connection, created on first use. */
++    private a18.ledger.Owner a18Conn() {
++      if (a18Conn == null) {
++        a18Conn = A18Hooks.connOwner(getHostAddress() + ":" + remotePort, A18_CONN_SEQ.incrementAndGet());
++      }
++      return a18Conn;
++    }
++
+     private synchronized void close() {
+       disposeSasl();
+       data = null;
++      if (a18Frame != null || a18Conn != null) {
++        // A18 H-C1: closeConnection releases a stalled or dropped connection's frame and closes its owner
++        A18Hooks.releaseFrame(a18Frame);
++        a18Frame = null;
++        if (a18Conn != null) {
++          a18Conn.close();
++        }
++      }
+       if (!channel.isOpen())
+         return;
+       try {socket.shutdownOutput();} catch(Exception e) {

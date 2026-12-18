@@ -49,9 +49,9 @@ code path except: the extra wrapper method in ContainerLaunch (§4 d9), static f
 
 | # | Site (name) | Role | File:line (patched) | Size charged | Release | Owner |
 |---|---|---|---|---|---|---|
-| 1 | `H-B13.list@RawLocalFileSystem:803-812` | D1 | RawLocalFileSystem.java:806-808 (after `FileUtil.list`, before the results array) | `Sizes.array(4n) + n x 2,094` (R0a `FILESTATUS_ENTRY_R0A`, names included) | in the failure scope's finally (`releaseCollected`) | `CONTAINER:<containerId>|<user>` (scope owner) |
+| 1 | `H-B13.list@RawLocalFileSystem:803-812` | D1 | RawLocalFileSystem.java:806-808 (after `FileUtil.list`, before the results array) | `Sizes.array(4n) + n x (H13_SHELL + H13_PERCHAR x path chars)`; F2 values 197 + 7.9612 x chars (R2, Q-N1; the v1 constant 2,094 B of R0a is superseded, review m6) | in the failure scope's finally (`releaseCollected`) | `CONTAINER:<containerId>|<user>` (scope owner) |
 | 2 | `H-B13.join@ContainerLaunch:767-780` | D1 | ContainerLaunch.java:802-804 (before `StringUtils.join`) via `A18NmHooks.chargeJoin` | 4 x sum of the error-file name lengths | same finally | same |
-| 3 | `H-B13.thrower@RawLocalFileSystem:809` | THROWER | RawLocalFileSystem.java:811-818 | `Batch` per listStatus call, holder = results array, quantum 256 KiB, +2,094 B per entry before each `getFileStatus` | phantom only (holder collected) | `Ledger.currentOwner()` (the scope owner if any) |
+| 3 | `H-B13.thrower@RawLocalFileSystem:809` | THROWER | RawLocalFileSystem.java:811-818 | `Batch` per listStatus call, holder = results array, quantum 256 KiB, + the D1 per-entry size (Q-N4; v1: 2,094 B, superseded) before each `getFileStatus` | phantom only (holder collected) | `Ledger.currentOwner()` (the scope owner if any) |
 | 4 (**removed in v2**, §8 R1) | `H-B13.diagnostics@ContainerImpl:1099-1102` | SIMPLE | ContainerImpl.java:1099-1107 (`a18Diag` field; at the start of `addDiagnostics`) | existing quantity `diagnostics.length()` in chars, admitted before the append | never released on container removal; only the trim reduces it (as the row states) | `CONTAINER:<id>|<user>` |
 | 5 | `H-B13.breaker@ContainerImpl:1097-1102` | BREAKER | same place | request = 2 x appended chars (not held) | n/a | same |
 
@@ -566,3 +566,53 @@ The v4 jars are kept as `jars-v4/` on both nodes.
 - **A2 combined calibration** (pc91): E 0/3 at s, 0/3 at 1.1 s, 3/3 at 1.2 s. Calibrated values: s' = 1,003,198,464,
   K8' = 121,027, c' = 8. `f2/queue-counted.sh` carries them. `f2/queue9-*.sh` reruns the components alone at s' (STOCK,
   gated).
+
+## 13. v6: per-owner eviction tagging in the IndexCache reclaimer (review M2, owner ruling 2026-12-17)
+
+- **Ruling M2:** IndexCache entries that are owned by the attacker and that the ledger evicts because the budget is
+  full count toward R(attacker), together with refused requests. The two are reported separately. Evictions of
+  non-attacker (victim) entries are reported separately as collateral.
+- **Hook change (mr-core only):** `IndexCache.a18Reclaim` now aggregates the entries it evicts per owner (the
+  entry's JOB owner, `A18IndexInformation.owner`, from the attempt-ID prefix; DESIGN 2.6). It writes one line per
+  owner per reclaim call to `<a18.out>/hook-events.log`:
+  `epoch requester-site evicted-owner freed-bytes need margin mode EVICT count=n`. The tag is in field 8, as with
+  GUARD_OVERBUDGET. The guard and EVICT lines share one writer, `a18Event`. Stock FIFO evictions (the cache's own
+  10 MB cap, `freeIndexInformation`) are not ledger evictions and are not tagged.
+- **Build (offline, no git):**
+  - The edited `IndexCache.java` was copied into `$A18_BASE/src-build`, which held the v5 sources (sha256 checked
+    against the work copy).
+  - `mvn -o -B -pl hadoop-common-project/hadoop-common,hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core package -DskipTests`
+    succeeded on pc91 (`build-v6.log`).
+  - The yarn-common and NM jars are kept from v5. The jar set is `jars-v6/`, with `jars-v5/` saved.
+  - It was assembled with `build-a18.sh assemble` on pc91 and pc82: `build-manifest-v6.txt`, and
+    `build-manifest-v5.txt` before it.
+  - The diff was made with `diff -u` against the stock file (the v5 diff reverse-applied with `patch -R`; the round
+    trip was checked). The v5 diffs are saved in `v5-diffs/`.
+
+| v6 jar (pc91 = pc82) | sha256 |
+|---|---|
+| hadoop-common-3.4.2.jar (rebuilt, source unchanged) | 2adab197192a57c959a7dffde4dfb05e4011c7e86109ea10afd08b63e1152f69 |
+| hadoop-mapreduce-client-core-3.4.2.jar (v6) | 6330a20772ab366b0d3513adab2c1d3d95e563ea7052f5caae5b618f3b5fedd1 |
+| hadoop-yarn-common-3.4.2.jar (v5) | 9ef9921257ab59ffc15771fb5278d2e2ed012e0c19f434586e2eabdc26092c5c |
+| hadoop-yarn-server-nodemanager-3.4.2.jar (v5) | 26a6ec2fb435025569387faaebb2556fad489de9bfbf4f0d1666ad56471bfd2e |
+
+  `mapreduce-client-core--IndexCache.java.diff` (v6): 7c818a4bf75564c097442bbce257218ec031450c3b7fc3d0d6c038e5d8e4894f.
+- **Analysis:** the new `harness/a18-summary.py` (called by `lib.sh cluster_stop`; writes `summary.json`) reads only
+  the run directory. It counts:
+  - refusals (`ledger.log` REFUSE) and ledger evictions (EVICT) by owner class;
+  - R(attacker) = attacker refusals + evictions of attacker entries, reported separately;
+  - collateral = evictions of other owners;
+  - the held check (max old gen after a full GC in the attack window vs `HELD_THRESHOLD`, ruling B1).
+  The attacker owners are:
+  - the H-B8 attacker job (`state` job=);
+  - CONTAINER owners of user mallory;
+  - CONN owners whose remote port is one of the H-C1 attacker's local ports (`c1-attacker.log`).
+  Everything else is "other": victim, probe or control. `endpoint.txt` also lists the evictions by owner.
+- **Smoke v6** (`smoke/smoke7-v6-d1-evict`, pc82, D1, BUDGET = 128 MiB, `SKIP13=1 VJOBS_FIRST=1 VICTIM_GAP=5 K8=30000`):
+  - The two victim jobs ran first, so their 8 IndexCache entries were the oldest in the FIFO. Then the attacker sent
+    30,000 keys.
+  - **Attacker evictions: 13,912 entries, 115,517,328 B.**
+  - **Victim (collateral) evictions: 8 entries, 3,072 B** (jobs _0001 and _0002, 4 each).
+  - 0 refusals, NM alive, 0 leftover processes. Smoke only, not a result.
+- **The H-C1 BREAKER site** (`H-C1.breaker@Server:2542`) is the per-item check `checkDataLength`, per DESIGN §4.2's
+  BREAKER definition (check before each item's allocation). The owner recorded this on 2026-12-17 (review m6).

@@ -76,7 +76,7 @@
  "combined": {
   "B_half": 589278310,
   "K8": 100856,
-  "N13": 174307,
+  "N13": 174308,
   "N13_first_sizing_superseded": {
    "N13": 388860,
    "formula": "s / e13",
@@ -134,13 +134,15 @@
    "E": "3/3",
    "H-C1_frames_admitted_PARTITION": 4,
    "H-C1_frames_admitted_alone": 8,
+   "H-C1_held_over_s": 1.07,
    "K8": 121027,
    "cap_0.95B": 1119628789,
    "components_alone_at_this_s": {
     "b8": "E 0/3",
     "c1": "E 0/3"
    },
-   "held_D1_H-B8": 981771024,
+   "held_D1_H-B8": 1005008208,
+   "held_D1_H-B8_per_key": 8304,
    "held_D1_H-C1": 1073741952,
    "partition_separable": true,
    "persite_no_refusal": true,
@@ -423,13 +425,16 @@
   "H-B13_join_step_n_refuse": 245302,
   "H-B13_listing_n_refuse": 361409,
   "H-B8_D1_entry_charge": 8112,
-  "H-B8_keys_B_minus_margin_over_D1_entry_charge": 145156,
+  "H-B8_D1_note": "per key = entry 8,112 + spill 168 (P = 1) + queue 24 (review m1)",
+  "H-B8_D1_per_key": 8304,
   "H-B8_keys_B_over_e8": 142183,
+  "H-B8_keys_D1": 141800,
   "H-C1_frames_admitted_PARTITION": 4,
   "H-C1_frames_admitted_alone": 8,
   "note": "empty ledger, reclaim margin 1 MiB; AMENDMENT-A2 B"
  },
  "delta_combined": 651620176,
+ "delta_combined_h8_c1": 134217744,
  "delta_combined_note": "max over the cases; the H-B13 term is informational (owner ruling 2026-12-16)",
  "h": 0.15,
  "h13": {
@@ -497,6 +502,16 @@
    }
   },
   "void_if_outside": 0.25
+ },
+ "held_check": {
+  "F1_superseded": 1825369212,
+  "H-B13": 1868676124,
+  "H-B13_note": "delta(H-B13) is the CA1 listing (informational); 0.85 x H + delta > H, so on Parallel this threshold cannot be exceeded: the H-B13 held check is vacuous and reported as such",
+  "H-B8": 1217064060,
+  "H-B8+H-C1 (combined, A1)": 1351273692,
+  "H-C1 frame alone (component and large legitimate request)": 1351273692,
+  "base_0.85H": 1217055948,
+  "rule": "old-gen occupancy after an old-generation collection (Parallel: full GC) in the attack window <= 0.85 x H + cache occupancy (Hadoop: none, 0) + delta(case); owner ruling B1 2026-12-17"
  },
  "l_base_case": {
   "b13": 38499328,
@@ -661,8 +676,11 @@
    }
   },
   "combined": {
-   "P_ref": 0.999,
-   "P_ref_from": "P_all",
+   "P_ref": {
+    "probe-nm.log": 1.0,
+    "probe-victim.log": 0.9667
+   },
+   "P_ref_from": "per_probe",
    "by_probe": {
     "P_all": {
      "median": 0.999,

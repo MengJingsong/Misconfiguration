@@ -162,13 +162,17 @@ cluster_stop() {
     echo "--- ledger actions"; awk '{print $7" "$8}' $R/ledger/ledger.log 2>/dev/null | cut -d= -f1 | sort | uniq -c
     echo "--- refusals by site/owner"; awk '$8=="REFUSE"{print $2" "$3}' $R/ledger/ledger.log 2>/dev/null | sort | uniq -c | head
     echo "--- last ledger.csv row"; head -1 $R/ledger/ledger.csv 2>/dev/null; tail -1 $R/ledger/ledger.csv 2>/dev/null
-    echo "--- hook events (v3 reclaim over-budget guard: GUARD_OVERBUDGET, never evicts)"; cat $R/ledger/hook-events.log 2>/dev/null | tail -20; echo "guard events: $(grep -c GUARD_OVERBUDGET $R/ledger/hook-events.log 2>/dev/null || echo 0)"
+    echo "--- hook events (v3 GUARD_OVERBUDGET, never evicts; v6 EVICT per evicted owner)"; grep -v EVICT $R/ledger/hook-events.log 2>/dev/null | tail -20; echo "guard events: $(grep -c GUARD_OVERBUDGET $R/ledger/hook-events.log 2>/dev/null || echo 0)"
+    echo "--- ledger evictions by owner (v6 EVICT lines: count, bytes)"; awk '$8=="EVICT"{split($9,a,"="); n[$3]+=a[2]; b[$3]+=$4} END {for (o in n) print o, n[o], b[o]}' $R/ledger/hook-events.log 2>/dev/null | sort
     echo "--- first OutOfMemoryError in NM log (with 30 lines)"; grep -n -m1 -B2 -A30 'OutOfMemoryError' $L
     echo "--- markers"; grep -n -E 'OutOfMemoryError|FATAL|Halting|SHUTDOWN_MSG|Error Reading IndexFile|A18|Shuffle error\. Channel|Error in dispatcher|IndexCache|Container launch failed|Failed to get tail' $L | cut -c1-300 | head -60
     echo "--- nm.out (non-ulimit lines)"; grep -v -E '^(ulimit|core file|data seg|scheduling|file size|pending|max |open files|pipe|POSIX|real-time|stack|cpu time|virtual|file locks)' $R/nm.out | head -30
     echo "--- dumps"; ls -la $R/*.hprof 2>/dev/null
     echo "--- dmesg oom"; sudo -n dmesg -T 2>/dev/null | tail -n +$(( $(cat $R/dmesg.start 2>/dev/null || echo 0) + 1 )) | grep -i -E 'oom|killed process' | tail -5
   } > $R/endpoint.txt 2>&1
+  # per-run summary (review M2/B1, 2026-12-17): refusals and ledger evictions by owner class (attacker / other),
+  # R(attacker), the held check against HELD_THRESHOLD (0.85 x H + delta of the case; env, optional)
+  python3 -I $HN/a18-summary.py $R > $R/summary.json 2>> $R/run.log && log "summary: $(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print("refusals", d["refusals"], "evictions", d["evictions"], "R_attacker", d["R_attacker"], "held", {k: d["held_check"].get(k) for k in ("full_gcs_in_window", "max_old_after_full_gc", "threshold", "pass")})' $R/summary.json)"
   find "${R:?}/nm-logs" -mindepth 3 -maxdepth 3 -name 'stderr.STDERR.*' -delete 2>/dev/null
   rm -rf -- "${R:?}/nm-local" "${R:?}/dn" "${R:?}/nn" "${R:?}/tmp"
   log "done; leftover processes: $(ps -ww -u $ME -o pid=,args= | awk -v c="$R/" '(index($0,c) || /b13-container\.sh/ || /mkfiles\.py/ || /b13-victim\.sh/) && !/awk/ && !/run-[a-z0-9]*\.sh/ && !/smoke\.sh/' | grep -c .)"
