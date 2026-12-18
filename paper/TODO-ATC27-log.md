@@ -484,6 +484,8 @@
 
 - 2026-12-18：pc82 部分（35 次正式运行 + H-B13 自适应探索组）跑完后，应 owner 询问，在 pc91 仍在运行时先用冻结的分析脚本（MANIFEST 核对一致）处理了 pc82 的数据；中间结果在 `paper/fix-patterns/prototype/results/hadoop-interim-pc82/`。此时脚本、预测和运行计划都已冻结，提前查看不会也没有改动任何内容；全部跑完后整体重算。pc82 上已完成的打分格全部命中（f 3、l 4，无 miss），其余格待 pc91。/ pc82 half analysed early with the frozen scripts at the owner's request (all completed scored cells hit); nothing changed; full analysis after pc91.
 
+- 2026-12-18：owner 同意先做开销与误伤测试（DESIGN-v3 §6），再从 HBase、Cassandra 中先接一个（等 Hadoop 结果出来后由 owner 定）。Hadoop 开销测试包开始准备：BASE/OFF/ON 三种配置、案例堆与默认堆、A/A 噪声基线、NNThroughputBenchmark、TeraGen/TeraSort、100 容器作业三种负载、`overhead.py`；只在 pc82 上做不计数冒烟，正式测试等 owner 签字。/ Owner: overhead benchmark first; the Hadoop overhead package is being prepared (smokes on pc82 only; counted runs after sign-off).
+
 ---
 
 ## A19
